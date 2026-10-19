@@ -1,11 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { addFiles, hooks, stopRequest, submit } from '../lib/flow';
 import { setDraft, setState, useStore } from '../lib/store';
-import { useVoice } from '../lib/useVoice';
 import { fmtSize } from '../lib/utils';
 import { Icon } from './Icon';
-
-const STATUS = { idle: '', listening: 'Escuchando… habla ahora', recording: 'Grabando… pulsa el botón rojo cuando termines', transcribing: 'Transcribiendo el audio…' } as const;
 
 export function Composer() {
   const draft = useStore((s) => s.draft);
@@ -15,8 +12,6 @@ export function Composer() {
   const fileInput = useRef<HTMLInputElement>(null);
   const menuWrap = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState(false);
-  const voice = useVoice();
-  const listening = voice.state === 'listening' || voice.state === 'recording';
 
   useEffect(() => { hooks.openFilePicker = () => fileInput.current?.click(); }, []);
   useEffect(() => { text.current?.focus(); }, [focusTick]);
@@ -38,7 +33,7 @@ export function Composer() {
   }, [menu]);
 
   const ready = !!draft.text.trim() || draft.files.length > 0 || !!draft.urls;
-  const send = () => { if (ready && !sending) { voice.cancel(); submit(); } };
+  const send = () => { if (ready && !sending) submit(); };
 
   return (
     <div className="composer-wrap">
@@ -75,15 +70,9 @@ export function Composer() {
                 </div>
               )}
             </div>
-            {voice.state !== 'idle' && <span className="voice-status" role="status">{STATUS[voice.state]}{voice.pct !== null && voice.pct < 100 ? ` (modelo ${voice.pct} %)` : ''}</span>}
             <span className="safe-note"><Icon name="check-circle" />Los documentos se tratan como datos, no como instrucciones</span>
           </div>
           <div className="bar-right">
-            {!sending && (
-              <button className={`mic-btn${listening ? ' on' : ''}`} onClick={voice.toggle} disabled={voice.state === 'transcribing'} aria-pressed={listening} aria-label={listening ? 'Detener dictado' : 'Dictar por voz'} title={listening ? 'Detener' : 'Dictar por voz'}>
-                <Icon name={voice.state === 'transcribing' ? 'refresh' : listening ? 'stop' : 'mic'} />
-              </button>
-            )}
             {sending
               ? <button className="send stop" onClick={stopRequest} aria-label="Detener" title="Detener"><Icon name="stop" /></button>
               : <button className="send" onClick={send} disabled={!ready} aria-label="Enviar" title="Enviar (Enter)"><Icon name="arrow-up" /></button>}

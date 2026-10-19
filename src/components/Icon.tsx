@@ -16,7 +16,6 @@ const ICONS = {
   link: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1" />,
   'arrow-up': <path d="M12 19V5m0 0-6 6m6-6 6 6" />,
   'arrow-down': <path d="M12 5v14m0 0-6-6m6 6 6-6" />,
-  mic: <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />,
   stop: <rect x="7" y="7" width="10" height="10" rx="2" />,
   copy: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>,
   refresh: <path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6" />,
