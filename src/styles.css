@@ -536,3 +536,9 @@ h1, h2, h3 { text-wrap: balance; }
 .stream-wrap > .stream { flex: 1; }
 .to-bottom { position: absolute; left: calc(50% - 20px); bottom: 16px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); box-shadow: var(--shadow); z-index: 5; animation: rise .18s ease-out; transition: background .15s; }
 .to-bottom:hover { background: var(--panel-3); }
+
+/* dictado por voz */
+.mic-btn { width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; background: var(--panel-3); color: var(--text); transition: background .15s; }
+.mic-btn:hover { background: var(--hover); }
+.mic-btn.on { background: var(--danger); color: #fff; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 55%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
