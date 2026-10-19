@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { HIDE_SETTINGS } from '../lib/constants';
-import { deleteChat, newChat, openChat, setState, useStore } from '../lib/store';
+import { newChat, openChat, setState, useStore } from '../lib/store';
 import type { Chat } from '../lib/types';
 import { Icon } from './Icon';
 import { ThemeSwitch } from './ThemeToggle';
@@ -46,7 +46,7 @@ export function Sidebar() {
               {grouped[k].map((c) => (
                 <div className={`chat-item${c.id === activeId ? ' active' : ''}`} key={c.id}>
                   <button className="open" onClick={() => openChat(c.id)} title={c.title}>{c.title}</button>
-                  <button className="del" onClick={() => deleteChat(c.id)} aria-label="Borrar conversación" title="Borrar"><Icon name="trash" /></button>
+                  <button className="del" onClick={() => setState({ confirmDelete: c.id })} aria-label="Borrar conversación" title="Borrar"><Icon name="trash" /></button>
                 </div>
               ))}
             </div>

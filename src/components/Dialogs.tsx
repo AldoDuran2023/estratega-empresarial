@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { testConnection } from '../lib/api';
-import { saveSettings, setDraft, setState, toast, useStore } from '../lib/store';
+import { deleteChat, getChat, saveSettings, setDraft, setState, toast, useStore } from '../lib/store';
 import type { Settings } from '../lib/types';
 import { Icon } from './Icon';
 
@@ -115,6 +115,29 @@ export function SettingsDialog() {
           <button type="submit" className="btn solid">Guardar</button>
         </footer>
       </form>
+    </Modal>
+  );
+}
+
+/* ---------------------------------------------------------------- confirmar eliminación */
+export function ConfirmDeleteDialog() {
+  const id = useStore((s) => s.confirmDelete);
+  const [title, setTitle] = useState('');
+  useEffect(() => { if (id) setTitle(getChat(id)?.title ?? ''); }, [id]);
+  const close = () => setState({ confirmDelete: null });
+  const confirm = () => { if (id) deleteChat(id); close(); };
+  return (
+    <Modal open={!!id} onClose={close} labelledBy="delTitle">
+      <div className="dlg confirm">
+        <Header id="delTitle" title="¿Eliminar conversación?" onClose={close} />
+        <div className="dlg-body">
+          <p className="confirm-text">Se eliminará <b>{title || 'esta conversación'}</b> junto con todos sus mensajes. Esta acción no se puede deshacer.</p>
+        </div>
+        <footer>
+          <button type="button" className="btn ghost" onClick={close} autoFocus>Cancelar</button>
+          <button type="button" className="btn danger" onClick={confirm}>Eliminar</button>
+        </footer>
+      </div>
     </Modal>
   );
 }

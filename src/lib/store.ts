@@ -21,6 +21,8 @@ export interface AppState {
   sidebarOpen: boolean;
   urlDialog: boolean;
   settingsDialog: boolean;
+  /** id del chat pendiente de confirmar su eliminación. */
+  confirmDelete: string | null;
   toasts: Toast[];
   /** Cambia cuando se pide enfocar el campo de texto. */
   focusTick: number;
@@ -38,7 +40,7 @@ function initial(): AppState {
   if (/\/webhook-test\/|\/\/pruebaz\.app\.n8n\.cloud\//.test(settings.url)) settings.url = DEFAULT_URL;
   return {
     ready: false, chats: [], activeId: null, settings, theme: storage.get<ThemePref>(K_THEME, 'system'),
-    draft: emptyDraft(), sending: false, progress: null, sidebarOpen: false, urlDialog: false, settingsDialog: false, toasts: [], focusTick: 0,
+    draft: emptyDraft(), sending: false, progress: null, sidebarOpen: false, urlDialog: false, settingsDialog: false, confirmDelete: null, toasts: [], focusTick: 0,
   };
 }
 

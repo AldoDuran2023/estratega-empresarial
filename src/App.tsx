@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Composer } from './components/Composer';
-import { SettingsDialog, UrlDialog } from './components/Dialogs';
+import { ConfirmDeleteDialog, SettingsDialog, UrlDialog } from './components/Dialogs';
 import { DropZone, Toasts } from './components/Overlays';
 import { Sidebar } from './components/Sidebar';
 import { Thread } from './components/Thread';
@@ -43,6 +43,7 @@ export default function App() {
       </div>
       <UrlDialog />
       <SettingsDialog />
+      <ConfirmDeleteDialog />
       <DropZone />
       <Toasts />
     </>
