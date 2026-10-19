@@ -8,6 +8,14 @@ export interface PdfDoc { empresa: string; ruc?: string; herramientas?: string; 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const cssStr = (s: string) => s.replace(/[\\"\n]/g, ' ');
 
+/** Con 6 o más columnas una tabla no cabe legible en vertical: todo el documento pasa a horizontal. */
+const WIDE_COLS = 6;
+const LANDSCAPE = `
+@page { size: A4 landscape; margin: 16mm 12mm 18mm; }
+table { font-size: 8.5pt; } th { font-size: 8pt; } th, td { padding: 6px 8px; }
+.cover h1 { font-size: 22pt; }
+`;
+
 const CSS = `
 @page { size: A4; margin: 20mm 16mm 20mm; @bottom-left { content: var(--foot); font: 8pt sans-serif; color: #667; } @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #667; } }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -28,6 +36,9 @@ blockquote { margin: .8em 0; padding: .4em 1em; border-left: 3px solid #1d4ed8; 
 hr { border: 0; border-top: 1px solid #cfd6e4; margin: 1.4em 0; }
 table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: .8em 0 1.2em; }
 th, td { border: 1px solid #cfd6e4; padding: 5px 6px; text-align: left; vertical-align: top; }
+th, td { overflow-wrap: break-word; }
+td a { overflow-wrap: anywhere; word-break: break-all; font-size: .92em; }
+th:first-child, td:first-child { white-space: nowrap; }
 th { background: #0f2a5c; color: #fff; font-weight: 600; font-size: 7.5pt; overflow-wrap: normal; word-break: normal; } tbody tr:nth-child(even) td { background: #f6f8fc; }
 thead { display: table-header-group; } tr { break-inside: avoid; }
 .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-weight: 600; font-size: 7.5pt; white-space: nowrap; border: 1px solid; }
@@ -52,11 +63,13 @@ function remarkBr() {
 /** Abre el diálogo de impresión con el informe maquetado; "Guardar como PDF" lo descarga. */
 export function exportPdf({ empresa, ruc, herramientas, markdown }: PdfDoc) {
   const body = renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm, remarkBr]} components={{ a: Link, td: Cell }}>{markdown}</ReactMarkdown>);
+  const cols = [...body.matchAll(/<table>([\s\S]*?)<\/table>/g)].map((t) => (t[1].match(/<th[\s>]/g) ?? []).length);
+  const landscape = Math.max(0, ...cols) >= WIDE_COLS;
   const date = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' });
   const meta = [ruc ? ['RUC', ruc] : null, ['Emitido', date], herramientas ? ['Análisis', herramientas] : null]
     .filter((x): x is string[] => !!x).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe estratégico - ${esc(empresa)}</title>
-<style>:root { --foot: "Estratega Empresarial · ${cssStr(empresa)}"; }${CSS}</style></head><body>
+<style>:root { --foot: "Estratega Empresarial · ${cssStr(empresa)}"; }${CSS}${landscape ? LANDSCAPE : ''}</style></head><body>
 <header class="cover"><p class="kicker">Informe de análisis estratégico</p><h1>${esc(empresa)}</h1><dl class="meta">${meta}</dl></header>
 ${body}
 <p class="disclaimer">Informe generado con asistencia de IA a partir de fuentes públicas y documentos aportados. Verifica las cifras con las fuentes citadas antes de tomar decisiones.</p></body></html>`;
