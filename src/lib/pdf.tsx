@@ -8,13 +8,29 @@ export interface PdfDoc { empresa: string; ruc?: string; herramientas?: string; 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const cssStr = (s: string) => s.replace(/[\\"\n]/g, ' ');
 
-/** Con 6 o más columnas una tabla no cabe legible en vertical: todo el documento pasa a horizontal. */
+/** Con 6 o más columnas una tabla no cabe legible en vertical: va en su propia hoja horizontal. */
 const WIDE_COLS = 6;
-const LANDSCAPE = `
-@page { size: A4 landscape; margin: 16mm 12mm 18mm; }
-table { font-size: 8.5pt; } th { font-size: 8pt; } th, td { padding: 6px 8px; }
-.cover h1 { font-size: 22pt; }
+const WIDE_CSS = `
+@page wide { size: A4 landscape; margin: 16mm 12mm 18mm; }
+.tall { page: tall; }
+.wide { page: wide; }
+.wide table { font-size: 8.5pt; } .wide th { font-size: 8pt; } .wide th, .wide td { padding: 6px 8px; }
+.wide > :first-child { margin-top: 0; }
 `;
+
+/** Las tablas anchas (con el título que las precede) se envuelven en una sección con su propia página apaisada. */
+function isolateWideTables(html: string): { html: string; wide: boolean } {
+  let wide = false;
+  const out = html.replace(/(<h([1-6])[^>]*>(?:(?!<\/h\2>)[\s\S])*<\/h\2>\s*)?<table>([\s\S]*?)<\/table>/g, (all, head: string | undefined, _lvl: string, inner: string) => {
+    if ((inner.match(/<th[\s>]/g) ?? []).length < WIDE_COLS) return all;
+    wide = true;
+    return `<section class="wide">${head ?? ''}<table>${inner}</table></section>`;
+  });
+  if (!wide) return { html: out, wide };
+  /* El resto del contenido, entre tablas anchas, se agrupa en bloques verticales para forzar el cambio de hoja. */
+  const parts = out.split(/(<section class="wide">[\s\S]*?<\/section>)/g);
+  return { html: parts.map((x) => (!x.trim() ? '' : x.startsWith('<section class="wide">') ? x : `<div class="tall">${x}</div>`)).join(''), wide };
+}
 
 const CSS = `
 @page { size: A4; margin: 20mm 16mm 20mm; @bottom-left { content: var(--foot); font: 8pt sans-serif; color: #667; } @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #667; } }
@@ -63,16 +79,15 @@ function remarkBr() {
 /** Abre el diálogo de impresión con el informe maquetado; "Guardar como PDF" lo descarga. */
 export function exportPdf({ empresa, ruc, herramientas, markdown }: PdfDoc) {
   const body = renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm, remarkBr]} components={{ a: Link, td: Cell }}>{markdown}</ReactMarkdown>);
-  const cols = [...body.matchAll(/<table>([\s\S]*?)<\/table>/g)].map((t) => (t[1].match(/<th[\s>]/g) ?? []).length);
-  const landscape = Math.max(0, ...cols) >= WIDE_COLS;
   const date = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' });
   const meta = [ruc ? ['RUC', ruc] : null, ['Emitido', date], herramientas ? ['Análisis', herramientas] : null]
     .filter((x): x is string[] => !!x).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  const cover = `<header class="cover"><p class="kicker">Informe de análisis estratégico</p><h1>${esc(empresa)}</h1><dl class="meta">${meta}</dl></header>`;
+  const disclaimer = '<p class="disclaimer">Informe generado con asistencia de IA a partir de fuentes públicas y documentos aportados. Verifica las cifras con las fuentes citadas antes de tomar decisiones.</p>';
+  const { html: content, wide } = isolateWideTables(cover + body + disclaimer);
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe estratégico - ${esc(empresa)}</title>
-<style>:root { --foot: "Estratega Empresarial · ${cssStr(empresa)}"; }${CSS}${landscape ? LANDSCAPE : ''}</style></head><body>
-<header class="cover"><p class="kicker">Informe de análisis estratégico</p><h1>${esc(empresa)}</h1><dl class="meta">${meta}</dl></header>
-${body}
-<p class="disclaimer">Informe generado con asistencia de IA a partir de fuentes públicas y documentos aportados. Verifica las cifras con las fuentes citadas antes de tomar decisiones.</p></body></html>`;
+<style>:root { --foot: "Estratega Empresarial · ${cssStr(empresa)}"; }${CSS}${wide ? WIDE_CSS : ''}</style></head><body>
+${content}</body></html>`;
 
   const frame = document.createElement('iframe');
   frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
