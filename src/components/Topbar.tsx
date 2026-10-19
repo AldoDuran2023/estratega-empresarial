@@ -1,7 +1,8 @@
 import { cardText } from './Cards';
-import { moveReferencesToEnd } from '../lib/references';
-import { activeChat, setState, toast, useStore } from '../lib/store';
 import { exportPdf } from '../lib/pdf';
+import { moveReferencesToEnd } from '../lib/references';
+import { companyReports, foreignRuc, toolsLabel } from '../lib/report';
+import { activeChat, newChat, setState, toast, useStore } from '../lib/store';
 import { download, slug } from '../lib/utils';
 import { Icon } from './Icon';
 import { ThemeButton } from './ThemeToggle';
@@ -10,7 +11,7 @@ export function Topbar({ dark }: { dark: boolean }) {
   const chat = useStore((s) => activeChat(s));
   const has = !!chat?.messages.length;
   const emp = chat?.flow.empresa;
-  const sub = has ? (emp ? `${emp.razon_social || emp.nombre || ''}${emp.ruc ? ' · RUC ' + emp.ruc : ''}` : 'Identificando la empresa') : 'Agente de estrategia empresarial';
+  const sub = has ? (emp ? `${emp.ruc ? 'RUC ' + emp.ruc : 'Empresa confirmada'}${emp.estado ? ' · ' + emp.estado : ''}${emp.condicion ? ' · ' + emp.condicion : ''}` : 'Identificando la empresa') : 'Agente de estrategia empresarial';
 
   const exportChat = () => {
     if (!chat || !chat.messages.length) return toast('No hay nada que descargar.', true);
@@ -22,10 +23,14 @@ export function Topbar({ dark }: { dark: boolean }) {
     download(`${slug(chat.title)}.md`, `# ${chat.title}\n\n${body}`);
   };
 
+  /* Solo los informes de una empresa: nunca se juntan análisis de empresas distintas en un mismo PDF. */
   const exportPdfChat = () => {
-    const reports = chat?.messages.flatMap((m) => (m.role === 'agent' && m.text ? [moveReferencesToEnd(m.text)] : [])) ?? [];
+    const reports = chat ? companyReports(chat) : [];
     if (!chat || !reports.length) return toast('Aún no hay un informe para exportar.', true);
-    exportPdf(chat.title, reports.join('\n\n---\n\n'), emp ? emp.razon_social || emp.nombre || '' : '');
+    const run = reports[reports.length - 1].run;
+    const other = foreignRuc(reports[reports.length - 1].text, run);
+    if (other) return toast(`El informe nombra otro RUC (${other}). No se exporta para no mezclar empresas.`, true, 7000);
+    exportPdf({ empresa: run?.nombre || emp?.razon_social || chat.title, ruc: run?.ruc, herramientas: toolsLabel(run), markdown: reports.map((r) => r.text).join('\n\n---\n\n') });
   };
 
   return (
@@ -36,9 +41,10 @@ export function Topbar({ dark }: { dark: boolean }) {
         <span className="top-sub">{sub}</span>
       </div>
       <div className="top-actions">
+        {has && <button className="btn ghost sm" onClick={newChat} title="Analizar otra empresa"><Icon name="plus" /><span className="lbl">Otra empresa</span></button>}
+        {has && <button className="btn ghost sm" onClick={exportChat} title="Descargar la conversación en Markdown"><Icon name="download" /><span className="lbl">Conversación</span></button>}
+        {has && <button className="btn solid sm" onClick={exportPdfChat} title="Descargar el informe en PDF"><Icon name="file-text" /><span className="lbl">Informe PDF</span></button>}
         <ThemeButton dark={dark} />
-        <button className="icon-btn" onClick={exportChat} aria-label="Descargar conversación (.md)" title="Descargar conversación"><Icon name="download" /></button>
-        <button className="icon-btn" onClick={exportPdfChat} aria-label="Descargar informe (PDF)" title="Descargar informe en PDF"><Icon name="file" /></button>
       </div>
     </header>
   );

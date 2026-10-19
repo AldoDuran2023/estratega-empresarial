@@ -1,10 +1,10 @@
 import { callPhase, filePayload } from './api';
 import { analysisStages, EXT_OK, RESEARCH_STAGES, SUNAT } from './constants';
 import {
-  addMsg, ensureChat, getChat, getState, patchChat, patchFlow, patchMsg, patchMsgData, requestFocus, resetDraft,
+  addMsg, ensureChat, newChat, getChat, getState, patchChat, patchFlow, patchMsg, patchMsgData, requestFocus, resetDraft,
   setDraft, setState, toast, truncateBefore,
 } from './store';
-import type { ApiResponse, CardMsg, CompanyMsg, Fase, NoticeAction, NoticeData, Run, SelectorMsg, Stage, ToolId } from './types';
+import type { ApiResponse, CardMsg, Empresa, CompanyMsg, Fase, NoticeAction, NoticeData, Run, SelectorMsg, Stage, ToolId } from './types';
 
 /** El Composer registra aquí cómo abrir el selector de archivos del sistema. */
 export const hooks = { openFilePicker: () => {} };
@@ -67,13 +67,29 @@ async function busy(chatId: string, fn: () => Promise<boolean | void>, onFail?: 
 }
 
 /* ---------------------------------------------------------------- identificar */
+const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** ¿El texto se refiere a la empresa ya confirmada de este chat? Solo así se queda en la misma conversación. */
+function mentionsCompany(e: Empresa, text: string): boolean {
+  const t = norm(text);
+  if (!t) return false;
+  if (e.ruc && t.includes(e.ruc)) return true;
+  return [e.razon_social, e.nombre_comercial, e.nombre].some((n) => { const x = norm(n ?? ''); return x.length > 2 && (x.includes(t) || t.includes(x)); });
+}
+
 export async function submit() {
   const s = getState();
   if (s.sending) return;
   const d = s.draft;
   const text = d.text.trim();
   if (!text && !d.files.length && !d.urls) return;
-  const c = ensureChat();
+  let c = ensureChat();
+  /* Una conversación = una empresa. Si ya hay una empresa confirmada y esto habla de otra, se abre un chat nuevo. */
+  if (c.flow.empresa && !mentionsCompany(c.flow.empresa, text)) {
+    newChat();
+    c = ensureChat();
+    toast('Es otra empresa: abrí una conversación nueva para no mezclar informes.');
+  }
   const files = [...d.files];
   const urls = d.urls ? [d.urls.main, ...d.urls.extra.slice(0, 2)] : [];
   patchChat(c.id, { flow: { entrada: text } });

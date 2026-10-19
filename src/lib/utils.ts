@@ -12,9 +12,9 @@ export const storage = {
   },
 };
 
-export function download(name: string, text: string) {
+export function download(name: string, text: string, type = 'text/markdown') {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
+  a.href = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);

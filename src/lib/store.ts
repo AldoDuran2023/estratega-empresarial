@@ -185,3 +185,29 @@ export function toast(msg: string, err = false, ms = 4200) {
 }
 export function saveSettings(settings: Settings) { setState({ settings }); }
 export function setTheme(theme: ThemePref) { setState({ theme }); }
+
+/* ---------------------------------------------------------------- historial en archivo JSON */
+const HISTORY_APP = 'estratega-empresarial';
+
+/** Archivo .json con todas las conversaciones, para respaldarlas o llevarlas a otro equipo. */
+export function historyJson(): string {
+  const chats = state.chats.filter((c) => c.messages.length);
+  return JSON.stringify({ app: HISTORY_APP, version: 1, exportado: new Date().toISOString(), chats }, null, 2);
+}
+
+/** Restaura conversaciones desde un archivo exportado; las que ya existen se conservan salvo que el archivo traiga una versión más reciente. */
+export async function importHistory(file: File): Promise<number> {
+  const data = JSON.parse(await file.text()) as { app?: string; chats?: Chat[] };
+  if (data.app !== HISTORY_APP || !Array.isArray(data.chats)) throw new Error('El archivo no es un historial de Estratega.');
+  const incoming = data.chats.filter((c) => c?.id && Array.isArray(c.messages) && c.messages.length).map((c) => ({ ...c, flow: c.flow ?? {} }));
+  let added = 0;
+  setState((s) => {
+    const byId = new Map(s.chats.map((c) => [c.id, c]));
+    for (const c of incoming) {
+      const cur = byId.get(c.id);
+      if (!cur || c.updated > cur.updated) { byId.set(c.id, c); added++; }
+    }
+    return { chats: [...byId.values()].sort((a, b) => b.updated - a.updated) };
+  });
+  return added;
+}
