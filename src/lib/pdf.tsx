@@ -33,22 +33,22 @@ function isolateWideTables(html: string): { html: string; wide: boolean } {
 }
 
 const CSS = `
-@page { size: A4; margin: 20mm 16mm 20mm; @bottom-left { content: var(--foot); font: 8pt sans-serif; color: #667; } @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #667; } }
+@page { size: A4; margin: 20mm 16mm 20mm; @bottom-left { content: var(--foot); font: 8pt "Nunito Sans", sans-serif; color: #667; } @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt "Nunito Sans", sans-serif; color: #667; } }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font: 10.5pt/1.55 Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #172033; margin: 0; overflow-wrap: anywhere; }
+body { font: 10.5pt/1.55 "Nunito Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #172033; margin: 0; overflow-wrap: anywhere; }
 .cover { border-top: 6px solid #0f2a5c; padding: 18px 0 16px; margin-bottom: 22px; border-bottom: 1px solid #cfd6e4; }
 .cover .kicker { font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: #1d4ed8; font-weight: 700; margin: 0 0 6px; }
-.cover h1 { font: 700 24pt/1.15 "Source Serif 4", Georgia, serif; color: #0f2a5c; margin: 0 0 14px; }
+.cover h1 { font: 700 24pt/1.15 "Nunito Sans", "Segoe UI", Arial, sans-serif; color: #0f2a5c; margin: 0 0 14px; }
 .meta { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 28px; justify-content: start; font-size: 9pt; }
 .meta dt { color: #667; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .08em; } .meta dd { margin: 0 0 6px; font-weight: 600; }
 h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; color: #0f2a5c; }
-h1 { font: 700 16pt "Source Serif 4", Georgia, serif; margin: 1.6em 0 .5em; }
-h2 { font: 700 13.5pt "Source Serif 4", Georgia, serif; margin: 1.6em 0 .6em; padding: 4px 0 4px 10px; border-left: 4px solid #1d4ed8; background: #f1f5fd; }
+h1 { font: 700 16pt "Nunito Sans", "Segoe UI", Arial, sans-serif; margin: 1.6em 0 .5em; }
+h2 { font: 700 13.5pt "Nunito Sans", "Segoe UI", Arial, sans-serif; margin: 1.6em 0 .6em; padding: 0 0 4px; border-bottom: 1px solid #cfd6e4; }
 h3 { font-size: 11.5pt; margin: 1.3em 0 .4em; } h4 { font-size: 10.5pt; color: #51607a; margin: 1.1em 0 .3em; }
 p { margin: .55em 0; } ul, ol { padding-left: 1.4em; } li { margin: .2em 0; }
 a { color: #1d4ed8; text-decoration: none; }
 code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88em; background: #eef1f7; padding: .1em .35em; border-radius: 4px; }
-blockquote { margin: .8em 0; padding: .4em 1em; border-left: 3px solid #1d4ed8; background: #f6f8fc; color: #3b4863; }
+blockquote { margin: .8em 0; padding: .2em 0; color: #3b4863; font-style: italic; }
 hr { border: 0; border-top: 1px solid #cfd6e4; margin: 1.4em 0; }
 table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: .8em 0 1.2em; }
 th, td { border: 1px solid #cfd6e4; padding: 5px 6px; text-align: left; vertical-align: top; }
@@ -85,7 +85,7 @@ export function exportPdf({ empresa, ruc, herramientas, markdown }: PdfDoc) {
   const cover = `<header class="cover"><p class="kicker">Informe de análisis estratégico</p><h1>${esc(empresa)}</h1><dl class="meta">${meta}</dl></header>`;
   const disclaimer = '<p class="disclaimer">Informe generado con asistencia de IA a partir de fuentes públicas y documentos aportados. Verifica las cifras con las fuentes citadas antes de tomar decisiones.</p>';
   const { html: content, wide } = isolateWideTables(cover + body + disclaimer);
-  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe estratégico - ${esc(empresa)}</title>
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"><title>Informe estratégico - ${esc(empresa)}</title>
 <style>:root { --foot: "Estratega Empresarial · ${cssStr(empresa)}"; }${CSS}${wide ? WIDE_CSS : ''}</style></head><body>
 ${content}</body></html>`;
 
