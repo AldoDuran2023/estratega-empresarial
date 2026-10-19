@@ -49,7 +49,7 @@ export function UrlDialog() {
           <label className="field"><span>Páginas adicionales <em>(opcional, una por línea, máximo 2)</em></span>
             <textarea value={extra} onChange={(e) => setExtra(e.target.value)} rows={3} placeholder={'https://www.empresa.com/nosotros\nhttps://www.empresa.com/servicios'} /></label>
         </div>
-        <footer><button type="submit" className="btn solid">Guardar</button></footer>
+        <footer><button type="submit" className="btn solid"><Icon name="check" />Guardar</button></footer>
       </form>
     </Modal>
   );
@@ -111,8 +111,8 @@ export function SettingsDialog() {
           </details>
         </div>
         <footer>
-          <button type="button" className="btn ghost" onClick={test}>Probar conexión</button>
-          <button type="submit" className="btn solid">Guardar</button>
+          <button type="button" className="btn ghost" onClick={test}><Icon name="globe" />Probar conexión</button>
+          <button type="submit" className="btn solid"><Icon name="check" />Guardar</button>
         </footer>
       </form>
     </Modal>
@@ -134,8 +134,8 @@ export function ConfirmDeleteDialog() {
           <p className="confirm-text">Se eliminará <b>{title || 'esta conversación'}</b> junto con todos sus mensajes. Esta acción no se puede deshacer.</p>
         </div>
         <footer>
-          <button type="button" className="btn ghost" onClick={close} autoFocus>Cancelar</button>
-          <button type="button" className="btn danger" onClick={confirm}>Eliminar</button>
+          <button type="button" className="btn ghost" onClick={close} autoFocus><Icon name="close" />Cancelar</button>
+          <button type="button" className="btn danger" onClick={confirm}><Icon name="trash" />Eliminar</button>
         </footer>
       </div>
     </Modal>

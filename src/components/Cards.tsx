@@ -32,13 +32,13 @@ function CompanyCard({ chatId, m }: { chatId: string; m: CompanyMsg }) {
               {e.fecha_sunat && <div className="cand-meta">Dato de SUNAT del {e.fecha_sunat}</div>}
             </div>
             <button className={`btn ${picked ? 'ok' : 'solid'} sm`} disabled={done} onClick={() => onCardAct(chatId, m, 'pick', i)}>
-              {picked ? <><Icon name="check" />Confirmada</> : 'Sí, es esta'}
+              {picked ? <><Icon name="check" />Confirmada</> : <><Icon name="check-circle" />Sí, es esta</>}
             </button>
           </div>
         );
       })}
       <div className="card-foot">
-        <button className="btn ghost sm" disabled={done} onClick={() => onCardAct(chatId, m, 'reject')}>{rejected ? 'Descartada' : cands.length > 1 ? 'Ninguna de estas' : 'No es esta'}</button>
+        <button className="btn ghost sm" disabled={done} onClick={() => onCardAct(chatId, m, 'reject')}><Icon name="close" />{rejected ? 'Descartada' : cands.length > 1 ? 'Ninguna de estas' : 'No es esta'}</button>
         <a className="link" href={d.verificar_url || SUNAT} target="_blank" rel="noopener noreferrer">Verificar en SUNAT <Icon name="external" /></a>
       </div>
     </div>
@@ -60,8 +60,8 @@ function DocCard({ chatId, m }: { chatId: string; m: DocMsg }) {
       {d.avisos.length > 0 && <ul className="card-avisos">{d.avisos.map((a, i) => <li key={i}>{a}</li>)}</ul>}
       <div className="card-sub">No se consulta SUNAT ni se busca en internet. Estos datos no se guardan ni se comparten con otros usuarios.</div>
       <div className="card-foot">
-        <button className={`btn ${ok ? 'ok' : 'solid'} sm`} disabled={done} onClick={() => onCardAct(chatId, m, 'doc-ok')}>{ok ? <><Icon name="check" />Confirmada</> : 'Sí, analizar esta empresa'}</button>
-        <button className="btn ghost sm" disabled={done} onClick={() => onCardAct(chatId, m, 'doc-no')}>{done && m.choice === -1 ? 'Descartada' : 'No es esta'}</button>
+        <button className={`btn ${ok ? 'ok' : 'solid'} sm`} disabled={done} onClick={() => onCardAct(chatId, m, 'doc-ok')}>{ok ? <><Icon name="check" />Confirmada</> : <><Icon name="check-circle" />Sí, analizar esta empresa</>}</button>
+        <button className="btn ghost sm" disabled={done} onClick={() => onCardAct(chatId, m, 'doc-no')}><Icon name="close" />{done && m.choice === -1 ? 'Descartada' : 'No es esta'}</button>
       </div>
     </div>
   );
@@ -76,7 +76,7 @@ function NoticeCard({ chatId, m }: { chatId: string; m: NoticeMsg }) {
       {!!d.avisos?.length && <ul className="card-avisos">{d.avisos.map((a, i) => <li key={i}>{a}</li>)}</ul>}
       {(!!d.actions?.length || d.link) && (
         <div className="card-foot">
-          {d.actions?.map((a) => <button key={a.act} className="btn ghost sm" onClick={() => onCardAct(chatId, m, a.act)}>{a.label}</button>)}
+          {d.actions?.map((a) => <button key={a.act} className="btn ghost sm" onClick={() => onCardAct(chatId, m, a.act)}><Icon name={a.act === 'n-docs' ? 'paperclip' : a.act === 'n-url' ? 'link' : 'search'} />{a.label}</button>)}
           {d.link && <a className="link" href={d.link} target="_blank" rel="noopener noreferrer">Verificar en SUNAT <Icon name="external" /></a>}
         </div>
       )}
@@ -100,7 +100,7 @@ function SelectorCard({ chatId, m }: { chatId: string; m: SelectorMsg }) {
   const name = `mode-${m.id}`;
   return (
     <div className="card-box">
-      <div className="card-title">Empresa confirmada: {emp.razon_social || emp.nombre || ''}{emp.ruc && <span className="muted"> · RUC {emp.ruc}</span>}</div>
+      <div className="card-title"><Icon name="building" />Empresa confirmada: {emp.razon_social || emp.nombre || ''}{emp.ruc && <span className="muted"> · RUC {emp.ruc}</span>}</div>
       <div className="card-sub">{info}</div>
       {upd && (
         <label className="opt"><input type="checkbox" checked={d.actualizar} disabled={done} onChange={(e) => changeSelector(chatId, m, 'actualizar', e.target.checked)} /><span>{upd}</span></label>
@@ -114,7 +114,7 @@ function SelectorCard({ chatId, m }: { chatId: string; m: SelectorMsg }) {
         ))}
       </div>
       <div className="card-sub">Cada análisis incluye sus KPI; no se piden solos. El FODA necesita PEST y Porter, así que también se ejecutan.</div>
-      <div className="card-foot"><button className="btn solid" disabled={done} onClick={() => onCardAct(chatId, m, 'run')}>{done ? 'Análisis en curso o listo' : 'Analizar'}</button></div>
+      <div className="card-foot"><button className="btn solid" disabled={done} onClick={() => onCardAct(chatId, m, 'run')}><Icon name="chart" />{done ? 'Análisis en curso o listo' : 'Analizar empresa'}</button></div>
     </div>
   );
 }

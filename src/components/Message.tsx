@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { moveReferencesToEnd } from '../lib/references';
+import { foreignRuc, toolsLabel } from '../lib/report';
+import { exportPdf } from '../lib/pdf';
 import { download, slug } from '../lib/utils';
 import { regenerate } from '../lib/flow';
-import { exportPdf } from '../lib/pdf';
 import { toast } from '../lib/store';
 import type { Message as Msg } from '../lib/types';
 import { CardView } from './Cards';
@@ -33,20 +34,40 @@ export function MessageView({ chatId, m, title }: { chatId: string; m: Msg; titl
       </article>
     );
   }
-  const err = m.role === 'error';
-  const copy = async () => { try { await navigator.clipboard.writeText(report || m.text); toast('Copiado.'); } catch { toast('No se pudo copiar.', true); } };
+  if (m.role === 'error') {
+    return (
+      <article className="msg agent error" data-id={m.id}>
+        <div className="agent-row"><div className="avatar" aria-hidden="true">E</div><div className="body"><Icon name="alert" />{m.text}</div></div>
+      </article>
+    );
+  }
+  const run = m.meta?.run;
+  const empresa = run?.nombre || title;
+  const other = foreignRuc(report, run);
+  const copy = async () => { try { await navigator.clipboard.writeText(report); toast('Informe copiado.'); } catch { toast('No se pudo copiar.', true); } };
+  const pdf = () => {
+    if (other) return toast(`Este informe nombra otro RUC (${other}). No se exporta para no mezclar empresas; vuelve a generarlo.`, true, 7000);
+    exportPdf({ empresa, ruc: run?.ruc, herramientas: toolsLabel(run), markdown: report });
+  };
   return (
-    <article className={`msg agent${err ? ' error' : ' report'}`} data-id={m.id}>
-      <div className="agent-row">
-        <div className="avatar" aria-hidden="true">E</div>
-        <div className={`body${err ? '' : ' md'}`}>{err ? m.text : <Markdown text={report} />}</div>
-      </div>
-      <div className="actions">
-        <button className="icon-btn" onClick={copy} title="Copiar" aria-label="Copiar respuesta"><Icon name="copy" /></button>
-        {m.role === 'agent' && m.meta?.run && <button className="icon-btn" onClick={() => regenerate(chatId, m.id)} title="Regenerar" aria-label="Regenerar respuesta"><Icon name="refresh" /></button>}
-        <button className="icon-btn" onClick={() => download(`${slug(title)}.md`, report || m.text)} title="Descargar .md" aria-label="Descargar respuesta"><Icon name="download" /></button>
-        {!err && <button className="icon-btn" onClick={() => exportPdf(title, report || m.text)} title="Descargar PDF" aria-label="Descargar informe en PDF"><Icon name="file" /></button>}
-      </div>
+    <article className="msg agent report-msg" data-id={m.id}>
+      <section className="report">
+        <header className="report-head">
+          <div>
+            <span className="kicker">Informe de análisis estratégico</span>
+            <h2>{empresa}</h2>
+            <p>{[run?.ruc && `RUC ${run.ruc}`, toolsLabel(run), new Date(m.ts).toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' })].filter(Boolean).join(' · ')}</p>
+          </div>
+          <div className="report-actions">
+            <button className="btn solid sm" onClick={pdf}><Icon name="file-text" />Descargar PDF</button>
+            <button className="btn ghost sm" onClick={() => download(`${slug(empresa)}.md`, report)}><Icon name="download" />Markdown</button>
+            <button className="btn ghost sm" onClick={copy}><Icon name="copy" />Copiar</button>
+            {run && <button className="btn ghost sm" onClick={() => regenerate(chatId, m.id)}><Icon name="refresh" />Regenerar</button>}
+          </div>
+        </header>
+        {other && <div className="report-warn" role="alert"><Icon name="alert" />Este informe menciona otro RUC ({other}), distinto al de {empresa}. Revísalo o regenéralo antes de usarlo.</div>}
+        <div className="body md"><Markdown text={report} /></div>
+      </section>
     </article>
   );
 }

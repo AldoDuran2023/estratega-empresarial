@@ -13,9 +13,10 @@ const ACTIONS: { id: string; icon: IconName; title: string; sub: string; run: ()
 export function Welcome() {
   return (
     <div className="welcome">
-      <div className="orb" aria-hidden="true" />
-      <h2>¿Qué empresa analizamos hoy?</h2>
-      <p className="lead">Escribe el RUC o el nombre de una empresa peruana. La identifico, tú confirmas que es la correcta y recién entonces investigo y analizo: PEST, 5 Fuerzas de Porter, FODA y misión, visión y valores, cada uno con sus KPI.</p>
+      <div className="orb" aria-hidden="true"><Icon name="chart" /></div>
+      <h2>Análisis estratégico de empresas peruanas</h2>
+      <p className="lead">Indica el RUC o el nombre de la empresa. Tú confirmas que es la correcta y recién entonces investigamos con fuentes verificables y entregamos un informe con PEST, 5 Fuerzas de Porter, FODA, misión, visión y valores, y sus KPI.</p>
+      <ol className="steps"><li><b>1</b>Identifica</li><li><b>2</b>Confirma</li><li><b>3</b>Investiga</li><li><b>4</b>Informe PDF</li></ol>
       <div className="cards">
         {ACTIONS.map((a) => (
           <button className="card" key={a.id} onClick={a.run}><span><Icon name={a.icon} /></span><b>{a.title}</b><small>{a.sub}</small></button>

@@ -1,6 +1,7 @@
-import { memo, type ComponentProps } from 'react';
+import { memo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { Cell, Link } from '../lib/mdComponents';
 import { ScrollTable } from './ScrollTable';
 
 type MdNode = { type: string; value?: string; children?: MdNode[] };
@@ -15,11 +16,9 @@ function remarkBr() {
   return (tree: MdNode) => walk(tree);
 }
 
-const Link = ({ href, children }: ComponentProps<'a'>) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
-
 export const Markdown = memo(function Markdown({ text }: { text: string }) {
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBr]} components={{ table: ScrollTable, a: Link }}>
+    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBr]} components={{ table: ScrollTable, a: Link, td: Cell }}>
       {text}
     </ReactMarkdown>
   );
