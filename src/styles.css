@@ -384,26 +384,23 @@ dialog::backdrop { background: var(--scrim); }
 body { font-size: 15px; line-height: 1.6; }
 h1, h2, h3 { text-wrap: balance; }
 
-/* barra lateral azul marino en ambos temas */
-.sidebar {
-  --text: #e8eefc; --muted: #a9b9da; --faint: #8497bf;
-  --panel: rgba(255, 255, 255, .14); --panel-2: rgba(255, 255, 255, .07); --panel-3: rgba(255, 255, 255, .11);
-  --hover: rgba(255, 255, 255, .17); --hover-2: rgba(255, 255, 255, .2); --line: rgba(255, 255, 255, .13); --line-strong: rgba(255, 255, 255, .28);
-  --accent: #7db0ff;
-  background: #0b1f44; color: var(--text); border-right: 0; gap: 12px; padding: 18px 14px;
-}
-:root[data-theme="dark"] .sidebar { background: #081530; border-right: 1px solid var(--line); }
-.sidebar .logo { background: #fff; color: #0b1f44; font-family: var(--serif); }
+/* barra lateral: mismo fondo que el chat, separada por una línea */
+.sidebar { background: var(--bg); border-right: 1px solid var(--line); gap: 12px; padding: 18px 14px; }
+.sidebar .logo { background: var(--solid-bg); color: var(--solid-ink); font-family: var(--serif); }
 .sidebar .brand { font-family: var(--serif); font-size: 17px; letter-spacing: .2px; }
 .side-item { gap: 10px; padding: 10px 12px; font-weight: 520; }
 .side-item svg { color: var(--accent); }
-.side-item.primary { background: #fff; color: #0b1f44; font-weight: 650; box-shadow: var(--shadow-sm); }
-.side-item.primary svg { color: #1d4ed8; }
-.side-item.primary:hover { background: #e8f0ff; }
+.side-item:hover { background: var(--panel-3); }
+.side-item.primary { background: var(--solid-bg); color: var(--solid-ink); font-weight: 650; box-shadow: var(--shadow-sm); }
+.side-item.primary svg { color: inherit; }
+.side-item.primary:hover { background: var(--solid-hover); }
 .chat-item > button.open { display: flex; align-items: center; gap: 9px; padding: 9px 10px; }
 .chat-item > button.open svg { width: 15px; height: 15px; opacity: .7; }
 .chat-item > button.open span { overflow: hidden; text-overflow: ellipsis; }
-.chat-item.active { background: rgba(255, 255, 255, .15); box-shadow: inset 3px 0 0 #7db0ff; }
+.chat-item:hover { background: var(--panel-3); }
+.chat-item.active { background: var(--panel); box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px var(--line); }
+.theme-switch { background: var(--panel); }
+.theme-switch button.on { background: var(--panel-3); }
 .hist-btns { display: grid; grid-template-columns: 1fr; gap: 2px; }
 .hist-btns .side-item { padding: 8px 12px; font-size: 12.5px; color: var(--muted); }
 .hist-btns .side-item:hover { color: var(--text); }
