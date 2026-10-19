@@ -27,7 +27,7 @@ const ERRORS: Record<string, string> = {
 export interface Dictation { stop: () => void }
 
 /** Inicia el dictado. `onText` recibe el texto reconocido hasta el momento (final + provisional). */
-export function startDictation(onText: (t: string) => void, onEnd: () => void, onError: (m: string) => void): Dictation | null {
+export function startDictation(onText: (t: string) => void, onEnd: () => void, onError: (code: string, m: string) => void): Dictation | null {
   if (!Ctor) return null;
   const rec = new Ctor();
   rec.lang = 'es-PE';
@@ -42,7 +42,7 @@ export function startDictation(onText: (t: string) => void, onEnd: () => void, o
     }
     onText((done + interim).replace(/\s+/g, ' ').trim());
   };
-  rec.onerror = (e) => { if (ERRORS[e.error]) onError(ERRORS[e.error]); };
+  rec.onerror = (e) => { if (e.error !== 'no-speech' && e.error !== 'aborted') onError(e.error, ERRORS[e.error] ?? 'No se pudo usar el dictado.'); };
   rec.onend = onEnd;
   rec.start();
   return { stop: () => rec.stop() };

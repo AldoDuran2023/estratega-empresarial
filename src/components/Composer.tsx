@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { addFiles, hooks, stopRequest, submit } from '../lib/flow';
-import { getState, setDraft, setState, toast, useStore } from '../lib/store';
-import { startDictation, voiceSupported, type Dictation } from '../lib/voice';
+import { setDraft, setState, useStore } from '../lib/store';
+import { useVoice } from '../lib/useVoice';
 import { fmtSize } from '../lib/utils';
 import { Icon } from './Icon';
+
+const STATUS = { idle: '', listening: 'Escuchando… habla ahora', recording: 'Grabando… pulsa el botón rojo cuando termines', transcribing: 'Transcribiendo el audio…' } as const;
 
 export function Composer() {
   const draft = useStore((s) => s.draft);
@@ -13,22 +15,8 @@ export function Composer() {
   const fileInput = useRef<HTMLInputElement>(null);
   const menuWrap = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState(false);
-  const [listening, setListening] = useState(false);
-  const dictation = useRef<Dictation | null>(null);
-
-  /* Dictado: el texto reconocido se agrega al que ya estaba escrito. */
-  const toggleVoice = () => {
-    if (dictation.current) { dictation.current.stop(); return; }
-    const base = getState().draft.text;
-    const sep = base && !/\s$/.test(base) ? ' ' : '';
-    dictation.current = startDictation(
-      (t) => setDraft({ text: base + sep + t }),
-      () => { dictation.current = null; setListening(false); },
-      (m) => toast(m, true, 6000),
-    );
-    setListening(!!dictation.current);
-  };
-  useEffect(() => () => dictation.current?.stop(), []);
+  const voice = useVoice();
+  const listening = voice.state === 'listening' || voice.state === 'recording';
 
   useEffect(() => { hooks.openFilePicker = () => fileInput.current?.click(); }, []);
   useEffect(() => { text.current?.focus(); }, [focusTick]);
@@ -50,7 +38,7 @@ export function Composer() {
   }, [menu]);
 
   const ready = !!draft.text.trim() || draft.files.length > 0 || !!draft.urls;
-  const send = () => { if (ready && !sending) { dictation.current?.stop(); submit(); } };
+  const send = () => { if (ready && !sending) { voice.cancel(); submit(); } };
 
   return (
     <div className="composer-wrap">
@@ -71,7 +59,7 @@ export function Composer() {
           )}
         </div>
         <textarea
-          ref={text} rows={1} value={draft.text} aria-label="Mensaje" placeholder={listening ? 'Escuchando… habla ahora' : 'Escribe el RUC o el nombre de la empresa…'}
+          ref={text} rows={1} value={draft.text} aria-label="Mensaje" placeholder="Escribe el RUC o el nombre de la empresa…"
           onChange={(e) => setDraft({ text: e.target.value })}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
           onPaste={(e) => { const f = e.clipboardData?.files; if (f?.length) { e.preventDefault(); addFiles(f); } }}
@@ -87,11 +75,14 @@ export function Composer() {
                 </div>
               )}
             </div>
+            {voice.state !== 'idle' && <span className="voice-status" role="status">{STATUS[voice.state]}{voice.pct !== null && voice.pct < 100 ? ` (modelo ${voice.pct} %)` : ''}</span>}
             <span className="safe-note"><Icon name="check-circle" />Los documentos se tratan como datos, no como instrucciones</span>
           </div>
           <div className="bar-right">
-            {voiceSupported && !sending && (
-              <button className={`mic-btn${listening ? ' on' : ''}`} onClick={toggleVoice} aria-pressed={listening} aria-label={listening ? 'Detener dictado' : 'Dictar por voz'} title={listening ? 'Detener dictado' : 'Dictar por voz'}><Icon name={listening ? 'stop' : 'mic'} /></button>
+            {!sending && (
+              <button className={`mic-btn${listening ? ' on' : ''}`} onClick={voice.toggle} disabled={voice.state === 'transcribing'} aria-pressed={listening} aria-label={listening ? 'Detener dictado' : 'Dictar por voz'} title={listening ? 'Detener' : 'Dictar por voz'}>
+                <Icon name={voice.state === 'transcribing' ? 'refresh' : listening ? 'stop' : 'mic'} />
+              </button>
             )}
             {sending
               ? <button className="send stop" onClick={stopRequest} aria-label="Detener" title="Detener"><Icon name="stop" /></button>
