@@ -35,34 +35,34 @@ function isolateWideTables(html: string): { html: string; wide: boolean } {
 const CSS = `
 @page { size: A4; margin: 20mm 16mm 20mm; @bottom-left { content: var(--foot); font: 8pt "Nunito Sans", sans-serif; color: #667; } @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt "Nunito Sans", sans-serif; color: #667; } }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font: 10.5pt/1.55 "Nunito Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #172033; margin: 0; overflow-wrap: anywhere; }
-.cover { border-top: 6px solid #0f2a5c; padding: 18px 0 16px; margin-bottom: 22px; border-bottom: 1px solid #cfd6e4; }
-.cover .kicker { font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: #1d4ed8; font-weight: 700; margin: 0 0 6px; }
-.cover h1 { font: 700 24pt/1.15 "Nunito Sans", "Segoe UI", Arial, sans-serif; color: #0f2a5c; margin: 0 0 14px; }
+body { font: 10.5pt/1.55 "Nunito Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #16161a; margin: 0; overflow-wrap: anywhere; }
+.cover { border-top: 6px solid #111114; padding: 18px 0 16px; margin-bottom: 22px; border-bottom: 1px solid #d4d4d9; }
+.cover .kicker { font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: #3d3d44; font-weight: 700; margin: 0 0 6px; }
+.cover h1 { font: 700 24pt/1.15 "Nunito Sans", "Segoe UI", Arial, sans-serif; color: #111114; margin: 0 0 14px; }
 .meta { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 28px; justify-content: start; font-size: 9pt; }
 .meta dt { color: #667; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .08em; } .meta dd { margin: 0 0 6px; font-weight: 600; }
-h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; color: #0f2a5c; }
+h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; color: #111114; }
 h1 { font: 700 16pt "Nunito Sans", "Segoe UI", Arial, sans-serif; margin: 1.6em 0 .5em; }
-h2 { font: 700 13.5pt "Nunito Sans", "Segoe UI", Arial, sans-serif; margin: 1.6em 0 .6em; padding: 0 0 4px; border-bottom: 1px solid #cfd6e4; }
-h3 { font-size: 11.5pt; margin: 1.3em 0 .4em; } h4 { font-size: 10.5pt; color: #51607a; margin: 1.1em 0 .3em; }
+h2 { font: 700 13.5pt "Nunito Sans", "Segoe UI", Arial, sans-serif; margin: 1.6em 0 .6em; padding: 0 0 4px; border-bottom: 1px solid #d4d4d9; }
+h3 { font-size: 11.5pt; margin: 1.3em 0 .4em; } h4 { font-size: 10.5pt; color: #55555d; margin: 1.1em 0 .3em; }
 p { margin: .55em 0; } ul, ol { padding-left: 1.4em; } li { margin: .2em 0; }
-a { color: #1d4ed8; text-decoration: none; }
-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88em; background: #eef1f7; padding: .1em .35em; border-radius: 4px; }
-blockquote { margin: .8em 0; padding: .2em 0; color: #3b4863; font-style: italic; }
-hr { border: 0; border-top: 1px solid #cfd6e4; margin: 1.4em 0; }
+a { color: #3d3d44; text-decoration: none; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88em; background: #efeff1; padding: .1em .35em; border-radius: 4px; }
+blockquote { margin: .8em 0; padding: .2em 0; color: #45454d; font-style: italic; }
+hr { border: 0; border-top: 1px solid #d4d4d9; margin: 1.4em 0; }
 table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: .8em 0 1.2em; }
-th, td { border: 1px solid #cfd6e4; padding: 5px 6px; text-align: left; vertical-align: top; }
+th, td { border: 1px solid #d4d4d9; padding: 5px 6px; text-align: left; vertical-align: top; }
 th, td { overflow-wrap: break-word; }
 td a { overflow-wrap: anywhere; word-break: break-all; font-size: .92em; }
 th:first-child, td:first-child { white-space: nowrap; }
-th { background: #0f2a5c; color: #fff; font-weight: 600; font-size: 7.5pt; overflow-wrap: normal; word-break: normal; } tbody tr:nth-child(even) td { background: #f6f8fc; }
+th { background: #111114; color: #fff; font-weight: 600; font-size: 7.5pt; overflow-wrap: normal; word-break: normal; } tbody tr:nth-child(even) td { background: #f6f6f7; }
 thead { display: table-header-group; } tr { break-inside: avoid; }
 .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-weight: 600; font-size: 7.5pt; white-space: nowrap; border: 1px solid; }
 .badge.pos { background: #e4f6ec; color: #11663f; border-color: #a9dcc0; } .badge.neg { background: #fdeaea; color: #962323; border-color: #f0b6b6; }
-.badge.hi { background: #dbe6fb; color: #123a8f; border-color: #9db8ee; } .badge.mid { background: #eaf0fc; color: #2d4f9e; border-color: #c4d3f3; }
-.badge.lo, .badge.term { background: #f1f3f8; color: #4a566e; border-color: #d3d9e6; }
-.idtag { font: 700 7.5pt ui-monospace, Menlo, monospace; color: #0f2a5c; background: #e6ecf8; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
-.disclaimer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #cfd6e4; font-size: 8pt; color: #667; }
+.badge.hi { background: #222226; color: #fff; border-color: #222226; } .badge.mid { background: #e4e4e8; color: #2b2b30; border-color: #c9c9d0; }
+.badge.lo, .badge.term { background: #f3f3f5; color: #55555d; border-color: #d4d4d9; }
+.idtag { font: 700 7.5pt ui-monospace, Menlo, monospace; color: #111114; background: #ececee; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+.disclaimer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #d4d4d9; font-size: 8pt; color: #667; }
 `;
 
 /** Convierte los <br> que escribe el agente dentro de las celdas en saltos de línea reales. */
