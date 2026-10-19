@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { moveReferencesToEnd } from '../lib/references';
-import { foreignRuc, toolsLabel } from '../lib/report';
+import { foreignRuc, missingParts, toolsLabel } from '../lib/report';
 import { exportPdf } from '../lib/pdf';
 import { download, slug } from '../lib/utils';
 import { regenerate } from '../lib/flow';
@@ -44,6 +44,7 @@ export function MessageView({ chatId, m, title }: { chatId: string; m: Msg; titl
   const run = m.meta?.run;
   const empresa = run?.nombre || title;
   const other = foreignRuc(report, run);
+  const missing = missingParts(report, run);
   const copy = async () => { try { await navigator.clipboard.writeText(report); toast('Informe copiado.'); } catch { toast('No se pudo copiar.', true); } };
   const pdf = () => {
     if (other) return toast(`Este informe nombra otro RUC (${other}). No se exporta para no mezclar empresas; vuelve a generarlo.`, true, 7000);
@@ -66,6 +67,12 @@ export function MessageView({ chatId, m, title }: { chatId: string; m: Msg; titl
           </div>
         </header>
         {other && <div className="report-warn" role="alert"><Icon name="alert" />Este informe menciona otro RUC ({other}), distinto al de {empresa}. Revísalo o regenéralo antes de usarlo.</div>}
+        {missing.length > 0 && (
+          <div className="report-warn partial" role="alert">
+            <Icon name="alert" /><span>Informe incompleto: faltan {missing.join(', ')}. La respuesta del agente se cortó antes de terminar.</span>
+            {run && <button className="btn solid sm" onClick={() => regenerate(chatId, m.id)}><Icon name="refresh" />Regenerar</button>}
+          </div>
+        )}
         <div className="body md"><Markdown text={report} /></div>
       </section>
     </article>

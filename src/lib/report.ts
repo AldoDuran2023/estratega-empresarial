@@ -21,3 +21,18 @@ export function foreignRuc(text: string, run?: Run): string | null {
   const found = text.slice(0, 1200).match(/\b20\d{9}\b/g);
   return found && !found.includes(run.ruc) ? found[0] : null;
 }
+
+const PARTS: Record<string, [string, RegExp[]]> = {
+  pest: ['PEST', [/pest/i]],
+  porter: ['Porter', [/porter|fuerzas/i]],
+  foda: ['FODA', [/foda/i]],
+  mvv: ['Misión, visión y valores', [/misi[oó]n/i, /visi[oó]n/i]],
+};
+
+/** Partes pedidas que no aparecen como título en el informe (señal de que la respuesta se cortó). */
+export function missingParts(text: string, run?: Run): string[] {
+  if (!run) return [];
+  const asked = run.tools.includes('completo') ? ['pest', 'porter', 'foda', 'mvv'] : run.tools;
+  const heads = text.split('\n').filter((l) => /^#{1,4}\s/.test(l)).join('\n');
+  return asked.filter((t) => PARTS[t] && !PARTS[t][1].every((re) => re.test(heads))).map((t) => PARTS[t][0]);
+}

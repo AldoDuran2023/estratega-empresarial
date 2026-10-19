@@ -513,3 +513,6 @@ h1, h2, h3 { text-wrap: balance; }
 .md td { min-width: 100px; }
 .md th { white-space: normal; }
 .md th:first-child { white-space: nowrap; }
+.report-warn.partial { flex-wrap: wrap; background: color-mix(in srgb, var(--warn) 14%, var(--panel)); border-color: color-mix(in srgb, var(--warn) 55%, transparent); color: var(--text); }
+.report-warn.partial span { flex: 1 1 260px; }
+.report-warn.partial svg { color: var(--warn); }
