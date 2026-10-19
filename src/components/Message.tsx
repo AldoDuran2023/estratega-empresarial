@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { moveReferencesToEnd } from '../lib/references';
 import { download, slug } from '../lib/utils';
 import { regenerate } from '../lib/flow';
+import { exportPdf } from '../lib/pdf';
 import { toast } from '../lib/store';
 import type { Message as Msg } from '../lib/types';
 import { CardView } from './Cards';
@@ -44,6 +45,7 @@ export function MessageView({ chatId, m, title }: { chatId: string; m: Msg; titl
         <button className="icon-btn" onClick={copy} title="Copiar" aria-label="Copiar respuesta"><Icon name="copy" /></button>
         {m.role === 'agent' && m.meta?.run && <button className="icon-btn" onClick={() => regenerate(chatId, m.id)} title="Regenerar" aria-label="Regenerar respuesta"><Icon name="refresh" /></button>}
         <button className="icon-btn" onClick={() => download(`${slug(title)}.md`, report || m.text)} title="Descargar .md" aria-label="Descargar respuesta"><Icon name="download" /></button>
+        {!err && <button className="icon-btn" onClick={() => exportPdf(title, report || m.text)} title="Descargar PDF" aria-label="Descargar informe en PDF"><Icon name="file" /></button>}
       </div>
     </article>
   );
