@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_SETTINGS, DEFAULT_URL } from './constants';
+import { dbAll, dbDelete, dbGet, dbPut, requestPersistence } from './db';
 import type { Chat, Message, NewMessage, Settings, Stage, ThemePref } from './types';
 import { storage, uid } from './utils';
 
@@ -8,6 +9,8 @@ export interface Toast { id: string; msg: string; err: boolean }
 export interface Progress { stages: Stage[]; t0: number }
 
 export interface AppState {
+  /** false mientras se carga el historial guardado. */
+  ready: boolean;
   chats: Chat[];
   activeId: string | null;
   settings: Settings;
@@ -26,15 +29,15 @@ export interface AppState {
 const K_CHATS = 'estratega.chats.v2';
 const K_SETTINGS = 'estratega.settings.v2';
 const K_THEME = 'estratega.theme';
+const K_ACTIVE = 'estratega.active';
 const emptyDraft = (): Draft => ({ text: '', files: [], urls: null });
 
 function initial(): AppState {
-  const chats = storage.get<Chat[]>(K_CHATS, []).filter((c) => c.messages?.length).map((c) => ({ ...c, flow: c.flow ?? {} }));
   const settings = { ...DEFAULT_SETTINGS, ...storage.get<Partial<Settings>>(K_SETTINGS, {}) };
   /* Migración desde instancias de n8n de pruebas: se vuelve a la URL de producción configurada. */
   if (/\/webhook-test\/|\/\/pruebaz\.app\.n8n\.cloud\//.test(settings.url)) settings.url = DEFAULT_URL;
   return {
-    chats, activeId: chats[0]?.id ?? null, settings, theme: storage.get<ThemePref>(K_THEME, 'system'),
+    ready: false, chats: [], activeId: null, settings, theme: storage.get<ThemePref>(K_THEME, 'system'),
     draft: emptyDraft(), sending: false, progress: null, sidebarOpen: false, urlDialog: false, settingsDialog: false, toasts: [], focusTick: 0,
   };
 }
@@ -42,13 +45,80 @@ function initial(): AppState {
 let state = initial();
 const listeners = new Set<() => void>();
 
+/* ---------------------------------------------------------------- historial persistente */
+const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('estratega-chats') : null;
+const pending = new Map<string, ReturnType<typeof setTimeout>>();
+let dbFailed = false;
+
+/** Si IndexedDB no está disponible, el historial se guarda en localStorage como respaldo. */
+function saveFallback() { storage.set(K_CHATS, state.chats.filter((c) => c.messages.length)); }
+
+function flushChat(id: string) {
+  pending.delete(id);
+  const c = state.chats.find((x) => x.id === id);
+  if (!c || !c.messages.length) return;
+  if (dbFailed) return saveFallback();
+  dbPut(c).then(() => channel?.postMessage({ id })).catch(() => { dbFailed = true; saveFallback(); });
+}
+function persistChats(prev: Chat[], next: Chat[]) {
+  const before = new Map(prev.map((c) => [c.id, c]));
+  for (const c of next) {
+    if (before.get(c.id) === c || !c.messages.length) continue;
+    clearTimeout(pending.get(c.id));
+    pending.set(c.id, setTimeout(() => flushChat(c.id), 200));
+  }
+  const ids = new Set(next.map((c) => c.id));
+  for (const c of prev) {
+    if (ids.has(c.id)) continue;
+    clearTimeout(pending.get(c.id)); pending.delete(c.id);
+    if (dbFailed) saveFallback(); else dbDelete(c.id).then(() => channel?.postMessage({ id: c.id, deleted: true })).catch(() => { dbFailed = true; saveFallback(); });
+  }
+}
+/* Al cerrar o cambiar de pestaña se guardan de inmediato los cambios pendientes. */
+const flushAll = () => [...pending.keys()].forEach(flushChat);
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flushAll);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
+}
+
+/* Cambios hechos en otra pestaña: se recargan ese chat desde la base de datos, sin volver a guardarlo. */
+channel?.addEventListener('message', async (e: MessageEvent<{ id: string; deleted?: boolean }>) => {
+  const { id, deleted } = e.data;
+  if (!state.ready) return;
+  if (deleted) { setState((s) => ({ chats: s.chats.filter((c) => c.id !== id), activeId: s.activeId === id ? null : s.activeId }), { persist: false }); return; }
+  const c = await dbGet(id).catch(() => undefined);
+  if (!c) return;
+  setState((s) => ({ chats: s.chats.some((x) => x.id === id) ? s.chats.map((x) => (x.id === id ? c : x)) : [c, ...s.chats] }), { persist: false });
+});
+
+async function hydrate() {
+  let chats: Chat[] = [];
+  try {
+    chats = await dbAll();
+    /* Migración única desde el historial anterior en localStorage. */
+    const old = storage.get<Chat[]>(K_CHATS, []);
+    const known = new Set(chats.map((c) => c.id));
+    for (const c of old.filter((x) => x.messages?.length && !known.has(x.id))) { await dbPut(c); chats.push(c); }
+    if (old.length) { try { localStorage.removeItem(K_CHATS); } catch { /* sin almacenamiento */ } }
+  } catch {
+    dbFailed = true;
+    chats = storage.get<Chat[]>(K_CHATS, []);
+  }
+  chats = chats.filter((c) => c.messages?.length).map((c) => ({ ...c, flow: c.flow ?? {} })).sort((a, b) => b.updated - a.updated);
+  const last = storage.get<string | null>(K_ACTIVE, null);
+  setState({ chats, activeId: chats.some((c) => c.id === last) ? last : chats[0]?.id ?? null, ready: true }, { persist: false });
+  requestPersistence();
+}
+hydrate();
+
 export const getState = () => state;
-export function setState(patch: Partial<AppState> | ((s: AppState) => Partial<AppState>)) {
+export function setState(patch: Partial<AppState> | ((s: AppState) => Partial<AppState>), opts: { persist?: boolean } = {}) {
   const prev = state;
   state = { ...state, ...(typeof patch === 'function' ? patch(state) : patch) };
-  if (state.chats !== prev.chats) storage.set(K_CHATS, state.chats.filter((c) => c.messages.length).slice(0, 40));
+  if (state.ready && opts.persist !== false && state.chats !== prev.chats) persistChats(prev.chats, state.chats);
   if (state.settings !== prev.settings) storage.set(K_SETTINGS, state.settings);
   if (state.theme !== prev.theme) storage.set(K_THEME, state.theme);
+  if (state.activeId !== prev.activeId && state.ready) storage.set(K_ACTIVE, state.activeId);
   listeners.forEach((l) => l());
 }
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };

@@ -24,11 +24,13 @@ function useTheme() {
 
 export default function App() {
   const dark = useTheme();
+  const ready = useStore((s) => s.ready);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setState({ sidebarOpen: false }); };
     document.addEventListener('keydown', esc);
     return () => document.removeEventListener('keydown', esc);
   }, []);
+  if (!ready) return null;
   return (
     <>
       <div className="app">
