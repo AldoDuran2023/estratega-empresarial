@@ -2,6 +2,7 @@ const ICONS = {
   plus: <path d="M12 5v14M5 12h14" />,
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
   menu: <path d="M4 7h16M4 12h16M4 17h10" />,
+  'panel-close': <path d="M15 6l-6 6 6 6M5 5v14" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   download: <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />,
   trash: <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />,

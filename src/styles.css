@@ -96,6 +96,9 @@ button:disabled { cursor: not-allowed; }
 svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- layout ---------- */
+.app { transition: grid-template-columns .2s; }
+.app.side-hidden { grid-template-columns: 0 minmax(0, 1fr); }
+.app.side-hidden .sidebar { visibility: hidden; overflow: hidden; padding: 0; border: 0; }
 .app { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); height: 100dvh; }
 .sidebar { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; padding: 14px; min-height: 0; }
 .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
@@ -317,7 +320,7 @@ dialog::backdrop { background: var(--scrim); }
 .prog-note { font-size: 12px; color: var(--faint); margin: 6px 0 0; }
 
 /* ---------- varios ---------- */
-.scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; }
+.scrim { display: none; position: fixed; inset: 0; background: var(--scrim); z-index: 40; }
 .dropzone { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 88%, transparent); }
 .dropzone > div { display: grid; justify-items: center; gap: 6px; border: 2px dashed var(--accent); border-radius: 26px; padding: 44px 60px; }
 .dropzone svg { width: 34px; height: 34px; color: var(--accent); }
@@ -536,3 +539,68 @@ h1, h2, h3 { text-wrap: balance; }
 .stream-wrap > .stream { flex: 1; }
 .to-bottom { position: absolute; left: calc(50% - 20px); bottom: 16px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); box-shadow: var(--shadow); z-index: 5; animation: rise .18s ease-out; transition: background .15s; }
 .to-bottom:hover { background: var(--panel-3); }
+
+/* =====================================================================
+   Pantallas pequeñas: iconos y tipografía reducidos para evitar scroll
+   ===================================================================== */
+@media (max-width: 860px) {
+  .app.side-hidden { grid-template-columns: minmax(0, 1fr); }
+  .app.side-hidden .sidebar { visibility: visible; padding: 18px 14px; }
+}
+@media (max-width: 640px) {
+  body, .report .md { font-size: 14px; }
+  svg { width: 16px; height: 16px; }
+  .icon-btn { width: 34px; height: 34px; }
+  .topbar { min-height: 52px; padding: 6px 10px; gap: 6px; }
+  .top-title h1 { font-size: 15px; }
+  .top-sub { font-size: 11px; }
+  .top-actions { gap: 4px; }
+  .top-actions .btn.sm { height: 34px; padding: 0 9px; }
+  .welcome { padding: 3vh 14px 12px; }
+  .orb { width: 52px; height: 52px; margin-bottom: 14px; border-radius: 14px; }
+  .orb svg { width: 26px; height: 26px; }
+  .welcome h2 { font-size: 22px; margin-bottom: 6px; }
+  .lead { font-size: 14px; line-height: 1.5; margin-bottom: 14px; }
+  .steps { font-size: 12px; gap: 6px 14px; margin-bottom: 16px; }
+  .steps b { width: 20px; height: 20px; font-size: 11px; }
+  .cards { gap: 8px; }
+  .card { padding: 10px 12px; grid-template-columns: 32px 1fr; column-gap: 10px; }
+  .card > span { width: 32px; height: 32px; }
+  .card small { font-size: 12px; }
+  .thread { padding: 12px 10px 20px; gap: 14px; }
+  .bubble { padding: 9px 13px; }
+  .avatar { width: 24px; height: 24px; font-size: 12px; }
+  .card-box { padding: 12px; gap: 10px; }
+  .card-title { font-size: 14px; }
+  .card-sub, .card-text { font-size: 13px; }
+  .cand-main b { font-size: 14px; }
+  .btn { height: 36px; padding: 0 14px; font-size: 14px; }
+  .btn.sm { height: 32px; padding: 0 11px; font-size: 13px; }
+  .composer { padding: 10px 10px 8px 12px; }
+  .round-btn { width: 34px; height: 34px; }
+  .send { width: 36px; height: 36px; }
+  .md table { font-size: 12.5px; }
+  .md th, .md td { padding: 7px 8px; min-width: 110px; }
+  .report-head h2 { font-size: 18px; }
+  .report-head p { font-size: 12.5px; }
+  .md h1 { font-size: 1.35em; } .md h2 { font-size: 1.18em; }
+  .side-item { padding: 8px 10px; font-size: 13px; }
+  .brand { font-size: 15px; }
+  .logo { width: 24px; height: 24px; font-size: 12px; }
+}
+@media (max-width: 380px) {
+  body { font-size: 13.5px; }
+  .top-sub { display: none; }
+  .steps { display: none; }
+  .card small { display: none; }
+}
+/* pantallas bajas: compactar verticalmente */
+@media (max-height: 700px) {
+  .welcome { padding-top: 2vh; }
+  .orb { width: 44px; height: 44px; margin-bottom: 8px; }
+  .steps { margin-bottom: 10px; }
+  .topbar { min-height: 50px; padding-top: 6px; padding-bottom: 6px; }
+}
+
+/* el velo oscuro solo existe cuando la barra es un panel superpuesto */
+@media (max-width: 860px) { .scrim { display: block; } }

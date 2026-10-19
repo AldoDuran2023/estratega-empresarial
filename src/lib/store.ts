@@ -19,6 +19,8 @@ export interface AppState {
   sending: boolean;
   progress: Progress | null;
   sidebarOpen: boolean;
+  /** Barra lateral oculta en pantallas anchas (en móvil se usa sidebarOpen). */
+  sidebarHidden: boolean;
   urlDialog: boolean;
   settingsDialog: boolean;
   /** id del chat pendiente de confirmar su eliminación. */
@@ -32,6 +34,7 @@ const K_CHATS = 'estratega.chats.v2';
 const K_SETTINGS = 'estratega.settings.v2';
 const K_THEME = 'estratega.theme';
 const K_ACTIVE = 'estratega.active';
+const K_SIDE = 'estratega.sidebarHidden';
 const emptyDraft = (): Draft => ({ text: '', files: [], urls: null });
 
 function initial(): AppState {
@@ -40,7 +43,7 @@ function initial(): AppState {
   if (/\/webhook-test\/|\/\/pruebaz\.app\.n8n\.cloud\//.test(settings.url)) settings.url = DEFAULT_URL;
   return {
     ready: false, chats: [], activeId: null, settings, theme: storage.get<ThemePref>(K_THEME, 'system'),
-    draft: emptyDraft(), sending: false, progress: null, sidebarOpen: false, urlDialog: false, settingsDialog: false, confirmDelete: null, toasts: [], focusTick: 0,
+    draft: emptyDraft(), sending: false, progress: null, sidebarOpen: false, sidebarHidden: storage.get<boolean>(K_SIDE, false), urlDialog: false, settingsDialog: false, confirmDelete: null, toasts: [], focusTick: 0,
   };
 }
 
@@ -107,8 +110,11 @@ async function hydrate() {
     chats = storage.get<Chat[]>(K_CHATS, []);
   }
   chats = chats.filter((c) => c.messages?.length).map((c) => ({ ...c, flow: c.flow ?? {} })).sort((a, b) => b.updated - a.updated);
-  const last = storage.get<string | null>(K_ACTIVE, null);
-  setState({ chats, activeId: chats.some((c) => c.id === last) ? last : chats[0]?.id ?? null, ready: true }, { persist: false });
+  /* Primera apertura (sesión del navegador nueva): chat limpio. Al recargar se recupera la conversación activa. */
+  let reload = false;
+  try { reload = sessionStorage.getItem('estratega.session') === '1'; sessionStorage.setItem('estratega.session', '1'); } catch { /* sin almacenamiento */ }
+  const last = reload ? storage.get<string | null>(K_ACTIVE, null) : null;
+  setState({ chats, activeId: chats.some((c) => c.id === last) ? last : null, ready: true }, { persist: false });
   requestPersistence();
 }
 hydrate();
@@ -121,6 +127,7 @@ export function setState(patch: Partial<AppState> | ((s: AppState) => Partial<Ap
   if (state.settings !== prev.settings) storage.set(K_SETTINGS, state.settings);
   if (state.theme !== prev.theme) storage.set(K_THEME, state.theme);
   if (state.activeId !== prev.activeId && state.ready) storage.set(K_ACTIVE, state.activeId);
+  if (state.sidebarHidden !== prev.sidebarHidden) storage.set(K_SIDE, state.sidebarHidden);
   listeners.forEach((l) => l());
 }
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };

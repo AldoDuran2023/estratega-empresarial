@@ -25,6 +25,7 @@ function useTheme() {
 export default function App() {
   const dark = useTheme();
   const ready = useStore((s) => s.ready);
+  const hidden = useStore((s) => s.sidebarHidden);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setState({ sidebarOpen: false }); };
     document.addEventListener('keydown', esc);
@@ -33,7 +34,7 @@ export default function App() {
   if (!ready) return null;
   return (
     <>
-      <div className="app">
+      <div className={`app${hidden ? ' side-hidden' : ''}`}>
         <Sidebar />
         <main className="main">
           <Topbar dark={dark} />

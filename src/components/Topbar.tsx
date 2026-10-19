@@ -9,6 +9,7 @@ import { ThemeButton } from './ThemeToggle';
 
 export function Topbar({ dark }: { dark: boolean }) {
   const chat = useStore((s) => activeChat(s));
+  const hidden = useStore((s) => s.sidebarHidden);
   const has = !!chat?.messages.length;
   const emp = chat?.flow.empresa;
   const sub = has ? (emp ? `${emp.ruc ? 'RUC ' + emp.ruc : 'Empresa confirmada'}${emp.estado ? ' · ' + emp.estado : ''}${emp.condicion ? ' · ' + emp.condicion : ''}` : 'Identificando la empresa') : 'Agente de estrategia empresarial';
@@ -35,7 +36,7 @@ export function Topbar({ dark }: { dark: boolean }) {
 
   return (
     <header className="topbar">
-      <button className="icon-btn only-mobile" onClick={() => setState({ sidebarOpen: true })} aria-label="Abrir menú"><Icon name="menu" /></button>
+      <button className={`icon-btn${hidden ? '' : ' only-mobile'}`} onClick={() => setState({ sidebarOpen: true, sidebarHidden: false })} aria-label="Abrir menú" title="Mostrar barra lateral"><Icon name="menu" /></button>
       <div className="top-title">
         <h1>{has ? chat!.title : 'Nuevo análisis'}</h1>
         <span className="top-sub">{sub}</span>

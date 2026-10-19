@@ -43,7 +43,7 @@ export function Sidebar() {
       <aside className={`sidebar${open ? ' open' : ''}`} aria-label="Historial">
         <div className="side-head">
           <div className="brand"><span className="logo" aria-hidden="true">E</span><span>Estratega</span></div>
-          <button className="icon-btn only-mobile" onClick={() => setState({ sidebarOpen: false })} aria-label="Cerrar menú"><Icon name="close" /></button>
+          <button className="icon-btn" onClick={() => setState({ sidebarOpen: false, sidebarHidden: true })} aria-label="Ocultar barra lateral" title="Ocultar barra lateral"><Icon name="panel-close" /></button>
         </div>
         <button className="side-item primary" onClick={newChat}><Icon name="plus" />Analizar empresa nueva</button>
         {(withMsgs.length >= 6 || q) && (
