@@ -507,7 +507,7 @@ h1, h2, h3 { text-wrap: balance; }
   .report-head h2 { font-size: 21px; }
   .report .md { padding: 4px 14px 22px; }
   .report-warn { margin: 12px 14px 0; }
-  .report-actions .btn { flex: 1 1 calc(50% - 8px); }
+
 }
 .card { grid-template-columns: 40px 1fr; column-gap: 14px; }
 .md td { min-width: 84px; }
@@ -515,3 +515,18 @@ h1, h2, h3 { text-wrap: balance; }
 .report-warn.partial { flex-wrap: wrap; background: color-mix(in srgb, var(--warn) 14%, var(--panel)); border-color: color-mix(in srgb, var(--warn) 55%, transparent); color: var(--text); }
 .report-warn.partial span { flex: 1 1 260px; }
 .report-warn.partial svg { color: var(--warn); }
+
+/* acciones del informe: al final del contenido, compactas; solo iconos en pantallas pequeñas */
+.report-head { align-items: center; }
+.report-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 32px; border-top: 1px solid var(--line); background: var(--panel-2); }
+.foot-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.report-foot .report-actions { gap: 6px; flex-wrap: nowrap; }
+.btn.xs { height: 32px; padding: 0 12px; font-size: 13px; border-radius: 8px; gap: 6px; }
+.btn.xs svg { width: 15px; height: 15px; }
+@media (max-width: 860px) {
+  .report-foot { padding: 10px 14px; }
+  .foot-label { display: none; }
+  .report-foot .report-actions { width: 100%; justify-content: flex-end; }
+  .report-foot .report-actions .btn { flex: 0 0 auto; width: 40px; height: 40px; padding: 0; }
+  .report-foot .report-actions .lbl { display: none; }
+}

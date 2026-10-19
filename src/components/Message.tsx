@@ -59,12 +59,6 @@ export function MessageView({ chatId, m, title }: { chatId: string; m: Msg; titl
             <h2>{empresa}</h2>
             <p>{[run?.ruc && `RUC ${run.ruc}`, toolsLabel(run), new Date(m.ts).toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' })].filter(Boolean).join(' · ')}</p>
           </div>
-          <div className="report-actions">
-            <button className="btn solid sm" onClick={pdf}><Icon name="file-text" />Descargar PDF</button>
-            <button className="btn ghost sm" onClick={() => download(`${slug(empresa)}.md`, report)}><Icon name="download" />Markdown</button>
-            <button className="btn ghost sm" onClick={copy}><Icon name="copy" />Copiar</button>
-            {run && <button className="btn ghost sm" onClick={() => regenerate(chatId, m.id)}><Icon name="refresh" />Regenerar</button>}
-          </div>
         </header>
         {other && <div className="report-warn" role="alert"><Icon name="alert" />Este informe menciona otro RUC ({other}), distinto al de {empresa}. Revísalo o regenéralo antes de usarlo.</div>}
         {missing.length > 0 && (
@@ -74,6 +68,15 @@ export function MessageView({ chatId, m, title }: { chatId: string; m: Msg; titl
           </div>
         )}
         <div className="body md"><Markdown text={report} /></div>
+        <footer className="report-foot">
+          <span className="foot-label">Exportar o repetir este informe</span>
+          <div className="report-actions">
+            <button className="btn solid xs" onClick={pdf} title="Descargar PDF" aria-label="Descargar PDF"><Icon name="file-text" /><span className="lbl">PDF</span></button>
+            <button className="btn ghost xs" onClick={() => download(`${slug(empresa)}.md`, report)} title="Descargar Markdown" aria-label="Descargar Markdown"><Icon name="download" /><span className="lbl">Markdown</span></button>
+            <button className="btn ghost xs" onClick={copy} title="Copiar informe" aria-label="Copiar informe"><Icon name="copy" /><span className="lbl">Copiar</span></button>
+            {run && <button className="btn ghost xs" onClick={() => regenerate(chatId, m.id)} title="Regenerar informe" aria-label="Regenerar informe"><Icon name="refresh" /><span className="lbl">Regenerar</span></button>}
+          </div>
+        </footer>
       </section>
     </article>
   );
