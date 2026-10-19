@@ -8,8 +8,8 @@ export interface PdfDoc { empresa: string; ruc?: string; herramientas?: string; 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const cssStr = (s: string) => s.replace(/[\\"\n]/g, ' ');
 
-/** Con 6 o más columnas una tabla no cabe legible en vertical: va en su propia hoja horizontal. */
-const WIDE_COLS = 6;
+/** Con 9 o más columnas (los tableros de KPI) una tabla no cabe legible en vertical: va en su propia hoja horizontal. */
+const WIDE_COLS = 9;
 const WIDE_CSS = `
 @page wide { size: A4 landscape; margin: 16mm 12mm 18mm; }
 .tall { page: tall; }
@@ -54,7 +54,6 @@ table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: .8em 0 1
 th, td { border: 1px solid #d4d4d9; padding: 5px 6px; text-align: left; vertical-align: top; }
 th, td { overflow-wrap: break-word; }
 td a { overflow-wrap: anywhere; word-break: break-all; font-size: .92em; }
-th:first-child, td:first-child { white-space: nowrap; }
 th { background: #111114; color: #fff; font-weight: 600; font-size: 7.5pt; overflow-wrap: normal; word-break: normal; } tbody tr:nth-child(even) td { background: #f6f6f7; }
 thead { display: table-header-group; } tr { break-inside: avoid; }
 .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-weight: 600; font-size: 7.5pt; white-space: nowrap; border: 1px solid; }
@@ -62,7 +61,7 @@ thead { display: table-header-group; } tr { break-inside: avoid; }
 .badge.hi { background: #222226; color: #fff; border-color: #222226; } .badge.mid { background: #e4e4e8; color: #2b2b30; border-color: #c9c9d0; }
 .badge.lo, .badge.term { background: #f3f3f5; color: #55555d; border-color: #d4d4d9; }
 .idtag { font: 700 7.5pt ui-monospace, Menlo, monospace; color: #111114; background: #ececee; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
-.disclaimer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #d4d4d9; font-size: 8pt; color: #667; }
+.disclaimer { margin: 10px 0 0; font-size: 8pt; color: #667; }
 `;
 
 /** Convierte los <br> que escribe el agente dentro de las celdas en saltos de línea reales. */
@@ -82,9 +81,8 @@ export function exportPdf({ empresa, ruc, herramientas, markdown }: PdfDoc) {
   const date = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' });
   const meta = [ruc ? ['RUC', ruc] : null, ['Emitido', date], herramientas ? ['Análisis', herramientas] : null]
     .filter((x): x is string[] => !!x).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-  const cover = `<header class="cover"><p class="kicker">Informe de análisis estratégico</p><h1>${esc(empresa)}</h1><dl class="meta">${meta}</dl></header>`;
-  const disclaimer = '<p class="disclaimer">Informe generado con asistencia de IA a partir de fuentes públicas y documentos aportados. Verifica las cifras con las fuentes citadas antes de tomar decisiones.</p>';
-  const { html: content, wide } = isolateWideTables(cover + body + disclaimer);
+  const cover = `<header class="cover"><p class="kicker">Informe de análisis estratégico</p><h1>${esc(empresa)}</h1><dl class="meta">${meta}</dl><p class="disclaimer">Informe generado con asistencia de IA a partir de fuentes públicas y documentos aportados. Verifica las cifras con las fuentes citadas antes de tomar decisiones.</p></header>`;
+  const { html: content, wide } = isolateWideTables(cover + body);
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"><title>Informe estratégico - ${esc(empresa)}</title>
 <style>:root { --foot: "Estratega Empresarial · ${cssStr(empresa)}"; }${CSS}${wide ? WIDE_CSS : ''}</style></head><body>
 ${content}</body></html>`;

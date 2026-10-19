@@ -478,7 +478,7 @@ h1, h2, h3 { text-wrap: balance; }
 .md th + th { border-left: 1px solid rgba(255, 255, 255, .16); }
 .md td { padding: 12px 14px; border-bottom: 1px solid var(--line); min-width: 130px; }
 .md td + td { border-left: 1px solid var(--line); }
-.md td:first-child, .md th:first-child { min-width: 70px; white-space: nowrap; }
+.md td:first-child, .md th:first-child { min-width: 70px; }
 .md tbody tr:nth-child(even) td { background: var(--stripe); }
 .md tbody tr:hover td { background: var(--panel-3); }
 .md td a { word-break: break-all; font-size: .92em; }
@@ -510,9 +510,8 @@ h1, h2, h3 { text-wrap: balance; }
   .report-actions .btn { flex: 1 1 calc(50% - 8px); }
 }
 .card { grid-template-columns: 40px 1fr; column-gap: 14px; }
-.md td { min-width: 100px; }
+.md td { min-width: 84px; }
 .md th { white-space: normal; }
-.md th:first-child { white-space: nowrap; }
 .report-warn.partial { flex-wrap: wrap; background: color-mix(in srgb, var(--warn) 14%, var(--panel)); border-color: color-mix(in srgb, var(--warn) 55%, transparent); color: var(--text); }
 .report-warn.partial span { flex: 1 1 260px; }
 .report-warn.partial svg { color: var(--warn); }
