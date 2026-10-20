@@ -43,6 +43,7 @@ function WorkView({ work, emp }: { work: Work; emp: Empresa }) {
     <div className="work">
       <div className="work-hero">
         <div className="radar" aria-hidden="true"><i /><i /><i /><span><Icon name={research ? 'search' : 'chart'} /></span></div>
+        <div className="dot-slot" aria-hidden="true" />
         <div>
           <p className="eyebrow">{research ? 'Investigación' : 'Análisis estratégico'}</p>
           <h3>{research ? 'Investigando' : 'Analizando'} {emp.razon_social || emp.nombre || 'la empresa'}</h3>
