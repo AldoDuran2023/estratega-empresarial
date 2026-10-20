@@ -4,7 +4,8 @@ import {
   addMsg, ensureChat, newChat, getChat, getState, patchChat, patchFlow, patchMsg, patchMsgData, requestFocus, resetDraft,
   setDraft, setState, toast, truncateBefore,
 } from './store';
-import type { ApiResponse, CardMsg, Empresa, CompanyMsg, Fase, NoticeAction, NoticeData, Run, SelectorMsg, Stage, ToolId } from './types';
+import type { ApiResponse, AskMsg, CardMsg, Empresa, CompanyMsg, Fase, NoticeAction, NoticeData, Run, SelectorMsg, Stage, ToolId } from './types';
+import { hostOf, isAnalysis, lastReport } from './workspace';
 
 /** El Composer registra aquí cómo abrir el selector de archivos del sistema. */
 export const hooks = { openFilePicker: () => {} };
@@ -35,12 +36,26 @@ export function addFiles(list: FileList | File[]) {
 }
 
 /* ---------------------------------------------------------------- ejecución con progreso */
-async function call(chatId: string, fase: Fase, payload: Record<string, unknown>, stages: Stage[]): Promise<ApiResponse> {
+/** Si el sondeo informa fuentes o etapa reales, sustituyen a la vista estimada del panel. */
+function noteProgress(r: ApiResponse) {
+  const src = r.fuentes;
+  const real = Array.isArray(src) && src.length
+    ? src.map((x, k) => {
+      const o = typeof x === 'string' ? { url: x, titulo: x } : x;
+      return { at: 0, until: k < src.length - 1 ? 0 : Infinity, d: o.dominio || hostOf(o.url ?? ''), t: o.titulo || o.title || o.url || '' };
+    })
+    : null;
+  setState((s) => (s.work ? { work: { ...s.work, real: real ?? s.work.real, label: r.etapa || s.work.label } } : {}));
+}
+
+/** Con `kind`, el avance se muestra en el panel central (el chat solo lleva el título). */
+async function call(chatId: string, fase: Fase, payload: Record<string, unknown>, stages: Stage[], kind?: 'research' | 'analysis'): Promise<ApiResponse> {
   const ctl = controller!;
-  setState({ progress: { stages, t0: Date.now() } });
+  const t0 = Date.now();
+  setState({ progress: { stages, t0, compact: !!kind }, ...(kind ? { work: { chatId, kind, stages, t0, real: null, label: '' }, chatPane: false, reveal: null } : {}) });
   const { settings } = getState();
   const to = setTimeout(() => ctl.abort('timeout'), settings.timeout * 1000);
-  try { return await callPhase(settings, getChat(chatId)!.sessionId, fase, payload, ctl.signal); } finally { clearTimeout(to); setState({ progress: null }); }
+  try { return await callPhase(settings, getChat(chatId)!.sessionId, fase, payload, ctl.signal, kind ? noteProgress : undefined); } finally { clearTimeout(to); setState({ progress: null }); }
 }
 
 function reportError(chatId: string, e: unknown) {
@@ -51,6 +66,7 @@ function reportError(chatId: string, e: unknown) {
     ? (sig.reason === 'timeout' ? `Se agotó el tiempo de espera (${settings.timeout} s). Puedes subirlo en Conexión y ajustes.` : 'Detenido por ti.')
     : (e instanceof TypeError ? `No se pudo conectar con ${settings.url}. Causas habituales: el workflow no está publicado, la URL es incorrecta o no permite CORS desde este dominio. Revisa la pestaña Ejecuciones en n8n para ver si la fase llegó a correr.` : err.message);
   addMsg(chatId, { role: 'error', text: why });
+  if (isAnalysis(getChat(chatId))) setState({ chatPane: true, chatUnread: false });
 }
 
 /** Ejecuta `fn` marcando la app como ocupada. Si devuelve false o falla, llama a `onFail`. */
@@ -61,7 +77,7 @@ async function busy(chatId: string, fn: () => Promise<boolean | void>, onFail?: 
   let ok = false;
   try { ok = (await fn()) !== false; } catch (e) { reportError(chatId, e); } finally {
     controller = null;
-    setState({ sending: false, progress: null });
+    setState({ sending: false, progress: null, work: null });
   }
   if (!ok) onFail?.();
 }
@@ -76,6 +92,10 @@ function mentionsCompany(e: Empresa, text: string): boolean {
   if (e.ruc && t.includes(e.ruc)) return true;
   return [e.razon_social, e.nombre_comercial, e.nombre].some((n) => { const x = norm(n ?? ''); return x.length > 2 && (x.includes(t) || t.includes(x)); });
 }
+
+const URL_RE = /\bhttps?:\/\/[^\s,;]+|\bwww\.[^\s,;]+/i;
+const normUrl = (u: string) => { const t = u.trim().replace(/[).,;]+$/, ''); return /^https?:\/\//i.test(t) ? t : t ? `https://${t}` : ''; };
+const validUrl = (u: string) => { try { return /\.[a-z]{2,}$/i.test(new URL(normUrl(u)).hostname); } catch { return false; } };
 
 export async function submit() {
   const s = getState();
@@ -92,21 +112,49 @@ export async function submit() {
   }
   const files = [...d.files];
   const urls = d.urls ? [d.urls.main, ...d.urls.extra.slice(0, 2)] : [];
-  patchChat(c.id, { flow: { entrada: text } });
+  patchChat(c.id, { flow: { entrada: text, analysis: c.flow.analysis } });
   addMsg(c.id, { role: 'user', text: text || 'Identifica la empresa con lo que adjunto.', meta: { files: files.map((f) => f.name), urls } });
   resetDraft();
-  await busy(c.id, async () => {
-    const payload = { entrada: text, urls, files: await Promise.all(files.map(filePayload)) };
-    const r = await call(c.id, 'identificar', payload, [{ l: files.length || urls.length ? 'Leyendo tus documentos y la página' : 'Identificando la empresa', s: 25 }]);
-    handleIdentify(c.id, r, text);
+  /* Con documentos adjuntos se analiza el documento (ruta privada). */
+  if (files.length) {
+    await busy(c.id, async () => {
+      const payload = { entrada: text, urls, files: await Promise.all(files.map(filePayload)) };
+      handleIdentify(c.id, await call(c.id, 'identificar', payload, [{ l: 'Leyendo tus documentos y la página', s: 25 }]), text);
+    });
+    return;
+  }
+  /* Sin documentos, el nombre y la URL del sitio son obligatorios. */
+  const enTexto = text.match(URL_RE)?.[0] ?? '';
+  const sitio = urls[0] ? normUrl(urls[0]) : enTexto ? normUrl(enTexto) : '';
+  const nombre = text.replace(URL_RE, '').replace(/\s+/g, ' ').trim();
+  const falta: AskMsg['data']['falta'] = [];
+  if (nombre.length < 2) falta.push('nombre');
+  if (!sitio || !validUrl(sitio)) falta.push('sitio');
+  if (falta.length) {
+    addMsg(c.id, { role: 'card', kind: 'ask', data: { nombre, sitio: validUrl(sitio) ? sitio : '', falta, excluir: [] } });
+    return;
+  }
+  await identifyCompany(c.id, nombre, sitio, []);
+}
+
+/** Identifica la empresa por nombre y sitio; si el usuario no los tiene, `nombre` o `sitio` pueden ir vacíos y el agente busca candidatas en internet. */
+async function identifyCompany(chatId: string, nombre: string, sitio: string, excluir: string[]) {
+  patchFlow(chatId, { sitio, excluidos: excluir });
+  await busy(chatId, async () => {
+    const r = await call(chatId, 'identificar', { entrada: nombre, sitio, excluir }, [{ l: sitio ? 'Buscando la empresa y verificando su sitio web' : 'Buscando posibles empresas en internet', s: 25 }]);
+    handleIdentify(chatId, r, nombre);
   });
 }
 
 function handleIdentify(chatId: string, r: ApiResponse, entrada: string) {
   switch (r?.status) {
-    case 'confirmar_empresa':
-      addMsg(chatId, { role: 'card', kind: 'company', data: { origen: r.origen, candidatos: r.candidatos ?? (r.empresa ? [r.empresa] : []), verificar_url: r.verificar_url, entrada } });
+    case 'confirmar_empresa': {
+      const cands = r.candidatos ?? (r.empresa ? [r.empresa] : []);
+      const prev = getChat(chatId)?.flow.excluidos ?? [];
+      patchFlow(chatId, { excluidos: [...new Set([...prev, ...cands.flatMap((e) => [e.ruc, e.razon_social].filter((x): x is string => !!x))])] });
+      addMsg(chatId, { role: 'card', kind: 'company', data: { origen: r.origen, candidatos: cands, verificar_url: r.verificar_url, entrada } });
       break;
+    }
     case 'confirmar_documento':
       patchFlow(chatId, { docDraft: r.dossier_usuario ?? '' });
       addMsg(chatId, { role: 'card', kind: 'doc', data: { detectado: r.detectado, avisos: r.avisos ?? [] } });
@@ -132,6 +180,18 @@ function handleIdentify(chatId: string, r: ApiResponse, entrada: string) {
 }
 
 /* ---------------------------------------------------------------- acciones de las tarjetas */
+/** El usuario completa (o deja en blanco) el nombre y el sitio que faltaban. Sin ellos, el agente busca candidatas. */
+export async function answerAsk(chatId: string, m: AskMsg, nombre: string, sitio: string, buscar: boolean) {
+  if (getState().sending || m.done) return;
+  const u = sitio.trim() ? normUrl(sitio) : '';
+  if (!buscar && (nombre.trim().length < 2 || !validUrl(u))) return toast('Indica el nombre de la empresa y la URL de su sitio web.', true);
+  if (buscar && nombre.trim().length < 2 && !u) return toast('Escribe al menos el nombre de la empresa o la URL de su sitio para que pueda buscar.', true);
+  patchMsg(chatId, m.id, { done: true, choice: buscar ? 0 : 1 });
+  addMsg(chatId, { role: 'user', text: buscar && !nombre.trim() && !u ? 'No tengo los datos: busca la empresa por mí.' : [nombre.trim(), u].filter(Boolean).join(' · ') });
+  patchFlow(chatId, { entrada: nombre.trim() });
+  await identifyCompany(chatId, nombre.trim(), validUrl(u) ? u : '', []);
+}
+
 export async function onCardAct(chatId: string, m: CardMsg, act: string, index?: number) {
   if (act === 'n-docs') return hooks.openFilePicker();
   if (act === 'n-url') return setState({ urlDialog: true });
@@ -143,9 +203,21 @@ export async function onCardAct(chatId: string, m: CardMsg, act: string, index?:
     addNotice(chatId, 'info', 'Entendido, no analizo esa empresa', 'Escribe otro nombre o RUC, o sube un documento o una URL con los datos de la empresa.', { actions: NOTICE_ACTIONS });
     return;
   }
+  if (act === 'more' && m.kind === 'company') {
+    patchMsg(chatId, m.id, { done: true, choice: -2 });
+    const f = getChat(chatId)!.flow;
+    return identifyCompany(chatId, m.data.entrada, f.sitio ?? '', f.excluidos ?? []);
+  }
   if (act === 'pick' && m.kind === 'company') return pickCandidate(chatId, m, index ?? 0);
   if (act === 'doc-ok') return confirmDoc(chatId, m);
   if (act === 'run' && m.kind === 'selector') return runAnalysis(chatId, m);
+  if (act === 're-research') {
+    const e = getChat(chatId)?.flow.empresa;
+    if (!e) return requestFocus();
+    const run: Run = { via: 'ruc', ruc: e.ruc, nombre: e.razon_social, tools: ['completo'] };
+    patchFlow(chatId, { analysis: true });
+    return busy(chatId, () => runFull(chatId, run, true), () => leaveAnalysisIfNoReport(chatId));
+  }
 }
 
 async function pickCandidate(chatId: string, m: CompanyMsg, i: number) {
@@ -156,32 +228,34 @@ async function pickCandidate(chatId: string, m: CompanyMsg, i: number) {
     return;
   }
   patchMsg(chatId, m.id, { done: true, choice: i });
+  if (!getChat(chatId)?.flow.sitio && cand.url) patchFlow(chatId, { sitio: cand.url });
   const ent = String(m.data.entrada ?? '').trim();
   /* Alias corto para reconocer el nombre la próxima vez: el nombre comercial del candidato o un texto de hasta 4 palabras sin dígitos. */
   const palabras = ent.split(/\s+/).filter(Boolean);
   const alias = (cand.nombre_comercial ?? '').trim() || (!/\d/.test(ent) && palabras.length > 0 && palabras.length <= 4 && ent.length <= 40 ? ent.replace(/\s+/g, ' ') : '');
   await busy(chatId, async () => {
-    const r = await call(chatId, 'confirmar', { ruc: cand.ruc, alias }, [{ l: 'Confirmando y guardando la empresa', s: 10 }]);
+    const r = await call(chatId, 'confirmar', { ruc: cand.ruc, alias }, [{ l: 'Confirmando la empresa', s: 10 }]);
     if (r.status === 'confirmada' && r.empresa) {
-      patchFlow(chatId, { empresa: r.empresa, via: 'ruc', dossier: r.dossier ?? {} });
+      patchFlow(chatId, { empresa: r.empresa, via: 'ruc', dossier: r.dossier ?? {}, analysis: true });
       patchChat(chatId, { title: (r.empresa.razon_social ?? getChat(chatId)!.title).slice(0, 48) });
-      addMsg(chatId, { role: 'card', kind: 'selector', data: { via: 'ruc', empresa: r.empresa, dossier: r.dossier ?? { estado: 'inexistente' }, mode: 'completo', sel: ['pest', 'porter', 'foda'], actualizar: r.dossier?.estado === 'vencido' } });
-      return true;
+      addNotice(chatId, 'info', `Empresa confirmada: ${r.empresa.razon_social ?? r.empresa.ruc}`, 'Voy a buscar en internet fuentes confiables (la web oficial, registros públicos y prensa económica) y luego haré el análisis completo. Puede tardar varios minutos; puedes dejar esta pestaña abierta.');
+      return runFull(chatId, { via: 'ruc', ruc: r.empresa.ruc, nombre: r.empresa.razon_social, tools: ['completo'] }, true);
     }
     patchMsg(chatId, m.id, { done: false, choice: null });
     handleIdentify(chatId, r, ent);
     return false;
-  });
+  }, () => { patchMsg(chatId, m.id, { done: false, choice: null }); leaveAnalysisIfNoReport(chatId); });
 }
 
-function confirmDoc(chatId: string, m: CardMsg) {
+async function confirmDoc(chatId: string, m: CardMsg) {
   if (m.kind !== 'doc') return;
   patchMsg(chatId, m.id, { done: true, choice: 0 });
   const x = m.data.detectado ?? {};
   const empresa = { razon_social: x.nombre ?? 'Empresa del documento', ruc: x.ruc ?? '' };
-  patchFlow(chatId, { dossierUsuario: getChat(chatId)!.flow.docDraft ?? '', docDraft: undefined, empresa, via: 'doc' });
+  patchFlow(chatId, { dossierUsuario: getChat(chatId)!.flow.docDraft ?? '', docDraft: undefined, empresa, via: 'doc', analysis: true });
   patchChat(chatId, { title: (x.nombre ?? getChat(chatId)!.title).slice(0, 48) });
-  addMsg(chatId, { role: 'card', kind: 'selector', data: { via: 'doc', empresa, dossier: {}, mode: 'completo', sel: ['pest', 'porter', 'foda'], actualizar: false } });
+  addNotice(chatId, 'info', `Empresa confirmada: ${empresa.razon_social}`, 'Haré el análisis completo con los datos de tu documento o página. No se busca en internet para mantenerlos privados.');
+  await busy(chatId, () => finishAnalysis(chatId, { via: 'doc', ruc: empresa.ruc, nombre: empresa.razon_social, tools: ['completo'] }), () => leaveAnalysisIfNoReport(chatId));
 }
 
 /** Cambios en los controles del selector de análisis (modo, herramientas, actualizar datos). */
@@ -197,39 +271,69 @@ export function toggleTool(chatId: string, m: SelectorMsg, tool: ToolId, checked
   patchMsgData(chatId, m.id, { sel: [...s] });
 }
 
+/** Si el análisis no llegó a producir un informe, se vuelve al chat de una sola columna. */
+function leaveAnalysisIfNoReport(chatId: string) {
+  const c = getChat(chatId);
+  if (c && !lastReport(c)) patchFlow(chatId, { analysis: false });
+}
+
 /* ---------------------------------------------------------------- analizar */
-const runPayload = (run: Run, dossierUsuario: string | undefined) =>
-  run.via === 'doc' ? { entrada: run.nombre, dossier_usuario: dossierUsuario, herramientas: run.tools } : { ruc: run.ruc, herramientas: run.tools };
+/** Errores de las fases recopilar/analizar: sin dossier (volver a investigar), créditos de IA agotados, fallos del servicio y del RUC. */
+function failureNotice(chatId: string, r: ApiResponse, title: string) {
+  const msg = r.mensaje ?? '';
+  if (r.status === 'falta_dossier') {
+    addNotice(chatId, 'warn', 'Faltan los datos de la investigación', msg || 'El análisis necesita los datos recopilados de la empresa y no los encontré en esta conversación. Vuelve a investigar para continuar.', { actions: [{ act: 're-research', label: 'Volver a investigar' }] });
+  } else if (/cr[eé]ditos?|quota|saldo/i.test(msg)) {
+    addNotice(chatId, 'err', 'Se agotaron los créditos del servicio de IA', msg, { actions: [{ act: 're-research', label: 'Reintentar' }] });
+  } else if (r.status === 'ruc_invalido' || r.status === 'no_verificado' || r.status === 'sin_fuentes') {
+    handleIdentify(chatId, r, '');
+  } else if (r.status === 'error' || r.status === 'error_ia') {
+    addNotice(chatId, 'err', 'Falló el servicio de IA', msg || 'Intenta de nuevo en unos minutos.');
+  } else addNotice(chatId, 'warn', title, msg || 'Intenta de nuevo.');
+}
+
+
+/** Siempre investiga en internet (fuentes confiables) y luego hace el análisis completo. */
+async function runFull(chatId: string, run: Run, forzar: boolean): Promise<boolean> {
+  const r = await call(chatId, 'recopilar', { ruc: run.ruc, razon_social: run.nombre, forzar, sitio: getChat(chatId)?.flow.sitio ?? '' }, RESEARCH_STAGES, 'research');
+  if (r.status === 'dossier_listo' && !r.dossier_texto) {
+    addNotice(chatId, 'warn', 'No se pudo recopilar los datos', 'La investigación no devolvió información utilizable. Intenta de nuevo.');
+    return false;
+  }
+  if (r.status !== 'dossier_listo') {
+    failureNotice(chatId, r, 'No se pudo recopilar los datos');
+    return false;
+  }
+  patchFlow(chatId, { dossierUsuario: r.dossier_texto });
+  addNotice(chatId, 'info', 'Fuentes recopiladas', 'Ya tengo los datos verificados. Ahora preparo el análisis completo: dos documentos (Plan estratégico e Informe de gestión) con anexos de PESTEL, Porter, perfil competitivo, FODA y matriz BCG, con citas APA 7.');
+  return finishAnalysis(chatId, run);
+}
+
+/** Sin base de datos: el análisis siempre parte del dossier recopilado en esta conversación (o del documento del usuario). */
+const runPayload = (run: Run, dossier: string | undefined) =>
+  ({ entrada: run.ruc ? `${run.nombre} (RUC ${run.ruc})` : run.nombre, dossier_usuario: dossier, herramientas: run.tools });
 
 async function runAnalysis(chatId: string, m: SelectorMsg) {
   const d = m.data;
   const tools: ToolId[] = d.mode === 'completo' ? ['completo'] : d.sel.slice();
   if (!tools.length) return toast('Elige al menos una herramienta.', true);
   patchMsg(chatId, m.id, { done: true });
+  patchFlow(chatId, { analysis: true });
   await busy(chatId, async () => {
-    if (d.via === 'ruc') {
-      const necesita = d.dossier.estado === 'inexistente' || d.actualizar;
-      if (necesita) {
-        const r = await call(chatId, 'recopilar', { ruc: d.empresa.ruc, forzar: d.dossier.estado !== 'inexistente' }, RESEARCH_STAGES);
-        if (r.status !== 'dossier_listo') {
-          if (r.status === 'sin_fuentes') handleIdentify(chatId, r, '');
-          else addNotice(chatId, 'warn', 'No se pudo recopilar los datos', r.mensaje ?? 'Intenta de nuevo.');
-          return false;
-        }
-      }
-    }
     const run: Run = { via: d.via, ruc: d.empresa.ruc, nombre: d.empresa.razon_social, tools };
-    return finishAnalysis(chatId, run);
-  }, () => patchMsg(chatId, m.id, { done: false }));
+    return d.via === 'ruc' ? runFull(chatId, run, true) : finishAnalysis(chatId, run);
+  }, () => { patchMsg(chatId, m.id, { done: false }); leaveAnalysisIfNoReport(chatId); });
 }
 
 async function finishAnalysis(chatId: string, run: Run): Promise<boolean> {
-  const r = await call(chatId, 'analizar', runPayload(run, getChat(chatId)!.flow.dossierUsuario), analysisStages(run.tools));
+  const r = await call(chatId, 'analizar', runPayload(run, getChat(chatId)!.flow.dossierUsuario), analysisStages(run.tools), 'analysis');
   if (r.status === 'ok') {
-    addMsg(chatId, { role: 'agent', text: r.informe ?? '(El agente no devolvió texto.)', meta: { run } });
+    const msg = addMsg(chatId, { role: 'agent', text: r.informe ?? '(El agente no devolvió texto.)', meta: { run, estructura: r.estructura } });
+    /* El informe se muestra en pestañas que van apareciendo una a una. */
+    setState({ work: null, reveal: msg.id, chatPane: false });
     return true;
   }
-  addNotice(chatId, 'warn', 'No se pudo analizar', r.mensaje ?? 'Intenta de nuevo.');
+  failureNotice(chatId, r, 'No se pudo analizar');
   return false;
 }
 
@@ -240,5 +344,6 @@ export async function regenerate(chatId: string, msgId: string) {
   const run = m?.role === 'agent' ? m.meta?.run : undefined;
   if (!run) return;
   truncateBefore(chatId, msgId);
-  await busy(chatId, () => finishAnalysis(chatId, run));
+  patchFlow(chatId, { analysis: true });
+  await busy(chatId, () => finishAnalysis(chatId, run), () => leaveAnalysisIfNoReport(chatId));
 }

@@ -54,7 +54,7 @@ export function Composer() {
           )}
         </div>
         <textarea
-          ref={text} rows={1} value={draft.text} aria-label="Mensaje" placeholder="Escribe el RUC o el nombre de la empresa…"
+          ref={text} rows={1} value={draft.text} aria-label="Mensaje" placeholder="Nombre de la empresa y URL de su sitio web…"
           onChange={(e) => setDraft({ text: e.target.value })}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
           onPaste={(e) => { const f = e.clipboardData?.files; if (f?.length) { e.preventDefault(); addFiles(f); } }}

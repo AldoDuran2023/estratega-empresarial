@@ -36,7 +36,7 @@ export function Topbar({ dark }: { dark: boolean }) {
 
   return (
     <header className="topbar">
-      <button className={`icon-btn${hidden ? '' : ' only-mobile'}`} onClick={() => setState({ sidebarOpen: true, sidebarHidden: false })} aria-label="Abrir menú" title="Mostrar barra lateral"><Icon name="menu" /></button>
+      <button className={`icon-btn tb-menu${hidden ? '' : ' only-mobile'}`} onClick={() => setState({ sidebarOpen: true, sidebarHidden: false })} aria-label="Abrir menú" title="Mostrar barra lateral"><Icon name="menu" /></button>
       <div className="top-title">
         <h1>{has ? chat!.title : 'Nuevo análisis'}</h1>
         <span className="top-sub">{sub}</span>
@@ -46,6 +46,7 @@ export function Topbar({ dark }: { dark: boolean }) {
         {has && <button className="btn ghost sm" onClick={exportChat} title="Descargar la conversación en Markdown"><Icon name="download" /><span className="lbl">Conversación</span></button>}
         {has && <button className="btn solid sm" onClick={exportPdfChat} title="Descargar el informe en PDF"><Icon name="file-text" /><span className="lbl">Informe PDF</span></button>}
         <ThemeButton dark={dark} />
+        <button className="icon-btn tb-close" onClick={() => setState({ chatPane: false })} aria-label="Ocultar el chat" title="Ocultar el chat"><Icon name="close" /></button>
       </div>
     </header>
   );

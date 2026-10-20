@@ -23,16 +23,28 @@ export function foreignRuc(text: string, run?: Run): string | null {
 }
 
 const PARTS: Record<string, [string, RegExp[]]> = {
-  pest: ['PEST', [/pest/i]],
+  pest: ['PESTEL', [/pest/i]],
   porter: ['Porter', [/porter|fuerzas/i]],
   foda: ['FODA', [/foda/i]],
   mvv: ['Misión, visión y valores', [/misi[oó]n/i, /visi[oó]n/i]],
+  competitivo: ['Perfil competitivo', [/competitiv/i]],
+  bcg: ['Matriz BCG', [/bcg/i]],
+  plan: ['Plan estratégico', [/plan estrat/i]],
+  gestion: ['Informe de gestión', [/gesti[oó]n/i]],
+  ejecutivo: ['Informe ejecutivo', [/ejecutivo/i]],
 };
 
 /** Partes pedidas que no aparecen como título en el informe (señal de que la respuesta se cortó). */
 export function missingParts(text: string, run?: Run): string[] {
   if (!run) return [];
-  const asked = run.tools.includes('completo') ? ['pest', 'porter', 'foda', 'mvv'] : run.tools;
+  const asked = run.tools.includes('completo') ? ['plan', 'gestion', 'pest', 'porter', 'competitivo', 'foda', 'bcg'] : run.tools;
   const heads = text.split('\n').filter((l) => /^#{1,4}\s/.test(l)).join('\n');
   return asked.filter((t) => PARTS[t] && !PARTS[t][1].every((re) => re.test(heads))).map((t) => PARTS[t][0]);
+}
+
+/** Aviso inicial del backend («> Aviso: no se obtuvo resultado de: …») antes del primer documento: se muestra aparte, no como parte del informe. */
+export function splitNotice(md: string): { notice: string; body: string } {
+  const m = md.match(/^\s*((?:>[^\n]*\n?)+)/);
+  if (!m || !/aviso/i.test(m[1])) return { notice: '', body: md };
+  return { notice: m[1].replace(/^>\s?/gm, '').replace(/\*\*/g, '').trim(), body: md.slice(m[0].length).trimStart() };
 }

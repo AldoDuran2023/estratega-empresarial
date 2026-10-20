@@ -8,7 +8,7 @@ export function ProgressView({ progress }: { progress: P }) {
   const s = Math.floor((now - t0) / 1000);
   let acc = 0, idx = stages.length - 1;
   for (let i = 0; i < stages.length; i++) { acc += stages[i].s; if (s < acc) { idx = i; break; } }
-  const multi = stages.length > 1;
+  const multi = stages.length > 1 && !progress.compact;
   return (
     <article className="msg agent" role="status">
       <div className="agent-row">
@@ -21,6 +21,7 @@ export function ProgressView({ progress }: { progress: P }) {
               <p className="prog-note">Los pasos son una estimación: el tiempo real puede variar.</p>
             </>
           )}
+          {progress.compact && <p className="prog-note">El avance detallado se ve en el panel de análisis.</p>}
         </div>
       </div>
     </article>

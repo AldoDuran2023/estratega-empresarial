@@ -2,8 +2,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Cell, Link } from './mdComponents';
+import { moveReferencesToEnd } from './references';
 
-export interface PdfDoc { empresa: string; ruc?: string; herramientas?: string; markdown: string }
+export interface PdfDoc { empresa: string; ruc?: string; herramientas?: string; markdown: string; /** Documento exportado por separado: sustituye al rótulo de la portada y al nombre del archivo. */ documento?: string }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const cssStr = (s: string) => s.replace(/[\\"\n]/g, ' ');
@@ -44,6 +45,8 @@ body { font: 10.5pt/1.55 "Nunito Sans", "Segoe UI", Roboto, Helvetica, Arial, sa
 h1, h2, h3, h4 { line-height: 1.3; break-after: avoid; color: #111114; }
 h1 { font: 700 16pt "Nunito Sans", "Segoe UI", Arial, sans-serif; margin: 1.6em 0 .5em; }
 h2 { font: 700 13.5pt "Nunito Sans", "Segoe UI", Arial, sans-serif; margin: 1.6em 0 .6em; padding: 0 0 4px; border-bottom: 1px solid #d4d4d9; }
+/* Cada documento (Plan, Informe de gestión) y cada anexo empieza en página nueva; el primero va justo después de la portada. */
+h2 { break-before: page; } .cover + h2 { break-before: auto; margin-top: 0; }
 h3 { font-size: 11.5pt; margin: 1.3em 0 .4em; } h4 { font-size: 10.5pt; color: #55555d; margin: 1.1em 0 .3em; }
 p { margin: .55em 0; } ul, ol { padding-left: 1.4em; } li { margin: .2em 0; }
 a { color: #3d3d44; text-decoration: none; }
@@ -76,14 +79,14 @@ function remarkBr() {
 }
 
 /** Abre el diálogo de impresión con el informe maquetado; "Guardar como PDF" lo descarga. */
-export function exportPdf({ empresa, ruc, herramientas, markdown }: PdfDoc) {
-  const body = renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm, remarkBr]} components={{ a: Link, td: Cell }}>{markdown}</ReactMarkdown>);
+export function exportPdf({ empresa, ruc, herramientas, markdown, documento }: PdfDoc) {
+  const body = renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm, remarkBr]} components={{ a: Link, td: Cell }}>{moveReferencesToEnd(markdown)}</ReactMarkdown>);
   const date = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' });
   const meta = [ruc ? ['RUC', ruc] : null, ['Emitido', date], herramientas ? ['Análisis', herramientas] : null]
     .filter((x): x is string[] => !!x).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-  const cover = `<header class="cover"><p class="kicker">Informe de análisis estratégico</p><h1>${esc(empresa)}</h1><dl class="meta">${meta}</dl><p class="disclaimer">Informe generado con asistencia de IA a partir de fuentes públicas y documentos aportados. Verifica las cifras con las fuentes citadas antes de tomar decisiones.</p></header>`;
+  const cover = `<header class="cover"><p class="kicker">${esc(documento ?? 'Informe de análisis estratégico')}</p><h1>${esc(empresa)}</h1><dl class="meta">${meta}</dl><p class="disclaimer">Informe generado con asistencia de IA a partir de fuentes públicas y documentos aportados. Verifica las cifras con las fuentes citadas antes de tomar decisiones.</p></header>`;
   const { html: content, wide } = isolateWideTables(cover + body);
-  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"><title>Informe estratégico - ${esc(empresa)}</title>
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"><title>${esc(documento ?? 'Informe estratégico')} - ${esc(empresa)}</title>
 <style>:root { --foot: "Estratega Empresarial · ${cssStr(empresa)}"; }${CSS}${wide ? WIDE_CSS : ''}</style></head><body>
 ${content}</body></html>`;
 

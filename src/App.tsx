@@ -5,7 +5,9 @@ import { DropZone, Toasts } from './components/Overlays';
 import { Sidebar } from './components/Sidebar';
 import { Thread } from './components/Thread';
 import { Topbar } from './components/Topbar';
-import { setState, useStore } from './lib/store';
+import { Workspace } from './components/Workspace';
+import { activeChat, setState, useStore } from './lib/store';
+import { isAnalysis } from './lib/workspace';
 
 /** Resuelve el tema (claro/oscuro/auto) y lo aplica en <html>. */
 function useTheme() {
@@ -26,16 +28,20 @@ export default function App() {
   const dark = useTheme();
   const ready = useStore((s) => s.ready);
   const hidden = useStore((s) => s.sidebarHidden);
+  const analysis = useStore((s) => isAnalysis(activeChat(s)));
+  const chatPane = useStore((s) => s.chatPane);
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setState({ sidebarOpen: false }); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setState({ sidebarOpen: false, chatPane: false }); };
     document.addEventListener('keydown', esc);
     return () => document.removeEventListener('keydown', esc);
   }, []);
   if (!ready) return null;
   return (
     <>
-      <div className={`app${hidden ? ' side-hidden' : ''}`}>
+      <div className={`app${hidden ? ' side-hidden' : ''}${analysis ? ' analysis' : ''}${analysis && chatPane ? ' show-chat' : ''}`}>
         <Sidebar />
+        {analysis && <Workspace />}
+        {analysis && chatPane && <div className="chat-scrim" onClick={() => setState({ chatPane: false })} />}
         <main className="main">
           <Topbar dark={dark} />
           <Thread />

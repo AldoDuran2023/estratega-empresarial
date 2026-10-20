@@ -40,7 +40,7 @@ export function Thread() {
       <section className="stream" ref={stream} onScroll={onScroll} aria-live="polite" aria-label="Conversación">
         {!count && <Welcome />}
         <div className="thread">
-          {chat?.messages.map((m) => <MessageView key={m.id} chatId={chat.id} m={m} title={chat.title} />)}
+          {chat?.messages.map((m) => <MessageView key={m.id} chatId={chat.id} m={m} />)}
           {progress && <ProgressView progress={progress} />}
         </div>
       </section>
