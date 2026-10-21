@@ -6,7 +6,11 @@
 export type QuadKind = 'swot' | 'cross';
 export type BcgQ = 'E' | 'I' | 'V' | 'P';
 export interface BcgUnit { q: BcgQ; name: string; strategy?: string; detail?: string }
-export type Seg = { type: 'md'; text: string } | { type: 'quad'; kind: QuadKind; cells: Record<string, string>; active?: string } | { type: 'bcg'; units: BcgUnit[] };
+export interface StratCat { id: string; tipo: string; estrategia: string; comps: string }
+export interface StratRank { rank: number; id: string; estrategia: string; c1: number; c2: number; score: number; nivel: string }
+export interface ParetoRow { rank: number; id: string; score: number; pct: number; cum: number; vital: boolean }
+export interface PlanRow { id: string; estrategia: string; plazo: string; periodo: string; hitos: string[]; responsable: string; dependencia: string }
+export type Seg = { type: 'pareto'; pareto: ParetoRow[]; plan: PlanRow[] } | { type: 'strat'; catalog: StratCat[]; ranking: StratRank[] } | { type: 'md'; text: string } | { type: 'quad'; kind: QuadKind; cells: Record<string, string>; active?: string; pos?: boolean } | { type: 'bcg'; units: BcgUnit[] };
 
 const SWOT: [string, RegExp][] = [['F', /^fortalez/i], ['D', /^debilidad/i], ['O', /^oportunidad/i], ['A', /^amenaza/i]];
 const CROSS: [string, RegExp][] = [['FO', /\(fo\b|^(fo\b|maxi\W*maxi)/i], ['FA', /\(fa\b|^(fa\b|maxi\W*mini)/i], ['DO', /\(do\b|^(do\b|mini\W*maxi)/i], ['DA', /\(da\b|^(da\b|mini\W*mini)/i]];
@@ -60,6 +64,52 @@ function extract(rows: string[][]): { kind: QuadKind; cells: Record<string, stri
   return Object.keys(swot).length ? { kind: 'swot', cells: swot } : null;
 }
 
+
+/* ---------------------------------------------------------------- listado maestro y priorización */
+const norm = (t: string) => clean(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const num = (t: string) => { const m = clean(t).replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN; };
+const stratId = (t: string) => clean(t).toUpperCase().replace(/\s+/g, '').match(/^(FO|FA|DO|DA)[-.]?(\d)/)?.slice(1, 3).join('') ?? '';
+
+/** Tabla «Listado maestro» (ID | Tipo | Estrategia | Componentes) o «Priorización» (Rank | ID | C1 | C2 | Puntaje | Nivel). */
+function stratTable(rows: string[][]): { kind: 'catalog'; items: StratCat[] } | { kind: 'ranking'; items: StratRank[] } | null {
+  const h = rows[0].map(norm);
+  const col = (re: RegExp) => h.findIndex((x) => re.test(x));
+  const cId = col(/^id\b|^n\.?o\b/);
+  if (cId < 0) return null;
+  const cTipo = col(/tipo/), cEst = col(/estrategia/), cComp = col(/componente|motiva/);
+  if (cTipo >= 0 && cEst >= 0 && cComp >= 0) {
+    const items = rows.slice(1).map((r) => ({ id: stratId(r[cId] ?? ''), tipo: clean(r[cTipo] ?? ''), estrategia: (r[cEst] ?? '').replace(/<br\s*\/?>/gi, ' ').replace(/[*_`]/g, '').trim(), comps: clean(r[cComp] ?? '') })).filter((x) => x.id);
+    return items.length ? { kind: 'catalog', items } : null;
+  }
+  const cRank = col(/rank|ranking|orden/), c1 = col(/c1|impacto/), c2 = col(/c2|viabilidad/), cSc = col(/punt/), cNiv = col(/nivel|prioridad/);
+  if (cRank >= 0 && c1 >= 0 && c2 >= 0 && cSc >= 0) {
+    const items = rows.slice(1).map((r, i) => ({ rank: num(r[cRank] ?? '') || i + 1, id: stratId(r[cId] ?? ''), estrategia: cEst >= 0 ? clean(r[cEst] ?? '') : '', c1: num(r[c1] ?? ''), c2: num(r[c2] ?? ''), score: num(r[cSc] ?? ''), nivel: cNiv >= 0 ? clean(r[cNiv] ?? '') : '' }))
+      .filter((x) => x.id && !isNaN(x.c1) && !isNaN(x.c2));
+    return items.length ? { kind: 'ranking', items } : null;
+  }
+  return null;
+}
+
+/* ---------------------------------------------------------------- Pareto 80/20 y cronograma */
+const anyId = (t: string) => { const m = clean(t).toUpperCase().match(/\b(FO|FA|DO|DA)\s*[-.]?\s*(\d)\b/); return m ? m[1] + m[2] : ''; };
+function paretoTable(rows: string[][]): { kind: 'pareto'; items: ParetoRow[] } | { kind: 'plan'; items: PlanRow[] } | null {
+  const h = rows[0].map(norm);
+  const col = (re: RegExp) => h.findIndex((x) => re.test(x));
+  const cRank = col(/rank|ranking/), cId = col(/^id\b/), cSc = col(/punt/), cAc = col(/acum/), cPct = h.findIndex((x, i) => /individual|^%/.test(x) && i !== cAc);
+  if (cRank >= 0 && cId >= 0 && cSc >= 0 && cAc >= 0) {
+    const items = rows.slice(1).map((r, i) => ({ rank: num(r[cRank] ?? '') || i + 1, id: stratId(r[cId] ?? ''), score: num(r[cSc] ?? ''), pct: cPct >= 0 ? num(r[cPct] ?? '') : NaN, cum: num(r[cAc] ?? ''), vital: /vital/i.test(r.join(' ')) })).filter((x) => x.id && !isNaN(x.cum));
+    return items.length ? { kind: 'pareto', items } : null;
+  }
+  const cEst = col(/estrategia/), cPl = col(/plazo/), cPe = col(/periodo/), cHi = col(/hito/), cRe = col(/responsable/), cDe = col(/dependencia/);
+  if (cEst >= 0 && cPl >= 0 && cHi >= 0 && cRe >= 0) {
+    const items = rows.slice(1).map((r) => ({
+      id: anyId(r[cEst] ?? '') || anyId(r.join(' ')), estrategia: (r[cEst] ?? '').replace(/<br\s*\/?>/gi, ' ').replace(/[*_`]/g, '').trim(), plazo: clean(r[cPl] ?? ''), periodo: cPe >= 0 ? clean(r[cPe] ?? '') : '',
+      hitos: (r[cHi] ?? '').split(/<br\s*\/?>|;/i).map((x) => clean(x.replace(/^\s*([-*•]|\d+[.)])\s+/, ''))).filter(Boolean), responsable: clean(r[cRe] ?? ''), dependencia: cDe >= 0 ? clean(r[cDe] ?? '') : '',
+    })).filter((x) => x.estrategia);
+    return items.length ? { kind: 'plan', items } : null;
+  }
+  return null;
+}
 
 /* ---------------------------------------------------------------- matriz BCG */
 const bcgClass = (t: string): BcgQ | undefined => {
@@ -120,6 +170,8 @@ export function splitQuadrants(md: string): Seg[] {
   const found: { start: number; end: number; kind: QuadKind; cells: Record<string, string>; pos?: boolean }[] = [];
   const bcgUnitsFound: { start: number; units: BcgUnit[] }[] = [];
   const bcg2: { start: number; end: number; units: BcgUnit[] }[] = [];
+  const par: { start: number; end: number; t: NonNullable<ReturnType<typeof paretoTable>> }[] = [];
+  const strat: { start: number; end: number; t: NonNullable<ReturnType<typeof stratTable>> }[] = [];
   let fence = false;
   for (let i = 0; i < lines.length; i++) {
     if (/^\s*```/.test(lines[i])) fence = !fence;
@@ -127,6 +179,10 @@ export function splitQuadrants(md: string): Seg[] {
     const rows = [splitRow(lines[i])];
     let j = i + 2;
     for (; j < lines.length && lines[j].trim() && lines[j].includes('|'); j++) rows.push(splitRow(lines[j]));
+    const st = stratTable(rows);
+    if (st) { strat.push({ start: i, end: j, t: st }); i = j - 1; continue; }
+    const pt = st ? null : paretoTable(rows);
+    if (pt) { par.push({ start: i, end: j, t: pt }); i = j - 1; continue; }
     const bu = bcgUnits(rows);
     const b2 = bu ? null : bcg2x2(rows);
     if (bu) bcgUnitsFound.push({ start: i, units: bu });
@@ -147,7 +203,19 @@ export function splitQuadrants(md: string): Seg[] {
     const cells = Object.assign({}, ...g.map((x) => x.cells)) as Record<string, string>;
     if (!need[g[0].kind].every((k) => cells[k])) continue;
     const end = g[g.length - 1].end;
-    reps.push({ start: g[0].start, end, seg: { type: 'quad', kind: g[0].kind, cells, active: g[0].pos ? activeQuadrant(lines.slice(end).join('\n')) : undefined } });
+    reps.push({ start: g[0].start, end, seg: { type: 'quad', kind: g[0].kind, cells, pos: !!g[0].pos, active: g[0].pos ? activeQuadrant(lines.slice(end).join('\n')) : undefined } });
+  }
+  /* Pareto y cronograma forman un solo cuadro, en el lugar de la primera tabla. */
+  if (par.length) {
+    const pareto = par.flatMap((x) => (x.t.kind === 'pareto' ? x.t.items : []));
+    const plan = par.flatMap((x) => (x.t.kind === 'plan' ? x.t.items : []));
+    par.forEach((x, k) => reps.push({ start: x.start, end: x.end, seg: k === 0 ? { type: 'pareto', pareto, plan } : null }));
+  }
+  /* Listado maestro y priorización forman un solo cuadro, en el lugar de la primera tabla. */
+  if (strat.length) {
+    const catalog = strat.flatMap((x) => (x.t.kind === 'catalog' ? x.t.items : []));
+    const ranking = strat.flatMap((x) => (x.t.kind === 'ranking' ? x.t.items : []));
+    strat.forEach((x, k) => reps.push({ start: x.start, end: x.end, seg: k === 0 ? { type: 'strat', catalog, ranking } : null }));
   }
   /* BCG: el cuadro se arma con la tabla de unidades (que se conserva debajo); el esquema 2×2 del agente sobra. */
   if (bcgUnitsFound.length) {
@@ -176,21 +244,42 @@ export interface OutlineItem { id: string; text: string; level: number }
 export const headingText = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').trim();
 export const headingId = (s: string) => 'h-' + (headingText(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x');
 
-/** Encabezados de la sección (sin su propio título), para el índice lateral. */
-export function outline(md: string): OutlineItem[] {
+/** Entradas del índice para los cuadros que sustituyen a las tablas (id = ancla del componente). */
+export const COMPONENT_ITEMS: Record<string, string> = { swot: 'Matriz FODA', cross: 'Matriz cruzada', pos: 'Cuadrante estratégico', strat: 'Catálogo y ponderación', pareto: 'Pareto 80/20', cronograma: 'Cronograma de vitales', bcg: 'Matriz BCG' };
+export const SECTION_ID: Record<string, string> = { swot: 'sec-foda', cross: 'sec-cruzada', pos: 'sec-cuadrante', strat: 'sec-estrategias', pareto: 'sec-pareto', cronograma: 'cronograma', bcg: 'sec-bcg' };
+
+/** Encabezados de la sección (sin su propio título), para el índice lateral. Los cuadros rediseñados aparecen con su nombre y su ancla. */
+/** Un informe con 3 o más cuadros rediseñados (la pestaña FODA) se muestra sección por sección. */
+export const isStepped = (md: string) => splitQuadrants(md).filter((x) => x.type !== 'md').length >= 3;
+
+/** `plain`: documentos (Plan estratégico, Informe de gestión) que se leen como texto corrido: solo sus títulos, sin cuadros rediseñados. */
+export function outline(md: string, plain = false): OutlineItem[] {
+  const segs: Seg[] = plain ? [{ type: 'md', text: md }] : splitQuadrants(md);
+  const hasComponent = segs.some((x) => x.type !== 'md');
   const items: OutlineItem[] = [];
   const seen = new Set<string>();
-  let fence = false;
-  md.split('\n').forEach((l) => {
-    if (/^\s*```/.test(l)) fence = !fence;
-    const m = !fence && l.match(/^(#{2,4})\s+(.*?)\s*#*\s*$/);
-    if (!m) return;
-    const id = headingId(m[2]);
-    if (seen.has(id)) return;
-    seen.add(id);
-    items.push({ id, text: headingText(m[2]), level: m[1].length });
+  const push = (id: string, text: string, level: number) => { if (!seen.has(id)) { seen.add(id); items.push({ id, text, level }); } };
+  let first = true;
+  segs.forEach((seg, i) => {
+    if (seg.type === 'md') {
+      if (segs[i - 1]?.type === 'quad' && (segs[i - 1] as { pos?: boolean }).pos) return; /* el dictamen va dentro del cuadro de la Fase 7 */
+      let fence = false;
+      seg.text.split('\n').forEach((l) => {
+        if (/^\s*```/.test(l)) fence = !fence;
+        const m = !fence && l.match(/^(#{2,4})\s+(.*?)\s*#*\s*$/);
+        if (!m) return;
+        const isTitle = first && m[1].length === 2;
+        first = false;
+        /* Los rótulos «FASE n» y «(a) …» solo anteceden a un cuadro que ya figura con su nombre. */
+        if (isTitle || (hasComponent && /^(fase\s*\d+\b|\(?[a-z]\)\s)/i.test(headingText(m[2])))) return;
+        push(headingId(m[2]), headingText(m[2]), m[1].length);
+      });
+      return;
+    }
+    first = false;
+    const key = seg.type === 'quad' ? (seg.kind === 'cross' && seg.pos ? 'pos' : seg.kind) : seg.type;
+    if (COMPONENT_ITEMS[key]) push(SECTION_ID[key], COMPONENT_ITEMS[key], 2);
+    if (seg.type === 'pareto' && seg.plan.length) push(SECTION_ID.cronograma, COMPONENT_ITEMS.cronograma, 3);
   });
-  /* El primer encabezado de nivel 2 es el título de la sección: no hace falta listarlo. */
-  if (items[0]?.level === 2 && items.slice(1).every((x) => x.level > 2)) items.shift();
   return items;
 }

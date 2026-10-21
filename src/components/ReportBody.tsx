@@ -1,58 +1,17 @@
-import { useMemo } from 'react';
-import { splitQuadrants, type BcgQ, type BcgUnit, type QuadKind } from '../lib/quadrants';
+import { useMemo, type ReactNode } from 'react';
+import { COMPONENT_ITEMS, splitQuadrants, type BcgQ, type BcgUnit, type QuadKind } from '../lib/quadrants';
+import { CrossMatrix } from './CrossMatrix';
+import { FodaMatrix } from './FodaMatrix';
+import { ParetoView } from './ParetoView';
+import { PositionView } from './PositionView';
+import { SectionStepper, type StepPanel } from './SectionStepper';
+import { StrategyPortfolio } from './StrategyPortfolio';
 import { Markdown } from './Markdown';
 
-const TITLES: Record<QuadKind, Record<string, [string, string]>> = {
-  swot: { F: ['Fortalezas', 'Interno · positivo'], D: ['Debilidades', 'Interno · negativo'], O: ['Oportunidades', 'Externo · positivo'], A: ['Amenazas', 'Externo · negativo'] },
-  cross: { FO: ['FO · Maxi-Maxi', 'Ofensiva'], FA: ['FA · Maxi-Mini', 'Defensiva'], DO: ['DO · Mini-Maxi', 'Reorientación'], DA: ['DA · Mini-Mini', 'Supervivencia'] },
-};
-const ORDER: Record<QuadKind, string[]> = { swot: ['F', 'D', 'O', 'A'], cross: ['FO', 'DO', 'FA', 'DA'] };
-
-/** Las viñetas del agente vienen separadas por <br>: se convierten en lista o en párrafos. */
-function cellMd(raw: string): string {
-  const lines = raw.split(/<br\s*\/?>/i).map((l) => l.trim()).filter(Boolean);
-  if (lines.every((l) => /^([-*•]|\d+[.)])\s/.test(l))) return lines.map((l) => l.replace(/^•/, '-')).join('\n');
-  return lines.join('\n\n');
-}
-
-/** Cuadrantes estratégicos: mismo diseño y orden que el esquema de referencia (F-O, D-O / F-A, D-A). */
-const CROSS_INFO: Record<string, { n: number; a: 'F' | 'D'; b: 'O' | 'A'; name: [string, string]; desc: string }> = {
-  FO: { n: 1, a: 'F', b: 'O', name: ['MAXI', 'MAXI'], desc: 'Usar Fortalezas para maximizar las Oportunidades' },
-  DO: { n: 2, a: 'D', b: 'O', name: ['MINI', 'MAXI'], desc: 'Minimizar debilidades aprovechando las oportunidades' },
-  FA: { n: 3, a: 'F', b: 'A', name: ['MAXI', 'MINI'], desc: 'Usar Fortalezas para minimizar las Amenazas' },
-  DA: { n: 4, a: 'D', b: 'A', name: ['MINI', 'MINI'], desc: 'Minimizar debilidades evitando las amenazas' },
-};
-const neg = (w: string) => (w === 'MINI' || w === 'D' || w === 'A' ? <span className="neg">{w}</span> : <>{w}</>);
-
-function Quad({ kind, cells, active }: { kind: QuadKind; cells: Record<string, string>; active?: string }) {
-  if (kind === 'cross') {
-    return (
-      <div className="quad quad-cross" role="group" aria-label="Cuadrantes estratégicos">
-        {ORDER.cross.map((k) => {
-          const c = CROSS_INFO[k];
-          return (
-            <div className={`q q-${k} row-${c.b}${active === k ? ' on' : ''}`} key={k}>
-              {active === k && <span className="qc-here">Posición de la empresa</span>}
-              <h4 className="qc-num">{c.n}. {neg(c.a)} – {neg(c.b)}</h4>
-              <p className="qc-name">Estrategia {neg(c.name[0])}-{neg(c.name[1])}</p>
-              <p className="qc-desc">{c.desc}</p>
-              <div className="md q-body"><Markdown text={cellMd(cells[k])} /></div>
-            </div>
-          );
-        })}
-      </div>
-    );
-  }
-  return (
-    <div className={`quad quad-${kind}`} role="group" aria-label="Matriz FODA">
-      {ORDER[kind].map((k) => (
-        <div className={`q q-${k}`} key={k}>
-          <h4 className="q-title">{TITLES[kind][k][0]}<small>{TITLES[kind][k][1]}</small></h4>
-          <div className="md q-body"><Markdown text={cellMd(cells[k])} /></div>
-        </div>
-      ))}
-    </div>
-  );
+function Quad({ kind, cells, active, swot }: { kind: QuadKind; cells: Record<string, string>; active?: string; swot?: Record<string, string> }) {
+  if (kind === 'swot') return <FodaMatrix cells={cells} />;
+  if (kind === 'cross') return <CrossMatrix cells={cells} swot={swot} active={active} />;
+  return null;
 }
 
 
@@ -66,7 +25,7 @@ const BCG: Record<BcgQ, { title: string; icon: string; desc: string; act: string
 
 function Bcg({ units }: { units: BcgUnit[] }) {
   return (
-    <figure className="bcg" aria-label="Matriz BCG">
+    <figure id="sec-bcg" className="bcg" aria-label="Matriz BCG">
       <div className="bcg-y">Crecimiento del mercado</div>
       <div className="bcg-yl hi">Alto</div>
       <div className="bcg-yl lo">Bajo</div>
@@ -95,5 +54,55 @@ function Bcg({ units }: { units: BcgUnit[] }) {
 /** Informe en Markdown con el FODA y la matriz cruzada como cuadros 2×2. */
 export function ReportBody({ md }: { md: string }) {
   const segs = useMemo(() => splitQuadrants(md), [md]);
-  return <>{segs.map((s, i) => (s.type === 'md' ? <Markdown key={i} text={s.text} /> : s.type === 'bcg' ? <Bcg key={i} units={s.units} /> : <Quad key={i} kind={s.kind} cells={s.cells} active={s.active} />))}</>;
+  const catalog = useMemo(() => (segs.find((x) => x.type === 'strat') as { catalog: { id: string; tipo: string; estrategia: string }[] } | undefined)?.catalog ?? [], [segs]);
+  const swotCells = useMemo(() => (segs.find((x) => x.type === 'quad' && x.kind === 'swot') as { cells: Record<string, string> } | undefined)?.cells, [segs]);
+  const ranking = useMemo(() => (segs.find((x) => x.type === 'strat') as { ranking: { id: string; rank: number; score: number }[] } | undefined)?.ranking ?? [], [segs]);
+  /* El texto que sigue a la tabla de cuadrantes de la Fase 7 (cálculo y dictamen) se muestra dentro de su propio componente. */
+  const eaten = new Set<number>();
+  segs.forEach((x, i) => { if (x.type === 'quad' && x.kind === 'cross' && x.pos && segs[i + 1]?.type === 'md') eaten.add(i + 1); });
+  /* Los rótulos «FASE n» y «(a) …» que anteceden a un cuadro rediseñado ya van en el título del propio cuadro. */
+  const LABEL = /^\s*(?:#{2,5}\s*|\*\*\s*)?(?:fase\s*\d+\b|\(?[a-z]\)\s)[^\n]{0,90}$/i;
+  const tidy = (text: string, i: number) => (segs[i + 1] && segs[i + 1].type !== 'md' ? text.split('\n').filter((l) => !LABEL.test(l)).join('\n').trim() : text);
+  const node = (s: (typeof segs)[number], i: number) => (s.type === 'md' ? (tidy(s.text, i) ? <Markdown key={i} text={tidy(s.text, i)} /> : null) : s.type === 'pareto' ? <ParetoView key={i} pareto={s.pareto} plan={s.plan} catalog={catalog} /> : s.type === 'strat' ? <StrategyPortfolio key={i} catalog={s.catalog} ranking={s.ranking} /> : s.type === 'bcg' ? <Bcg key={i} units={s.units} /> : s.kind === 'cross' && s.pos ? <PositionView key={i} cells={s.cells} active={s.active} swot={swotCells} catalog={catalog} ranking={ranking} text={segs[i + 1]?.type === 'md' ? (segs[i + 1] as { text: string }).text.split('\n').filter((l) => !/^\s*-{3,}\s*$/.test(l) && !/^\s*#\s+/.test(l)).join('\n') : ''} /> : <Quad key={i} kind={s.kind} cells={s.cells} active={s.active} swot={swotCells} />);
+
+  /* Pestaña con varios cuadros (FODA): una sección a la vez. El texto suelto previo a un cuadro viaja con él. */
+  if (segs.filter((x) => x.type !== 'md').length >= 3) {
+    const META: Record<string, [string, string]> = { swot: ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', '#10B981'], cross: ['m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5', '#0096C7'], strat: ['M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', '#F59E0B'], pareto: ['M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', '#F97316'], pos: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM15.5 8.5l-2 5-5 2 2-5 5-2Z', '#4F46E5'], bcg: ['M4 4h7v7H4zM13 13h7v7h-7z', '#EF4444'] };
+    /* Cada texto suelto se reparte según la fase («FASE n») bajo la que aparece, no según su vecino: así las notas de una fase
+       no se cuelan en la sección de al lado. Sin rótulos de fase, el texto acompaña al cuadro que le sigue. */
+    const PH: Record<string, number[]> = { swot: [1], cross: [2], strat: [3, 4], pareto: [5, 6], pos: [7] };
+    const comps = segs.flatMap((sg, i) => (sg.type === 'md' || eaten.has(i) ? [] : [{ i, sg, key: sg.type === 'quad' ? (sg.kind === 'cross' && sg.pos ? 'pos' : sg.kind) : sg.type }]));
+    const lead: ReactNode[][] = comps.map(() => []), trail: ReactNode[][] = comps.map(() => []);
+    const panelOf = (phase: number | undefined, at: number) => {
+      if (phase != null) { const j = comps.findIndex((c) => PH[c.key]?.includes(phase)); if (j >= 0) return j; }
+      const nx = comps.findIndex((c) => c.i > at);
+      return nx >= 0 ? nx : comps.length - 1;
+    };
+    let phase: number | undefined;
+    let titleSeen = false;
+    segs.forEach((sg, i) => {
+      if (sg.type !== 'md' || eaten.has(i)) return;
+      let buf: string[] = [];
+      let n = 0;
+      const flush = () => {
+        const t = buf.join('\n').trim(); buf = [];
+        if (!t) return;
+        const j = panelOf(phase, i);
+        (comps[j].i > i ? lead : trail)[j].push(<Markdown key={`${i}-${n++}`} text={t} />);
+      };
+      sg.text.split('\n').forEach((l) => {
+        if (/^\s*#\s+/.test(l) || /^\s*-{3,}\s*$/.test(l)) return; /* títulos sueltos del analista («# ANALISTA FODA…») y separadores */
+        if (!titleSeen && /^\s*##\s+(?!#)/.test(l)) { titleSeen = true; return; }
+        if (LABEL.test(l)) { const f = l.match(/fase\s*(\d+)/i); if (f) { flush(); phase = +f[1]; } return; }
+        buf.push(l);
+      });
+      flush();
+    });
+    const panels: StepPanel[] = comps.map((c, j) => {
+      const [icon, color] = META[c.key] ?? META.strat;
+      return { key: `${c.key}-${c.i}`, title: COMPONENT_ITEMS[c.key] ?? c.key, icon, color, node: <>{lead[j]}{node(c.sg, c.i)}{trail[j]}</> };
+    });
+    return <SectionStepper panels={panels} />;
+  }
+  return <>{segs.map((s, i) => (eaten.has(i) ? null : node(s, i)))}</>;
 }

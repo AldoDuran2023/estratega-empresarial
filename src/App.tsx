@@ -39,11 +39,12 @@ export default function App() {
   if (!ready) return null;
   return (
     <>
+      <a className="skip-link" href="#main">Saltar al contenido</a>
       <div className={`app${hidden ? ' side-hidden' : ''}${analysis ? ' analysis' : ''}${analysis && chatPane ? ' show-chat' : ''}`}>
         <Sidebar />
         {analysis && <Workspace />}
         {analysis && chatPane && <div className="chat-scrim" onClick={() => setState({ chatPane: false })} />}
-        <main className="main">
+        <main className="main" id="main" tabIndex={-1}>
           <Topbar dark={dark} />
           <Thread />
           <Composer />

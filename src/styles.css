@@ -1,34 +1,34 @@
 /* Estratega Empresarial — interfaz de chat. Tema oscuro por defecto, claro con [data-theme="light"]. */
 /* Paleta monocromática (grises/blanco/negro); --ok, --warn y --danger solo para estados. No añadir colores fuera de estos tokens. */
 :root, :root[data-theme="dark"] {
-  --bg: #000000;
-  --panel: #0b0b0c;
-  --panel-2: #121213;
-  --panel-3: #1a1a1c;
-  --hover: #242427;
-  --hover-2: #2c2c30;
-  --stripe: #070708;
-  --line: #222225;
-  --line-strong: #3a3a3f;
-  --text: #f2f2f3;
-  --muted: #a0a0a8;
-  --faint: #767680;
-  --accent: #d9d9de;
-  --accent-ink: #000000;
-  --ok: #38c98f;
+  --bg: #0b1120;
+  --panel: #111a2e;
+  --panel-2: #162036;
+  --panel-3: #1c2842;
+  --hover: #243350;
+  --hover-2: #2c3d5f;
+  --stripe: #0e1628;
+  --line: #1f2b45;
+  --line-strong: #33466b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --faint: #8391a7;
+  --accent: #38bdf8;
+  --accent-ink: #04121c;
+  --ok: #34d399;
   --ok-ink: #04140d;
-  --warn: #f2b84b;
-  --danger: #ff7272;
-  --user: #1c1c1f;
-  --err-bg: #1f1012;
-  --err-line: #5e2a30;
-  --err-text: #ffb8b8;
-  --solid-bg: #f2f2f3;
-  --solid-ink: #000000;
-  --solid-hover: #ffffff;
-  --head-bg: #202023;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --user: #162036;
+  --err-bg: #2a1215;
+  --err-line: #6b2a30;
+  --err-text: #fecaca;
+  --solid-bg: #38bdf8;
+  --solid-ink: #04121c;
+  --solid-hover: #7dd3fc;
+  --head-bg: #162036;
   --head-ink: #ffffff;
-  --switch-off: #3a3a3f;
+  --switch-off: #33466b;
   --scrim: rgba(0, 0, 0, .7);
   --shadow: 0 14px 36px rgba(0, 0, 0, .7);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
@@ -43,37 +43,37 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #f5f5f6;
+  --bg: #f8fafc;
   --panel: #ffffff;
-  --panel-2: #f7f7f8;
-  --panel-3: #ececee;
-  --hover: #e2e2e5;
-  --hover-2: #d8d8dc;
-  --stripe: #f8f8f9;
-  --line: #e1e1e5;
-  --line-strong: #c6c6cc;
-  --text: #121214;
-  --muted: #55555d;
-  --faint: #787882;
-  --accent: #1c1c1f;
+  --panel-2: #f1f5f9;
+  --panel-3: #e2e8f0;
+  --hover: #e2e8f0;
+  --hover-2: #cbd5e1;
+  --stripe: #f8fafc;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --text: #0f172a;
+  --muted: #475569;
+  --faint: #64748b;
+  --accent: #0096c7;
   --accent-ink: #ffffff;
-  --ok: #137a4d;
+  --ok: #059669;
   --ok-ink: #ffffff;
-  --warn: #9a5b00;
-  --danger: #c43232;
-  --user: #e9e9ec;
-  --err-bg: #fdeeee;
-  --err-line: #f0bcbc;
-  --err-text: #8f1d1d;
-  --solid-bg: #0c0c0d;
+  --warn: #d97706;
+  --danger: #dc2626;
+  --user: #e0f2fe;
+  --err-bg: #fef2f2;
+  --err-line: #fecaca;
+  --err-text: #991b1b;
+  --solid-bg: #0f172a;
   --solid-ink: #ffffff;
-  --solid-hover: #2a2a2e;
-  --head-bg: #151517;
+  --solid-hover: #1e293b;
+  --head-bg: #0f172a;
   --head-ink: #ffffff;
-  --switch-off: #c6c6cc;
-  --scrim: rgba(10, 10, 12, .5);
-  --shadow: 0 14px 36px rgba(0, 0, 0, .14);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, .09);
+  --switch-off: #cbd5e1;
+  --scrim: rgba(15, 23, 42, .45);
+  --shadow: 0 10px 25px -5px rgba(15, 23, 42, .1), 0 8px 10px -6px rgba(15, 23, 42, .05);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, .06);
   --dot-1: #4a4a52;
   --dot-2: #16161a;
   --dot-3: #000000;
@@ -85,15 +85,16 @@
   color-scheme: light;
 }
 :root {
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 20px;
-  --r-xl: 28px;
+  --r-sm: 8px;
+  --r-md: 8px;
+  --r-lg: 16px;
+  --r-xl: 24px;
   --side-w: 280px;
   --content-w: 960px;
   --read-w: 80ch;
-  --font: "Nunito Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: var(--font);
+  --display: "Space Grotesk", var(--font);
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -401,7 +402,7 @@ dialog::backdrop { background: var(--scrim); }
    Refinamientos de interfaz: barra lateral corporativa, informe, tablas
    ===================================================================== */
 body { font-size: 15px; line-height: 1.6; }
-h1, h2, h3 { text-wrap: balance; }
+h1, h2, h3, h4 { text-wrap: balance; font-family: var(--display); letter-spacing: -.01em; }
 
 /* barra lateral: mismo fondo que el chat, separada por una línea */
 .sidebar { background: var(--bg); border-right: 1px solid var(--line); gap: 12px; padding: 18px 14px; }

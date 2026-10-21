@@ -36,19 +36,22 @@ export function fichaRows(e: Empresa): [string, string][] {
 function mergedReferences(docs: string[]): string {
   const seen = new Set<string>();
   const refs: string[] = [];
+  const notes: string[] = [];
   for (const d of docs) {
     const block = extractBlock(d, /^referencias?$/i).split('\n').slice(1);
     for (const raw of block) {
       const line = raw.trim().replace(/^[-*]\s+/, '');
       const k = line.toLowerCase().replace(/[*_`\s]+/g, ' ');
       if (!line || /^dato no disponible\.?$/i.test(line) || seen.has(k)) continue;
+      /* Solo entradas APA (autor y año o «s. f.»); el cierre del documento («---», «Fin del informe», notas) no es una referencia. */
+      if (!/\(\s*(?:\d{4}|s\.\s?f\.)[^)]*\)/.test(line)) { if (/^\*[^*].{30,}\*$/.test(line)) notes.push(line.slice(1, -1).trim()); continue; }
       seen.add(k);
       refs.push(line);
     }
   }
   if (!refs.length) return '';
   refs.sort((a, b) => a.replace(/[*_`]/g, '').localeCompare(b.replace(/[*_`]/g, ''), 'es'));
-  return `## Fuentes\n\nReferencias en formato APA 7 reunidas de los dos documentos.\n\n${refs.join('\n\n')}`;
+  return `## Fuentes\n\nReferencias en formato APA 7 reunidas de los dos documentos.\n\n${refs.join('\n\n')}${notes.length ? `\n\n${[...new Set(notes)].map((n) => `> ${n}`).join('\n\n')}` : ''}`;
 }
 
 /** Orden fijo de las pestañas de detalle: una por herramienta de análisis. */
@@ -60,6 +63,7 @@ const ANALYSES: [string, string, RegExp][] = [
   ['competitivo', 'Perfil competitivo', /competitiv/i],
   ['bcg', 'Matriz BCG', /bcg/i],
   ['kpi', 'Tablero KPI', /kpi|tablero/i],
+  ['interp', 'Interpretación estratégica', /interpretaci/i],
 ];
 
 /**
