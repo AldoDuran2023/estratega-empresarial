@@ -198,8 +198,8 @@ function ReportPane({ chatId, msg, emp, animate }: { chatId: string; msg: AgentM
         <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-stone-500">
           <span>Sección {idx + 1} de {tabs.length} · <b className="text-stone-800">{cur.label}</b></span>
           <span className="hidden gap-1 sm:flex">
-            <button className="grid size-6 place-items-center rounded-lg border border-stone-200 bg-[var(--panel)] hover:bg-stone-100" onClick={() => go(idx - 1)} aria-label="Sección anterior" title="Anterior"><span className="[&_svg]:size-3.5 rotate-90"><Icon name="arrow-up" /></span></button>
-            <button className="grid size-6 place-items-center rounded-lg border border-stone-200 bg-[var(--panel)] hover:bg-stone-100" onClick={() => go(idx + 1)} aria-label="Sección siguiente" title="Siguiente"><span className="[&_svg]:size-3.5 -rotate-90"><Icon name="arrow-up" /></span></button>
+            <button className="grid size-6 place-items-center rounded-lg border border-stone-200 bg-[var(--panel)] hover:bg-stone-100" onClick={() => go(idx - 1)} aria-label="Sección anterior" title="Anterior"><span className="[&_svg]:size-3.5 -rotate-90"><Icon name="arrow-up" /></span></button>
+            <button className="grid size-6 place-items-center rounded-lg border border-stone-200 bg-[var(--panel)] hover:bg-stone-100" onClick={() => go(idx + 1)} aria-label="Sección siguiente" title="Siguiente"><span className="[&_svg]:size-3.5 rotate-90"><Icon name="arrow-up" /></span></button>
           </span>
         </div>
         <div className="flex gap-1.5 overflow-x-auto pb-3 [scrollbar-width:none]" role="tablist" aria-label="Secciones del informe" ref={bar}
@@ -223,6 +223,7 @@ function ReportPane({ chatId, msg, emp, animate }: { chatId: string; msg: AgentM
               </div>
             );
           })}
+          {!animate && <div className="dot-slot-tabs" aria-hidden="true" />}
         </div>
       </div>
       <div className="ws-panel" id="panel-ws" role="tabpanel" aria-labelledby={`tab-${cur.id}`} ref={panel} onScroll={onScroll}>

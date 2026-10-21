@@ -7,7 +7,7 @@ import { Sidebar } from './components/Sidebar';
 import { Thread } from './components/Thread';
 import { Topbar } from './components/Topbar';
 import { Workspace } from './components/Workspace';
-import { activeChat, setState, useStore } from './lib/store';
+import { activeChat, newChat, requestFocus, setState, useStore } from './lib/store';
 import { isAnalysis } from './lib/workspace';
 
 /** Resuelve el tema (claro/oscuro/auto) y lo aplica en <html>. */
@@ -32,9 +32,16 @@ export default function App() {
   const analysis = useStore((s) => isAnalysis(activeChat(s)));
   const chatPane = useStore((s) => s.chatPane);
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setState({ sidebarOpen: false, chatPane: false }); };
-    document.addEventListener('keydown', esc);
-    return () => document.removeEventListener('keydown', esc);
+    const keys = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setState({ sidebarOpen: false, chatPane: false }); return; }
+      const mod = e.ctrlKey || e.metaKey;
+      const typing = e.target instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable);
+      if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); newChat(); requestFocus(); }
+      else if (mod && e.key.toLowerCase() === 'b') { e.preventDefault(); setState((st) => ({ sidebarHidden: !st.sidebarHidden, sidebarOpen: false })); }
+      else if (e.key === '/' && !mod && !typing) { e.preventDefault(); requestFocus(); }
+    };
+    document.addEventListener('keydown', keys);
+    return () => document.removeEventListener('keydown', keys);
   }, []);
   if (!ready) return null;
   return (
