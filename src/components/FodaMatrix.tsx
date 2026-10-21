@@ -17,15 +17,25 @@ const QS: Q[] = [
   { pad: 'md:pt-16 md:pl-16', k: 'O', n: '04', title: 'Oportunidades', tag: 'Origen externo • Foco positivo', grad: 'from-[#0284c7] via-[#0284c7] to-[#0369a1]', round: 'md:rounded-br-[4.5rem]', tint: '#f0f9ff', ink: '#0369a1', icon: 'M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7' },
 ];
 
-type It = { id: string; text: string; tags: string[] };
-const parseIt = (raw: string): It[] => raw.split(/<br\s*\/?>/i).map((l) => l.replace(/^\s*([-*•]|\d+[.)])\s+/, '').replace(/[*_`]/g, '').trim()).filter(Boolean).map((l) => {
-  const m = l.match(/^([FDOA]\d)\s*[:.)–—-]?\s*/);
-  const full = m ? l.slice(m[0].length) : l;
-  const tags = [full.match(/prioridad\s*:?\s*(alta|media|baja)/i)?.[0], full.match(/peso\s*:?\s*[1-5]/i)?.[0]].filter((x): x is string => !!x);
-  const text = full.replace(/[.;,]?\s*(prioridad\s*:?\s*(alta|media|baja)|peso\s*:?\s*[1-5])\.?/gi, '').replace(/\s+/g, ' ').trim();
-  return { id: m?.[1] ?? '', text, tags };
-});
-const count = (raw: string) => raw.split(/<br\s*\/?>/i).filter((l) => l.trim()).length;
+type It = { id: string; text: string; detail: string[]; tags: string[] };
+const TAG = /[.;,]?\s*(prioridad\s*:?\s*(alta|media|baja)|peso\s*:?\s*[1-5])\.?/gi;
+/** Cada factor empieza en una línea con su ID («F1. Título»); las viñetas siguientes (evidencia, prioridad, peso) pertenecen a ese factor. */
+const parseIt = (raw: string): It[] => {
+  const ls = raw.split(/<br\s*\/?>/i).map((l) => l.replace(/^\s*([-*•]|\d+[.)])\s+/, '').replace(/[*_`]/g, '').trim()).filter(Boolean);
+  const idRe = /^([FDOA]\d)\s*[:.)–—-]?\s*/;
+  const groups: { id: string; lines: string[] }[] = [];
+  ls.forEach((l) => {
+    const m = l.match(idRe);
+    if (m || !groups.length || !ls.some((x) => idRe.test(x))) groups.push({ id: m?.[1] ?? '', lines: [m ? l.slice(m[0].length) : l] });
+    else groups[groups.length - 1].lines.push(l);
+  });
+  return groups.map((g) => {
+    const all = g.lines.join(' ');
+    const tags = [all.match(/prioridad\s*:?\s*(alta|media|baja)/i)?.[0], all.match(/peso\s*:?\s*[1-5]/i)?.[0]].filter((x): x is string => !!x);
+    const clean = g.lines.map((l) => l.replace(TAG, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    return { id: g.id, text: clean[0] ?? '', detail: clean.slice(1), tags };
+  });
+};
 
 export function FodaMatrix({ cells }: { cells: Record<string, string> }) {
   const [act, setAct] = useState<string>('');
@@ -66,7 +76,7 @@ export function FodaMatrix({ cells }: { cells: Record<string, string> }) {
       <div className="relative mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
         {QS.map((q) => {
           const on = act === q.k, dim = !!act && !on, lift = !on && !dim && hov === q.k;
-          const raw = cells[q.k] ?? '', items = parseIt(raw);
+          const items = parseIt(cells[q.k] ?? '');
           return (
             <article key={q.k} onMouseEnter={() => setHov(q.k)} onMouseLeave={() => setHov('')}
               className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br p-6 sm:p-8 ${q.pad} text-white transition-all duration-500 ${q.grad} ${q.round} ${on ? 'z-[35] scale-[1.03] shadow-2xl' : dim ? 'scale-[.975] opacity-40 blur-[2px]' : lift ? 'scale-[1.015] shadow-xl' : 'shadow-lg'} [text-shadow:0_1px_2px_rgba(0,0,0,.22)]`}>
@@ -85,12 +95,12 @@ export function FodaMatrix({ cells }: { cells: Record<string, string> }) {
                   {items.length ? items.map((it, i) => (
                     <li key={i} className="flex gap-3 rounded-xl bg-black/15 p-3.5 text-[15px] leading-relaxed text-white">
                       <span className="mt-0.5 grid h-6 min-w-6 flex-none place-items-center rounded-md bg-white px-1.5 font-mono text-[11px] font-bold" style={{ color: q.ink }}>{it.id || i + 1}</span>
-                      <span className="min-w-0 flex-1">{it.text}{it.tags.length > 0 && <span className="mt-1.5 flex flex-wrap gap-1.5">{it.tags.map((t) => <span key={t} className="rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-bold capitalize">{t}</span>)}</span>}</span>
+                      <span className="min-w-0 flex-1">{it.text}{it.detail.length > 0 && <span className="mt-1 block text-[13px] leading-snug text-white/85">{it.detail.join(' ')}</span>}{it.tags.length > 0 && <span className="mt-1.5 flex flex-wrap gap-1.5">{it.tags.map((t) => <span key={t} className="rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-bold capitalize">{t}</span>)}</span>}</span>
                     </li>
                   )) : <li className="text-[15px]">Sin datos.</li>}
                 </ul>
                 <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-bold">
-                  <span className="rounded-full bg-white/20 px-2.5 py-1">{count(raw)} puntos</span>
+                  <span className="rounded-full bg-white/20 px-2.5 py-1">{items.length} puntos</span>
                   <span className="rounded-full bg-black/20 px-2.5 py-1">{q.k === 'F' || q.k === 'O' ? 'Potenciar' : 'Mitigar'}</span>
                   <button onClick={() => pick(q.k)} className="ml-auto cursor-pointer text-white hover:underline">{on ? 'Cerrar ✕' : 'Examinar →'}</button>
                 </div>
