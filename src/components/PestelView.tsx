@@ -75,7 +75,17 @@ export function PestelView({ md }: { md: string }) {
         <span className="inline-block rounded-full border border-[var(--pc)]/30 bg-[var(--pl)] px-3 py-1 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[var(--pd)]">Entorno externo · Macroentorno</span>
         <h2 className="mt-2 font-[family-name:var(--display)] text-3xl sm:text-4xl font-bold tracking-tight text-stone-900">Análisis PESTEL</h2>
         <p className="text-sm text-stone-600">Factores políticos, económicos, sociales, tecnológicos, ecológicos y legales que más pesan sobre la empresa.</p>
-        <div className="flex gap-2 overflow-x-auto pt-3.5 pb-1 [scrollbar-width:none]" role="tablist">
+      </header>
+
+      {rest && (
+        <section aria-label="Diagnóstico ejecutivo" className={`${card} mt-5 border-l-[3px] border-l-stone-400 p-5 shadow-sm sm:p-6`}>
+          <h3 className="m-0 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-wider text-stone-400 sm:text-xs">Diagnóstico ejecutivo · visión global del macroentorno</h3>
+          <div className="mt-2 text-sm leading-relaxed text-stone-700"><Markdown text={rest} /></div>
+        </section>
+      )}
+
+      <div role="presentation">
+        <div className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="tablist">
           {DIMS.map((d) => (
             <button key={d.key} role="tab" aria-selected={d.key === sel} onClick={() => setSel(d.key)}
               className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-semibold cursor-pointer ${d.key === sel ? 'border-[var(--pc)] bg-[var(--pl)] text-[var(--pd)]' : 'border-stone-200 bg-[var(--panel)] text-stone-700'}`}>
@@ -83,7 +93,7 @@ export function PestelView({ md }: { md: string }) {
             </button>
           ))}
         </div>
-      </header>
+      </div>
 
       <div className="mt-5 grid gap-8 lg:grid-cols-12">
         <div className={`${card} relative self-start overflow-hidden p-4 shadow-sm lg:sticky lg:top-4 lg:col-span-5`}>
@@ -122,8 +132,6 @@ export function PestelView({ md }: { md: string }) {
             </div>
             <div className={`rounded-xl px-3 py-1.5 text-right text-[13px] ${senCls}`}><small className="block text-[11px] uppercase tracking-wider opacity-70">Tendencia</small><b>{sen.arrow} {sen.t}</b></div>
           </div>
-
-          {rest && <><h4 className={lbl}>Diagnóstico ejecutivo</h4><div className="text-sm leading-relaxed text-stone-700"><Markdown text={rest} /></div></>}
 
           <h4 className={lbl}>Factores · {fs.length}</h4>
           <div className="grid gap-3">

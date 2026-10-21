@@ -58,6 +58,8 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
   const vital = Object.keys(p.impacts);
   const star = p.bcg.find((b) => b.q === 'estrella'), quest = p.bcg.find((b) => b.q === 'interrogante');
   const sums = p.sums;
+  /* Lectura del analista (cuadrante, perfil competitivo, portafolio): sirve a cualquier empresa. */
+  const reading = ([[I.target, 'Cuadrante', p.quadText], [I.users, 'Posición competitiva', p.cpmText], [I.pin, 'Portafolio de negocio', p.bcgText]] as const).filter((x) => x[2]);
   const exportMd = () => download('interpretacion-estrategica.md', md.trim() + '\n');
   const q = Q[active];
 
@@ -104,18 +106,25 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
         <p className="m-0 mt-3 text-xs font-semibold text-stone-500">{KS.map((k) => `${k}: ${Math.round((ids(k).length / total) * 100)}%`).join(' · ')} del catálogo de estrategias</p>
       </div>
 
-      <div className="grid gap-4 @4xl:grid-cols-12">
-        <div className={`${card} space-y-3 p-4 sm:p-5 @4xl:col-span-7`}>
+      <div className="grid gap-4">
+        <div className={`${card} p-4 sm:p-5`}>
           <h3 className="m-0 font-[family-name:var(--display)] text-base font-bold">Rigor cuantitativo</h3>
-          {([['Eje interno · Y (Fortalezas − Debilidades)', sums.F, sums.D, 'Fortalezas', 'Debilidades', p.ix], ['Eje externo · X (Oportunidades − Amenazas)', sums.O, sums.A, 'Oportunidades', 'Amenazas', p.ex]] as const).map(([t, a, b, la, lb, r]) => (
-            <div key={t} className="rounded-xl bg-[var(--panel-2)] p-3.5"><div className="flex flex-wrap items-baseline justify-between gap-2"><b className="font-[family-name:var(--display)] text-sm">{t}</b>{r != null && <span className="font-[family-name:var(--display)] text-lg font-bold" style={{ color: r >= 0 ? '#059669' : '#DC2626' }}>{sg(r)} {r >= 0 ? 'Favorable' : 'Desfavorable'}</span>}</div>
-              {a != null && b != null && <p className="m-0 mt-1 text-sm text-stone-600">{la} {a} − {lb} {b} = <b className="text-[var(--text)]">{a - b}</b></p>}</div>))}
-          {p.ix != null && p.ex != null && <div className="rounded-xl bg-[#131b2e] p-4 text-white"><span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[#7c839b]">Coordenadas vectoriales finales</span><b className="font-mono text-lg text-white">(X: {sg(p.ex)}, Y: {sg(p.ix)}) · Cuadrante {Q[quadOf(p.ix, p.ex)].mm}</b></div>}
+          <div className="mt-3 grid gap-3 @3xl:grid-cols-3">
+            {([['Eje interno · Y (Fortalezas − Debilidades)', sums.F, sums.D, 'Fortalezas', 'Debilidades', p.ix], ['Eje externo · X (Oportunidades − Amenazas)', sums.O, sums.A, 'Oportunidades', 'Amenazas', p.ex]] as const).map(([t, a, b, la, lb, r]) => (
+              <div key={t} className="flex flex-col justify-between gap-2 rounded-xl bg-[var(--panel-2)] p-3.5"><b className="font-[family-name:var(--display)] text-sm">{t}</b>
+                {r != null && <span className="font-[family-name:var(--display)] text-2xl font-bold" style={{ color: r >= 0 ? '#059669' : '#DC2626' }}>{sg(r)} <span className="text-sm">{r >= 0 ? 'Favorable' : 'Desfavorable'}</span></span>}
+                {a != null && b != null && <p className="m-0 text-sm text-stone-600">{la} {a} − {lb} {b} = <b className="text-[var(--text)]">{a - b}</b></p>}</div>))}
+            {p.ix != null && p.ex != null && <div className="flex flex-col justify-between gap-2 rounded-xl bg-[#131b2e] p-4 text-white"><span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[#7c839b]">Coordenadas vectoriales finales</span><b className="font-mono text-lg text-white">(X: {sg(p.ex)}, Y: {sg(p.ix)})</b><span className="text-sm text-white/80">Cuadrante {Q[quadOf(p.ix, p.ex)].mm}</span></div>}
+          </div>
         </div>
-        <div className={`${card} space-y-2.5 p-4 sm:p-5 @4xl:col-span-5`}>
-          <h3 className="m-0 font-[family-name:var(--display)] text-base font-bold">Posicionamiento institucional</h3>
-          {([[I.pin, 'Campus', p.facts.campus && `${p.facts.campus} m²`], [I.book, 'Cuerpo docente', p.facts.docentes], [I.trend, 'Coyuntura macroeconómica', p.facts.pbi]] as const).filter((x) => x[2]).map(([ic, l, v]) => <div key={l} className="flex items-center gap-3 rounded-xl bg-[var(--panel-2)] p-3"><span className="grid size-10 flex-none place-items-center rounded-lg bg-[var(--panel)] text-[#0096C7] shadow-sm"><Ico d={ic} size={20} /></span><div><span className={lbl}>{l}</span><b className="text-sm">{v}</b></div></div>)}
-        </div>
+        {reading.length > 0 && (
+          <div className={`${card} p-4 sm:p-5`}>
+            <h3 className="m-0 font-[family-name:var(--display)] text-base font-bold">Lectura de posicionamiento</h3>
+            <div className={`mt-3 grid gap-3 ${reading.length > 1 ? '@3xl:grid-cols-3' : ''}`}>
+              {reading.map(([ic, l, v]) => <div key={l} className="flex flex-col gap-2 rounded-xl bg-[var(--panel-2)] p-4"><div className="flex items-center gap-2.5"><span className="grid size-8 flex-none place-items-center rounded-lg bg-[#131b2e] text-white"><Ico d={ic} size={16} c="#fff" /></span><span className={lbl}>{l}</span></div><p className="m-0 text-sm leading-relaxed text-stone-700"><Rich t={v} /></p></div>)}
+            </div>
+          </div>
+        )}
       </div>
 
       {p.recs.length > 0 && (

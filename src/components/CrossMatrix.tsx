@@ -21,17 +21,25 @@ const AX = {
 const lines = (raw: string) => raw.split(/<br\s*\/?>/i).map((l) => l.replace(/^\s*([-*•]|\d+[.)])\s+/, '').trim()).filter(Boolean);
 const plain = (s: string) => s.replace(/[*_`]/g, '');
 
+/** Cada estrategia empieza en una línea con su ID («FO1. Verbo…»); «Componentes: F1 + O2» y las líneas siguientes pertenecen a esa estrategia. */
 function parseItems(raw: string, k: K): Item[] {
-  return lines(raw).map((l, i) => {
-    const m = plain(l).match(/^\s*(FO|FA|DO|DA)\s*[-.]?\s*(\d)\s*[:.)–—-]?\s*/i);
-    const rest = m ? plain(l).slice(m[0].length) : plain(l);
-    const refs = [...new Set((rest.match(/\b[FDOA]\d\b/g) ?? []))];
-    const cut = rest.search(/[:(]/);
-    const title = cut > 8 ? rest.slice(0, cut).trim() : rest.split(/[.;]/)[0].trim();
-    const body = rest.slice(title.length).replace(/\(?\b[FDOA]\d(?:\s*[+y,&]\s*[FDOA]\d)*\b\)?\.?/g, '').replace(/^[\s:.;,()×x-]+|[\s:;,(×x-]+$/g, '').trim();
+  const idRe = /^\s*(FO|FA|DO|DA)\s*[-.]?\s*(\d)\s*[:.)–—-]?\s*/i;
+  const groups: { m: RegExpMatchArray | null; text: string; comps: string }[] = [];
+  lines(raw).forEach((l) => {
+    const t = plain(l), m = t.match(idRe), comp = t.match(/^\s*componentes?\s*:?\s*(.*)$/i);
+    if (comp && groups.length) groups[groups.length - 1].comps += ' ' + comp[1];
+    else if (m || !groups.length) groups.push({ m, text: m ? t.slice(m[0].length) : t, comps: '' });
+    else groups[groups.length - 1].text += ' ' + t;
+  });
+  return groups.map((g, i) => {
+    const refs = [...new Set(((g.text + ' ' + g.comps).match(/\b[FDOA]\d\b/g) ?? []))];
+    const rest = g.text.replace(/\(\s*[FDOA]\d[^)]*\)/g, '').replace(/\s+/g, ' ').replace(/\s+([.,;:])/g, '$1').trim();
+    const cut = rest.search(/:|\s(?:para|mediante|aprovechando)\s/);
+    const title = cut > 15 ? rest.slice(0, cut).trim() : rest.split(/[.;]/)[0].trim();
+    const body = rest.slice(title.length).replace(/^[\s:.;,()×x-]+|[\s:;,(×x-]+$/g, '').trim();
     return {
-      id: m ? `${m[1].toUpperCase()}-${m[2]}` : `${k}-${i + 1}`, title, body, refs,
-      impact: rest.match(/\b(cr[ií]tico|alto|moderado|medio|bajo)\b/i)?.[1],
+      id: g.m ? `${g.m[1].toUpperCase()}-${g.m[2]}` : `${k}-${i + 1}`, title, body, refs,
+      impact: rest.match(/\bimpacto\s*:?\s*(cr[ií]tico|alto|moderado|medio|bajo)\b/i)?.[1],
       horizon: rest.match(/\bQ[1-4](?:\s*[-–]\s*Q[1-4])?\b/)?.[0],
     };
   });

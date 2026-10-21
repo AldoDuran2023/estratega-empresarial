@@ -13,7 +13,7 @@ export interface PlanRow { id: string; estrategia: string; plazo: string; period
 export type Seg = { type: 'pareto'; pareto: ParetoRow[]; plan: PlanRow[] } | { type: 'strat'; catalog: StratCat[]; ranking: StratRank[] } | { type: 'md'; text: string } | { type: 'quad'; kind: QuadKind; cells: Record<string, string>; active?: string; pos?: boolean } | { type: 'bcg'; units: BcgUnit[] };
 
 const SWOT: [string, RegExp][] = [['F', /^fortalez/i], ['D', /^debilidad/i], ['O', /^oportunidad/i], ['A', /^amenaza/i]];
-const CROSS: [string, RegExp][] = [['FO', /\(fo\b|^(fo\b|maxi\W*maxi)/i], ['FA', /\(fa\b|^(fa\b|maxi\W*mini)/i], ['DO', /\(do\b|^(do\b|mini\W*maxi)/i], ['DA', /\(da\b|^(da\b|mini\W*mini)/i]];
+const CROSS: [string, RegExp][] = [['FO', /\(fo\b|^(?:estrategias?\s+)?(fo\b|maxi\W*maxi)/i], ['FA', /\(fa\b|^(?:estrategias?\s+)?(fa\b|maxi\W*mini)/i], ['DO', /\(do\b|^(?:estrategias?\s+)?(do\b|mini\W*maxi)/i], ['DA', /\(da\b|^(?:estrategias?\s+)?(da\b|mini\W*mini)/i]];
 
 const plain = (c: string) => c.replace(/<br\s*\/?>/gi, ' ').replace(/[*_`]/g, '').replace(/^[\s([\d.)\-–:]+/, '').trim();
 const match = (set: [string, RegExp][], cell: string) => {
@@ -92,6 +92,14 @@ function stratTable(rows: string[][]): { kind: 'catalog'; items: StratCat[] } | 
 
 /* ---------------------------------------------------------------- Pareto 80/20 y cronograma */
 const anyId = (t: string) => { const m = clean(t).toUpperCase().match(/\b(FO|FA|DO|DA)\s*[-.]?\s*(\d)\b/); return m ? m[1] + m[2] : ''; };
+/** Hitos separados por «;» o <br>: un hito empieza en «M1 (mes 3):»; los fragmentos que siguen sin ese marcador son parte del hito anterior. */
+const milestones = (raw: string): string[] => {
+  const parts = raw.split(/<br\s*\/?>|;/i).map((x) => clean(x.replace(/^\s*([-*•]|\d+[.)])\s+/, ''))).filter(Boolean);
+  if (!parts.some((x) => /^M\d/i.test(x))) return parts;
+  const out: string[] = [];
+  parts.forEach((x) => { if (/^M\d/i.test(x) || !out.length) out.push(x); else out[out.length - 1] += '; ' + x; });
+  return out;
+};
 function paretoTable(rows: string[][]): { kind: 'pareto'; items: ParetoRow[] } | { kind: 'plan'; items: PlanRow[] } | null {
   const h = rows[0].map(norm);
   const col = (re: RegExp) => h.findIndex((x) => re.test(x));
@@ -104,7 +112,7 @@ function paretoTable(rows: string[][]): { kind: 'pareto'; items: ParetoRow[] } |
   if (cEst >= 0 && cPl >= 0 && cHi >= 0 && cRe >= 0) {
     const items = rows.slice(1).map((r) => ({
       id: anyId(r[cEst] ?? '') || anyId(r.join(' ')), estrategia: (r[cEst] ?? '').replace(/<br\s*\/?>/gi, ' ').replace(/[*_`]/g, '').trim(), plazo: clean(r[cPl] ?? ''), periodo: cPe >= 0 ? clean(r[cPe] ?? '') : '',
-      hitos: (r[cHi] ?? '').split(/<br\s*\/?>|;/i).map((x) => clean(x.replace(/^\s*([-*•]|\d+[.)])\s+/, ''))).filter(Boolean), responsable: clean(r[cRe] ?? ''), dependencia: cDe >= 0 ? clean(r[cDe] ?? '') : '',
+      hitos: milestones(r[cHi] ?? ''), responsable: clean(r[cRe] ?? ''), dependencia: cDe >= 0 ? clean(r[cDe] ?? '') : '',
     })).filter((x) => x.estrategia);
     return items.length ? { kind: 'plan', items } : null;
   }
@@ -165,6 +173,19 @@ function activeQuadrant(after: string): string | undefined {
   return ({ 'maxi-maxi': 'FO', 'maxi-mini': 'FA', 'mini-maxi': 'DO', 'mini-mini': 'DA' } as Record<string, string>)[`${m[1]}-${m[2]}`.toLowerCase()];
 }
 
+/** El modelo a veces ordena mal: el ranking se ordena por puntaje (C1 × C2; desempate mayor C1 y luego ID) y se numera de nuevo. */
+const rankStrategies = (items: StratRank[]): StratRank[] =>
+  items.map((x) => ({ ...x, score: isNaN(x.score) ? x.c1 * x.c2 : x.score })).sort((a, b) => b.score - a.score || b.c1 - a.c1 || a.id.localeCompare(b.id)).map((x, i) => ({ ...x, rank: i + 1 }));
+/** Pareto: mismo orden por puntaje, % individual y acumulado recalculados; las 3 de mayor puntaje son las vitales. */
+const rankPareto = (items: ParetoRow[], order: StratRank[] = []): ParetoRow[] => {
+  const ok = items.length > 2 && items.every((x) => !isNaN(x.score));
+  if (!ok) return items;
+  const total = items.reduce((a, x) => a + x.score, 0);
+  let cum = 0;
+  const pos = (id: string) => { const k = order.findIndex((o) => o.id === id); return k < 0 ? 99 : k; };
+  return [...items].sort((a, b) => b.score - a.score || pos(a.id) - pos(b.id) || a.id.localeCompare(b.id)).map((x, i) => { cum += (x.score / total) * 100; return { ...x, rank: i + 1, pct: Math.round((x.score / total) * 1000) / 10, cum: Math.round(cum * 10) / 10, vital: i < 3 }; });
+};
+
 export function splitQuadrants(md: string): Seg[] {
   const lines = md.replace(/\r\n?/g, '\n').split('\n');
   const found: { start: number; end: number; kind: QuadKind; cells: Record<string, string>; pos?: boolean }[] = [];
@@ -199,22 +220,26 @@ export function splitQuadrants(md: string): Seg[] {
   });
   const reps: { start: number; end: number; seg: Seg | null }[] = [];
   const need = { swot: ['F', 'D', 'O', 'A'], cross: ['FO', 'FA', 'DO', 'DA'] };
+  let posSeen = false;
   for (const g of groups) {
+    /* El cuadrante estratégico es un solo cuadro: otras tablas con filas FO/FA/DO/DA (p. ej. la suma de puntajes del desempate) quedan como texto. */
+    if (g[0].pos && posSeen) continue;
     const cells = Object.assign({}, ...g.map((x) => x.cells)) as Record<string, string>;
     if (!need[g[0].kind].every((k) => cells[k])) continue;
     const end = g[g.length - 1].end;
+    if (g[0].pos) posSeen = true;
     reps.push({ start: g[0].start, end, seg: { type: 'quad', kind: g[0].kind, cells, pos: !!g[0].pos, active: g[0].pos ? activeQuadrant(lines.slice(end).join('\n')) : undefined } });
   }
   /* Pareto y cronograma forman un solo cuadro, en el lugar de la primera tabla. */
   if (par.length) {
-    const pareto = par.flatMap((x) => (x.t.kind === 'pareto' ? x.t.items : []));
+    const pareto = rankPareto(par.flatMap((x) => (x.t.kind === 'pareto' ? x.t.items : [])), rankStrategies(strat.flatMap((x) => (x.t.kind === 'ranking' ? x.t.items : []))));
     const plan = par.flatMap((x) => (x.t.kind === 'plan' ? x.t.items : []));
     par.forEach((x, k) => reps.push({ start: x.start, end: x.end, seg: k === 0 ? { type: 'pareto', pareto, plan } : null }));
   }
   /* Listado maestro y priorización forman un solo cuadro, en el lugar de la primera tabla. */
   if (strat.length) {
     const catalog = strat.flatMap((x) => (x.t.kind === 'catalog' ? x.t.items : []));
-    const ranking = strat.flatMap((x) => (x.t.kind === 'ranking' ? x.t.items : []));
+    const ranking = rankStrategies(strat.flatMap((x) => (x.t.kind === 'ranking' ? x.t.items : [])));
     strat.forEach((x, k) => reps.push({ start: x.start, end: x.end, seg: k === 0 ? { type: 'strat', catalog, ranking } : null }));
   }
   /* BCG: el cuadro se arma con la tabla de unidades (que se conserva debajo); el esquema 2×2 del agente sobra. */
