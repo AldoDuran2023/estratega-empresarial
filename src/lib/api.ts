@@ -1,5 +1,5 @@
-import { SUNAT, TOOLS } from './constants';
-import type { ApiResponse, Empresa, Fase, Settings, Stage, ToolId } from './types';
+import { SUNAT } from './constants';
+import type { ApiResponse, Empresa, Fase, Settings, Stage } from './types';
 import { sleep } from './utils';
 
 export interface FilePayload { name: string; type: string; size: number; data: string }
@@ -8,6 +8,24 @@ type Payload = Record<string, unknown>;
 /* ---------------------------------------------------------------- modo demo (sin webhook) */
 const BCP: Empresa = { ruc: '20100047218', razon_social: 'BANCO DE CREDITO DEL PERU', estado: 'ACTIVO', condicion: 'HABIDO', direccion: 'JR. CENTENARIO NRO 156 URB. LADERAS DE MELGAREJO', fecha_sunat: '2026-10-05' };
 const DEMO_EMPRESA = (ruc: string): Empresa => ({ ruc, razon_social: 'EMPRESA DE DEMOSTRACION S.A.C.', estado: 'ACTIVO', condicion: 'HABIDO', direccion: 'AV. EJEMPLO 123, LIMA', fecha_sunat: '2026-10-05' });
+
+/* Informe de demostración con la estructura real del backend: dos documentos, 12 y 13 secciones numeradas. */
+const DEMO_PLAN = ['Resumen ejecutivo', 'Presentación de la empresa', 'Direccionamiento estratégico', 'Análisis externo (PEST y Porter)', 'Análisis interno', 'Diagnóstico integrado (FODA, matrices EFE y EFI)', 'Formulación de estrategias', 'Objetivos estratégicos medibles (Cuadro de Mando Integral)', 'Plan de acción', 'Indicadores de control', 'Conclusiones y recomendaciones', 'Referencias'];
+const DEMO_GESTION = ['Datos generales y periodo evaluado', 'Resumen ejecutivo', 'Introducción', 'Marco estratégico', 'Resultados de gestión (meta vs. real)', 'Indicadores (KPI)', 'Análisis financiero y presupuestal', 'Actividades y proyectos ejecutados', 'Análisis de desviaciones y acciones correctivas', 'Riesgos y dificultades', 'Conclusiones y recomendaciones', 'Plan de mejora', 'Referencias'];
+const DEMO_BODY: Record<string, string> = {
+  'plan:2': 'Empresa de ejemplo del sector financiero con presencia nacional.',
+  'plan:4': '#### PESTEL\n\n| Dimensión | Factor | Impacto |\n|---|---|---|\n| Económico | Crecimiento del crédito | Alto |\n| Tecnológico | Pagos instantáneos | Alto |\n\n#### Cinco fuerzas de Porter\n\n- **Rivalidad:** alta, con pocos competidores grandes.\n- **Nuevos entrantes:** media, por las fintech.',
+  'plan:5': '#### Perfil competitivo y matriz BCG\n\n| Unidad | Cuadrante | Estrategia sugerida |\n|---|---|---|\n| Banca minorista | Estrella | Invertir |\n| Banca corporativa | Vaca lechera | Mantener y cosechar |\n| Seguros | Perro | Desinvertir |',
+  'plan:6': '#### FODA resumido\n\n| Fortaleza | Debilidad | Oportunidad | Amenaza |\n|---|---|---|---|\n| F1 Red nacional | D1 Dependencia de agencias | O1 Bancarización digital | A1 Fintech |\n| F2 Marca reconocida | D2 Rotación de personal | O2 Pagos instantáneos | A2 Regulación más estricta |',
+  'plan:12': '- Banco Central de Reserva del Perú. (2026). *Cuadros anuales*. https://www.bcrp.gob.pe',
+  'gestion:13': '- Demo. (2026). *Dossier de ejemplo*.',
+};
+function demoInforme(): Pick<ApiResponse, 'informe' | 'estructura'> {
+  const docs = [['plan', 'Plan estratégico', DEMO_PLAN], ['gestion', 'Informe de gestión', DEMO_GESTION]] as const;
+  const estructura = { documentos: docs.map(([id, titulo, secs]) => ({ titulo, secciones: secs.map((t, i) => ({ n: i + 1, titulo: t, markdown: `### ${i + 1}. ${t}\n\n${DEMO_BODY[`${id}:${i + 1}`] ?? 'Contenido de ejemplo (modo demo).'}` })) })) };
+  const informe = `> Modo demo: no hay webhook configurado; este informe es de ejemplo.\n\n${estructura.documentos.map((d) => `## ${d.titulo}\n\n${d.secciones.map((x) => x.markdown).join('\n\n')}`).join('\n\n')}`;
+  return { informe, estructura };
+}
 
 function demo(fase: Fase, p: Payload): ApiResponse {
   const txt = String(p.entrada ?? '');
@@ -18,29 +36,27 @@ function demo(fase: Fase, p: Payload): ApiResponse {
       const n = (files[0]?.name ?? '').replace(/\.[^.]+$/, '') || String(urls[0] ?? '').replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
       return { status: 'confirmar_documento', detectado: { nombre: n || 'Empresa del documento', ruc: '', giro: 'Por confirmar', pais: 'Perú', mvv_encontrado: true }, dossier_usuario: 'A) Ficha: (demostración)\n\nB) Misión, visión y valores: (demostración)', avisos: [] };
     }
+    const excl = (p.excluir as string[] | undefined) ?? [];
+    if (excl.length) return { status: 'sin_fuentes', mensaje: 'No encontré más empresas con esos datos. Prueba con otro nombre o la URL exacta del sitio.' };
     const m = txt.match(/\b\d{11}\b/);
     if (m) return { status: 'confirmar_empresa', origen: 'demo', empresa: m[0] === BCP.ruc ? BCP : DEMO_EMPRESA(m[0]), verificar_url: SUNAT };
-    if (/bcp|credito/i.test(txt)) return { status: 'confirmar_empresa', origen: 'demo', candidatos: [BCP], verificar_url: SUNAT };
+    if (/bcp|credito/i.test(txt) || /viabcp/i.test(String(p.sitio ?? ''))) return { status: 'confirmar_empresa', origen: 'demo', candidatos: [{ ...BCP, url: 'https://www.viabcp.com' }], verificar_url: SUNAT };
     return { status: 'sin_fuentes', mensaje: 'No se encontraron fuentes verificables en internet. Sube un documento con datos de la empresa o entrega la URL específica para buscar la información.' };
   }
   if (fase === 'confirmar') {
     const bcp = p.ruc === BCP.ruc;
     return { status: 'confirmada', empresa: bcp ? BCP : DEMO_EMPRESA(String(p.ruc)), dossier: bcp ? { estado: 'vigente', dias: 12, fecha: '2026-10-06' } : { estado: 'inexistente', dias: null, fecha: null } };
   }
-  if (fase === 'recopilar') return { status: 'dossier_listo', origen: 'internet' };
+  if (fase === 'recopilar') return { status: 'dossier_listo', origen: 'internet', dossier_texto: 'A) Ficha: (demostración)\n\nFuentes (Referencias APA 7):\nDemo. (2026). Dossier de ejemplo.' };
   if (fase === 'analizar') {
-    const t = ((p.herramientas as ToolId[] | undefined) ?? ['completo']).map((x) => TOOLS[x]).join(', ');
-    return {
-      status: 'ok',
-      informe: `> **Modo demo.** No hay webhook configurado: este informe es de ejemplo.\n\n## Informe de demostración\n\nHerramientas: **${t}**\n\n### Matriz de estrategias (FODA cruzado)\n\n| ID | Estrategia | KPI | Tipo de indicador | Fuente de la información | Responsable | Frecuencia | Meta | Riesgo asociado |\n|---|---|---|---|---|---|---|---|---|\n| FO-1 | Impulsar la venta digital con la base de clientes | % de ventas digitales sobre ventas totales | Cuantitativo · Resultado · Financiera | Informe de ventas del ERP | Gerencia comercial | Mensual | 35 % al cierre del año | Caída de adopción en segmentos de menor ingreso |\n| DO-1 | Reducir la rotación del personal | Tasa de rotación anual | Cuantitativo · Proceso · Aprendizaje y crecimiento | Sistema de RRHH | Gerencia de personas | Trimestral | Menos de 12 % | Pérdida de talento clave hacia la competencia |\n| FA-1 | Diversificar proveedores críticos | % de compras concentradas en el mayor proveedor | Cuantitativo · Proceso · Procesos internos | Registro de compras | Logística | Trimestral | Menos de 40 % | Interrupción de la cadena de suministro |\n\nCuando conectes tu webhook, aquí aparecerá el análisis real.`,
-    };
+    return { status: 'ok', ...demoInforme() };
   }
   return { status: 'fase_desconocida' };
 }
 
 /* ---------------------------------------------------------------- webhook */
 async function request(s: Settings, sessionId: string, fase: Fase, payload: Payload, signal: AbortSignal): Promise<ApiResponse> {
-  if (!s.url) { await sleep(fase === 'analizar' ? 3500 : 1100); return demo(fase, payload); }
+  if (!s.url) { await sleep(fase === 'analizar' ? 9000 : fase === 'recopilar' ? 8000 : 1100); return demo(fase, payload); }
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (s.headerName && s.headerValue) headers[s.headerName] = s.headerValue;
   const res = await fetch(s.url, { method: s.method, headers, body: JSON.stringify({ fase, sessionId, ...payload }), signal });
@@ -55,7 +71,7 @@ async function request(s: Settings, sessionId: string, fase: Fase, payload: Payl
  * Llama a una fase. Recopilar y analizar tardan minutos: el webhook responde al instante con un
  * job_id y aquí se consulta el resultado cada 4 s (fase `estado`).
  */
-export async function callPhase(s: Settings, sessionId: string, fase: Fase, payload: Payload, signal: AbortSignal): Promise<ApiResponse> {
+export async function callPhase(s: Settings, sessionId: string, fase: Fase, payload: Payload, signal: AbortSignal, onProgress?: (r: ApiResponse) => void): Promise<ApiResponse> {
   let r = await request(s, sessionId, fase, payload, signal);
   if (r?.status === 'en_curso' && r.job_id) {
     const jobId = r.job_id;
@@ -68,6 +84,7 @@ export async function callPhase(s: Settings, sessionId: string, fase: Fase, payl
         continue;
       }
       if (r.status !== 'en_curso') break;
+      onProgress?.(r);
     }
   }
   return r;

@@ -10,6 +10,7 @@ import { ThemeButton } from './ThemeToggle';
 export function Topbar({ dark }: { dark: boolean }) {
   const chat = useStore((s) => activeChat(s));
   const hidden = useStore((s) => s.sidebarHidden);
+  const sending = useStore((st) => st.sending);
   const has = !!chat?.messages.length;
   const emp = chat?.flow.empresa;
   const sub = has ? (emp ? `${emp.ruc ? 'RUC ' + emp.ruc : 'Empresa confirmada'}${emp.estado ? ' · ' + emp.estado : ''}${emp.condicion ? ' · ' + emp.condicion : ''}` : 'Identificando la empresa') : 'Agente de estrategia empresarial';
@@ -36,16 +37,25 @@ export function Topbar({ dark }: { dark: boolean }) {
 
   return (
     <header className="topbar">
-      <button className={`icon-btn${hidden ? '' : ' only-mobile'}`} onClick={() => setState({ sidebarOpen: true, sidebarHidden: false })} aria-label="Abrir menú" title="Mostrar barra lateral"><Icon name="menu" /></button>
+      {sending && <i className="top-load" aria-hidden="true" />}
+      <button className={`icon-btn tb-menu${hidden ? '' : ' only-mobile'}`} onClick={() => setState({ sidebarOpen: true, sidebarHidden: false })} aria-label="Abrir menú" title="Mostrar barra lateral"><Icon name="menu" /></button>
       <div className="top-title">
         <h1>{has ? chat!.title : 'Nuevo análisis'}</h1>
-        <span className="top-sub">{sub}</span>
+        <span className="top-sub">{has && emp ? (
+          <>
+            {emp.ruc && <code className="top-ruc">RUC {emp.ruc}</code>}
+            {emp.estado && <span className={`top-st ${/^activo$/i.test(emp.estado) ? 'ok' : 'warn'}`}><i />{emp.estado}</span>}
+            {emp.condicion && <span className={`top-st ${/^habido$/i.test(emp.condicion) ? 'ok' : 'warn'}`}><i />{emp.condicion}</span>}
+            {!emp.ruc && !emp.estado && !emp.condicion && 'Empresa confirmada'}
+          </>
+        ) : sub}</span>
       </div>
       <div className="top-actions">
         {has && <button className="btn ghost sm" onClick={newChat} title="Analizar otra empresa"><Icon name="plus" /><span className="lbl">Otra empresa</span></button>}
         {has && <button className="btn ghost sm" onClick={exportChat} title="Descargar la conversación en Markdown"><Icon name="download" /><span className="lbl">Conversación</span></button>}
         {has && <button className="btn solid sm" onClick={exportPdfChat} title="Descargar el informe en PDF"><Icon name="file-text" /><span className="lbl">Informe PDF</span></button>}
         <ThemeButton dark={dark} />
+        <button className="icon-btn tb-close" onClick={() => setState({ chatPane: false })} aria-label="Ocultar el chat" title="Ocultar el chat"><Icon name="close" /></button>
       </div>
     </header>
   );

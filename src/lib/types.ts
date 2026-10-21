@@ -21,6 +21,7 @@ export interface NoticeAction { act: string; label: string }
 
 export interface CompanyData { origen?: string; candidatos: Empresa[]; verificar_url?: string; entrada: string }
 export interface DocData { detectado?: Detectado; avisos: string[] }
+export interface AskData { nombre: string; sitio: string; falta: ('nombre' | 'sitio')[]; excluir: string[] }
 export interface NoticeData { tone: 'info' | 'warn' | 'err'; title: string; text?: string; avisos?: string[]; actions?: NoticeAction[]; link?: string }
 export interface SelectorData {
   via: 'ruc' | 'doc';
@@ -33,14 +34,15 @@ export interface SelectorData {
 
 interface Base { id: string; ts: number }
 export interface UserMsg extends Base { role: 'user'; text: string; meta?: { files: string[]; urls: string[] } }
-export interface AgentMsg extends Base { role: 'agent'; text: string; meta?: { run?: Run } }
+export interface AgentMsg extends Base { role: 'agent'; text: string; meta?: { run?: Run; estructura?: Estructura } }
 export interface ErrorMsg extends Base { role: 'error'; text: string }
 interface CardBase extends Base { role: 'card'; done?: boolean; choice?: number | null }
 export interface CompanyMsg extends CardBase { kind: 'company'; data: CompanyData }
 export interface DocMsg extends CardBase { kind: 'doc'; data: DocData }
 export interface NoticeMsg extends CardBase { kind: 'notice'; data: NoticeData }
+export interface AskMsg extends CardBase { kind: 'ask'; data: AskData }
 export interface SelectorMsg extends CardBase { kind: 'selector'; data: SelectorData }
-export type CardMsg = CompanyMsg | DocMsg | NoticeMsg | SelectorMsg;
+export type CardMsg = CompanyMsg | DocMsg | NoticeMsg | SelectorMsg | AskMsg;
 export type Message = UserMsg | AgentMsg | ErrorMsg | CardMsg;
 /** Mensaje sin los campos que asigna el store (id y ts). */
 export type NewMessage = Message extends infer M ? (M extends Base ? Omit<M, 'id' | 'ts'> : never) : never;
@@ -52,6 +54,12 @@ export interface Flow {
   dossier?: DossierInfo;
   docDraft?: string;
   dossierUsuario?: string;
+  /** Sitio oficial indicado por el usuario o encontrado en la fuente. */
+  sitio?: string;
+  /** RUC y nombres ya mostrados y descartados, para no repetirlos al seguir buscando. */
+  excluidos?: string[];
+  /** El panel de análisis (informe a la izquierda, chat a la derecha) está activo. */
+  analysis?: boolean;
 }
 
 export interface Chat {
@@ -86,8 +94,26 @@ export interface ApiResponse {
   dossier?: DossierInfo;
   avisos?: string[];
   informe?: string;
+  /** Dossier recopilado en internet (fase recopilar); se reenvía en analizar. */
+  dossier_texto?: string;
   job_id?: string | number;
+  /** Opcionales durante el sondeo (`en_curso`): fuentes y etapa reales que el flujo ya conoce. */
+  fuentes?: (string | { url?: string; dominio?: string; titulo?: string; title?: string })[];
+  etapa?: string;
+  /** Informe estructurado por documentos y secciones (fase analizar). */
+  estructura?: Estructura;
 }
+
+export interface Estructura {
+  documentos: { titulo: string; secciones: { n: number | string; titulo: string; markdown: string }[] }[];
+  /** Cada herramienta de análisis a detalle (una pestaña por cada una). */
+  analisis?: { titulo: string; markdown: string }[];
+}
+
+/** Elemento del listado de fuentes/actividad del panel de investigación. */
+export interface FeedItem { at: number; until: number; d: string; t: string }
+/** Trabajo largo en curso (investigación o análisis) que se muestra en el panel central. */
+export interface Work { chatId: string; kind: 'research' | 'analysis'; stages: Stage[]; t0: number; real: FeedItem[] | null; label: string }
 
 export interface Stage { l: string; s: number }
 export type Fase = 'identificar' | 'confirmar' | 'recopilar' | 'analizar' | 'estado';

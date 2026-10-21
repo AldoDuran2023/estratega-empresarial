@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_SETTINGS, DEFAULT_URL } from './constants';
 import { dbAll, dbDelete, dbGet, dbPut, requestPersistence } from './db';
-import type { Chat, Message, NewMessage, Settings, Stage, ThemePref } from './types';
+import type { Chat, Message, NewMessage, Settings, Stage, ThemePref, Work } from './types';
 import { storage, uid } from './utils';
+import { isAnalysis } from './workspace';
 
 export interface Draft { text: string; files: File[]; urls: { main: string; extra: string[] } | null }
 export interface Toast { id: string; msg: string; err: boolean }
-export interface Progress { stages: Stage[]; t0: number }
+export interface Progress { stages: Stage[]; t0: number; /** Solo el título: el detalle se ve en el panel de análisis. */ compact?: boolean }
 
 export interface AppState {
   /** false mientras se carga el historial guardado. */
@@ -18,6 +19,14 @@ export interface AppState {
   draft: Draft;
   sending: boolean;
   progress: Progress | null;
+  /** Investigación o análisis en curso, para el panel central. */
+  work: Work | null;
+  /** id del informe que debe mostrarse con la aparición progresiva de pestañas. */
+  reveal: string | null;
+  /** En móvil, con el análisis activo: true muestra el chat en lugar del panel. */
+  chatPane: boolean;
+  /** Llegaron mensajes al chat mientras estaba oculto. */
+  chatUnread: boolean;
   sidebarOpen: boolean;
   /** Barra lateral oculta en pantallas anchas (en móvil se usa sidebarOpen). */
   sidebarHidden: boolean;
@@ -43,7 +52,7 @@ function initial(): AppState {
   if (/\/webhook-test\/|\/\/pruebaz\.app\.n8n\.cloud\//.test(settings.url)) settings.url = DEFAULT_URL;
   return {
     ready: false, chats: [], activeId: null, settings, theme: storage.get<ThemePref>(K_THEME, 'system'),
-    draft: emptyDraft(), sending: false, progress: null, sidebarOpen: false, sidebarHidden: storage.get<boolean>(K_SIDE, false), urlDialog: false, settingsDialog: false, confirmDelete: null, toasts: [], focusTick: 0,
+    draft: emptyDraft(), sending: false, progress: null, work: null, reveal: null, chatPane: false, chatUnread: false, sidebarOpen: false, sidebarHidden: storage.get<boolean>(K_SIDE, false), urlDialog: false, settingsDialog: false, confirmDelete: null, toasts: [], focusTick: 0,
   };
 }
 
@@ -155,7 +164,7 @@ export function ensureChat(): Chat {
   if (!c) { newChat(); c = activeChat()!; }
   return c;
 }
-export function openChat(id: string) { setState({ activeId: id, sidebarOpen: false }); }
+export function openChat(id: string) { setState({ activeId: id, sidebarOpen: false, chatPane: false, chatUnread: false }); }
 export function deleteChat(id: string) {
   setState((s) => {
     const chats = s.chats.filter((c) => c.id !== id);
@@ -169,6 +178,7 @@ export function addMsg(chatId: string, m: NewMessage): Message {
     ...c, updated: Date.now(), messages: [...c.messages, msg],
     title: c.title === 'Nuevo análisis' && msg.role === 'user' ? msg.text.replace(/\s+/g, ' ').slice(0, 48) || c.title : c.title,
   }));
+  if (!state.chatPane && state.activeId === chatId && isAnalysis(getChat(chatId))) setState({ chatUnread: true });
   return msg;
 }
 export function patchMsg(chatId: string, msgId: string, patch: Record<string, unknown>) {

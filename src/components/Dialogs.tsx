@@ -45,7 +45,7 @@ export function UrlDialog() {
         <div className="dlg-body">
           <label className="field"><span>Dirección principal</span>
             <input type="url" value={main} onChange={(e) => setMain(e.target.value)} placeholder="https://www.empresa.com" inputMode="url" required autoFocus />
-            <small>Se lee esta página para identificar la empresa. No se consulta SUNAT ni se busca en internet.</small></label>
+            <small>Sitio oficial de la empresa: sirve para identificarla y como fuente. Si adjuntas documentos, se leerá junto con ellos y no se buscará en internet.</small></label>
           <label className="field"><span>Páginas adicionales <em>(opcional, una por línea, máximo 2)</em></span>
             <textarea value={extra} onChange={(e) => setExtra(e.target.value)} rows={3} placeholder={'https://www.empresa.com/nosotros\nhttps://www.empresa.com/servicios'} /></label>
         </div>
@@ -57,7 +57,7 @@ export function UrlDialog() {
 
 /* ---------------------------------------------------------------- conexión */
 const PAYLOAD_EXAMPLE = JSON.stringify({
-  identificar: { fase: 'identificar', sessionId: '…', entrada: 'RUC 20100047218  |  o el nombre de la empresa', urls: ['https://…'], files: [{ name: 'informe.pdf', type: 'application/pdf', size: 1234, data: '<base64>' }] },
+  identificar: { fase: 'identificar', sessionId: '…', entrada: 'nombre de la empresa (o RUC)', sitio: 'https://…', excluir: ['RUC o razón social ya descartados'], urls: ['https://…'], files: [{ name: 'informe.pdf', type: 'application/pdf', size: 1234, data: '<base64>' }] },
   confirmar: { fase: 'confirmar', sessionId: '…', ruc: '20100047218', alias: 'BCP' },
   recopilar: { fase: 'recopilar', sessionId: '…', ruc: '20100047218', forzar: false },
   analizar: { fase: 'analizar', sessionId: '…', ruc: '20100047218', herramientas: ['completo'], dossier_usuario: '(solo si analizas un documento propio)' },

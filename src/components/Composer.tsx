@@ -12,6 +12,7 @@ export function Composer() {
   const fileInput = useRef<HTMLInputElement>(null);
   const menuWrap = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState(false);
+  const [more, setMore] = useState(false);
 
   useEffect(() => { hooks.openFilePicker = () => fileInput.current?.click(); }, []);
   useEffect(() => { text.current?.focus(); }, [focusTick]);
@@ -54,7 +55,7 @@ export function Composer() {
           )}
         </div>
         <textarea
-          ref={text} rows={1} value={draft.text} aria-label="Mensaje" placeholder="Escribe el RUC o el nombre de la empresa…"
+          ref={text} rows={1} value={draft.text} aria-label="Mensaje" placeholder="Nombre de la empresa y URL de su sitio web…"
           onChange={(e) => setDraft({ text: e.target.value })}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
           onPaste={(e) => { const f = e.clipboardData?.files; if (f?.length) { e.preventDefault(); addFiles(f); } }}
@@ -75,11 +76,12 @@ export function Composer() {
           <div className="bar-right">
             {sending
               ? <button className="send stop" onClick={stopRequest} aria-label="Detener" title="Detener"><Icon name="stop" /></button>
-              : <button className="send" onClick={send} disabled={!ready} aria-label="Enviar" title="Enviar (Enter)"><Icon name="arrow-up" /></button>}
+              : <button className={`send${ready ? ' ready' : ''}`} onClick={send} disabled={!ready} aria-label="Enviar" aria-keyshortcuts="Enter" title="Enviar (Enter)"><Icon name="arrow-up" /></button>}
           </div>
         </div>
       </div>
-      <p className="hint">Enter envía · Shift+Enter nueva línea · Puedes soltar archivos aquí (PDF con texto, TXT, CSV, MD, JSON). No se admiten imágenes ni PDF escaneados. Revisa siempre las cifras antes de decidir.</p>
+      <p className="hint"><span>Enter envía · Shift+Enter nueva línea · <kbd>/</kbd> enfoca el campo</span><button type="button" className="hint-more" onClick={() => setMore((v) => !v)} aria-expanded={more}>{more ? 'Menos' : 'Más info'}</button></p>
+      {more && <p className="hint hint-detail">Puedes soltar archivos aquí (PDF con texto, TXT, CSV, MD, JSON). No se admiten imágenes ni PDF escaneados. Revisa siempre las cifras antes de decidir.</p>}
       <input ref={fileInput} type="file" multiple hidden accept=".pdf,.txt,.md,.csv,.json" onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ''; }} />
     </div>
   );

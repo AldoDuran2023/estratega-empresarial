@@ -15,7 +15,11 @@ const INLINE = /^\s*(?:\*\*|__)?\s*(?:fuentes?|referencias?)\s*(?:\*\*|__)?\s*:\
 const LIST = /^\s*([-*+]|\d+[.)])\s/;
 const BOLD_LABEL = /^\s*(?:\*\*|__)[^*_\n]{1,60}(?:\*\*|__)\s*:?\s*$/;
 
+/** Informes nuevos: cada documento trae su sección numerada («### 12. Referencias»), que se deja donde está. */
+const NUMBERED_REFS = /^#{2,4}\s+\d+[.)]\s*(?:fuentes?|referencias?|bibliograf[ií]a)\s*$/im;
+
 export function moveReferencesToEnd(md: string): string {
+  if (NUMBERED_REFS.test(md)) return md;
   const lines = md.replace(/\r\n?/g, '\n').split('\n');
   const isHeading = (l: string, fence: boolean) => !fence && HEAD.test(l);
 

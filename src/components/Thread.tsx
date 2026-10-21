@@ -22,7 +22,7 @@ export function Thread() {
   const toBottom = () => stream.current?.scrollTo({ top: stream.current.scrollHeight, behavior: 'smooth' });
 
   /* Al cambiar de conversación se baja al final sin animación. */
-  useEffect(() => { stream.current?.scrollTo({ top: stream.current.scrollHeight, behavior: 'auto' }); }, [chatId]);
+  useEffect(() => { stream.current?.scrollTo({ top: count ? stream.current.scrollHeight : 0, behavior: 'auto' }); }, [chatId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Mensaje nuevo: el del usuario baja al final; la respuesta del agente se muestra desde su inicio. */
   useEffect(() => {
@@ -40,7 +40,7 @@ export function Thread() {
       <section className="stream" ref={stream} onScroll={onScroll} aria-live="polite" aria-label="Conversación">
         {!count && <Welcome />}
         <div className="thread">
-          {chat?.messages.map((m) => <MessageView key={m.id} chatId={chat.id} m={m} title={chat.title} />)}
+          {chat?.messages.map((m) => <MessageView key={m.id} chatId={chat.id} m={m} />)}
           {progress && <ProgressView progress={progress} />}
         </div>
       </section>

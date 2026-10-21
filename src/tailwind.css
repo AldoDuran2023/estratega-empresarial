@@ -1,0 +1,63 @@
+/* Tailwind sin preflight: el CSS existente (styles.css) conserva sus estilos base. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "./styles.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@keyframes fadeInSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 99px; }
+
+/* La paleta stone de las utilidades sigue los tokens del tema (claro/oscuro). */
+:root {
+  --color-stone-50: var(--panel-2); --color-stone-100: var(--panel-3); --color-stone-200: var(--line); --color-stone-300: var(--line-strong);
+  --color-stone-400: var(--faint); --color-stone-500: var(--muted); --color-stone-600: var(--muted); --color-stone-700: var(--text);
+  --color-stone-800: var(--text); --color-stone-900: var(--text);
+}
+
+@keyframes dynamicWiggle { 0%, 100% { transform: rotate(0) scale(1); } 25% { transform: rotate(-8deg) scale(1.08); } 75% { transform: rotate(8deg) scale(1.08); } }
+
+/* Aísla los componentes de rediseño de los estilos de lectura de `.md` (títulos con borde, tablas con cabecera oscura, márgenes de párrafo…). */
+@layer components {
+  .tw-iso :is(h1, h2, h3, h4, h5, p, ul, ol, li, blockquote) { margin: 0; padding: 0; border: 0; background: none; color: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; max-width: none; }
+  .tw-iso :is(ul, ol) { list-style: none; }
+  .tw-iso :is(th, td) { min-width: 0; max-width: none; border: 0; background: transparent; color: inherit; position: static; letter-spacing: normal; white-space: normal; font-size: inherit; }
+  .tw-iso table { width: 100%; min-width: 0; font-size: inherit; }
+  .tw-iso tbody tr:nth-child(even) td, .tw-iso tbody tr:hover td { background: transparent; }
+  .tw-iso :is(h2, h3, h4) { font-family: var(--display); }
+}
+
+/* Transiciones entre secciones internas (SectionStepper). */
+@keyframes stepInR { from { opacity: 0; transform: translateX(28px) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes stepInL { from { opacity: 0; transform: translateX(-28px) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes stepOutL { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-28px) scale(.99); } }
+@keyframes stepOutR { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(28px) scale(.99); } }
+.step-in-r { animation: stepInR .32s cubic-bezier(.22, 1, .36, 1) both; }
+.step-in-l { animation: stepInL .32s cubic-bezier(.22, 1, .36, 1) both; }
+.step-out-l { animation: stepOutL .17s ease-in both; pointer-events: none; }
+.step-out-r { animation: stepOutR .17s ease-in both; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .step-in-r, .step-in-l, .step-out-l, .step-out-r { animation: none; } }
+
+/* El pager compacto solo se ve cuando el índice lateral está oculto (pantallas estrechas). */
+@media (min-width: 1101px) { .step-mini { display: none; } }
+
+/* Matriz BCG: entrada escalonada de cuadrantes y aparición de unidades. */
+@keyframes bcgIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes bcgPop { 0% { opacity: 0; transform: scale(.85) translateY(6px); } 60% { transform: scale(1.04); } 100% { opacity: 1; transform: none; } }
+.bcg-in { animation: bcgIn .5s cubic-bezier(.22, 1, .36, 1) backwards; }
+.bcg-pop { animation: bcgPop .38s cubic-bezier(.22, 1, .36, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .bcg-in, .bcg-pop { animation: none; } }
+
+/* Enlace para saltar la navegación: visible solo con el foco del teclado. */
+.skip-link { position: fixed; left: 12px; top: -48px; z-index: 300; padding: 10px 16px; border-radius: 10px; background: var(--solid-bg); color: var(--solid-ink); font-weight: 700; text-decoration: none; transition: top .15s; }
+.skip-link:focus { top: 12px; }
+
+/* Impresión / PDF: solo el contenido del informe, sin barras ni controles. */
+@media print {
+  .sidebar, .topbar, .composer-wrap, .ws-head, .chat-scrim, .idx, .skip-link, .toasts, .dot-slot, [data-noprint], [role="tablist"] { display: none !important; }
+  html, body, #root, .app, .main, .workspace, .ws-body, .ws-panel { height: auto !important; overflow: visible !important; background: #fff !important; }
+  .app { display: block !important; }
+  .ws-panel { padding: 0 !important; }
+  .tw-iso section, .tw-iso article, .tw-iso li, .md table, .md tr { break-inside: avoid; }
+  * { box-shadow: none !important; animation: none !important; transition: none !important; }
+}

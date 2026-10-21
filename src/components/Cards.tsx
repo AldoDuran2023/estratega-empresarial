@@ -1,10 +1,10 @@
+import { useState } from 'react';
 import { SUNAT, TOOLS } from '../lib/constants';
-import { changeSelector, onCardAct, toggleTool } from '../lib/flow';
-import type { CardMsg, CompanyMsg, DocMsg, NoticeMsg, SelectorMsg, ToolId } from '../lib/types';
+import { answerAsk, changeSelector, onCardAct, toggleTool } from '../lib/flow';
+import type { AskMsg, CardMsg, CompanyMsg, DocMsg, NoticeMsg, SelectorMsg, ToolId } from '../lib/types';
 import { Icon } from './Icon';
 
 const ORIGEN: Record<string, string> = {
-  bd: 'Ya registrada en la base de datos',
   openruc: 'Datos de SUNAT consultados con OpenRUC',
   web: 'Encontrada en internet, sin verificar con SUNAT',
   demo: 'Datos de demostración (modo demo)',
@@ -38,7 +38,8 @@ function CompanyCard({ chatId, m }: { chatId: string; m: CompanyMsg }) {
         );
       })}
       <div className="card-foot">
-        <button className="btn ghost sm" disabled={done} onClick={() => onCardAct(chatId, m, 'reject')}><Icon name="close" />{rejected ? 'Descartada' : cands.length > 1 ? 'Ninguna de estas' : 'No es esta'}</button>
+        <button className="btn solid sm" disabled={done} onClick={() => onCardAct(chatId, m, 'more')}><Icon name="search" />{done && m.choice === -2 ? 'Buscando otras…' : 'No es, seguir buscando'}</button>
+        <button className="btn ghost sm" disabled={done} onClick={() => onCardAct(chatId, m, 'reject')}><Icon name="close" />{rejected ? 'Descartada' : 'Cancelar'}</button>
         <a className="link" href={d.verificar_url || SUNAT} target="_blank" rel="noopener noreferrer">Verificar en SUNAT <Icon name="external" /></a>
       </div>
     </div>
@@ -67,6 +68,27 @@ function DocCard({ chatId, m }: { chatId: string; m: DocMsg }) {
   );
 }
 
+function AskCard({ chatId, m }: { chatId: string; m: AskMsg }) {
+  const { data: d, done } = m;
+  const [nombre, setNombre] = useState(d.nombre);
+  const [sitio, setSitio] = useState(d.sitio);
+  const ok = nombre.trim().length >= 2 && sitio.trim().length > 3;
+  return (
+    <form className="card-box" onSubmit={(e) => { e.preventDefault(); answerAsk(chatId, m, nombre, sitio, false); }}>
+      <div className="card-title">Para identificar bien la empresa necesito dos datos</div>
+      <label className="field"><span>Nombre de la empresa <b className="req">*</b></span>
+        <input value={nombre} onChange={(e) => setNombre(e.target.value)} disabled={done} placeholder="Ej.: Banco de Crédito del Perú" autoFocus={d.falta[0] === 'nombre'} /></label>
+      <label className="field"><span>URL de su sitio web <b className="req">*</b></span>
+        <input type="url" inputMode="url" value={sitio} onChange={(e) => setSitio(e.target.value)} disabled={done} placeholder="https://www.empresa.com.pe" autoFocus={d.falta[0] === 'sitio'} /></label>
+      <div className="card-foot">
+        <button type="submit" className="btn solid sm" disabled={done || !ok}><Icon name="check-circle" />Continuar</button>
+        <button type="button" className="btn ghost sm" disabled={done} onClick={() => answerAsk(chatId, m, nombre, sitio, true)}><Icon name="search" />No lo tengo, busca por mí</button>
+      </div>
+      <div className="card-sub">Si no los tienes, busco en internet posibles empresas y tú eliges la correcta o me pides seguir buscando.</div>
+    </form>
+  );
+}
+
 function NoticeCard({ chatId, m }: { chatId: string; m: NoticeMsg }) {
   const d = m.data;
   return (
@@ -88,15 +110,12 @@ const CUSTOM_TOOLS: ToolId[] = ['pest', 'porter', 'foda', 'mvv'];
 
 function SelectorCard({ chatId, m }: { chatId: string; m: SelectorMsg }) {
   const { data: d, done } = m;
-  const dos = d.dossier;
   const emp = d.empresa;
   const custom = d.mode === 'custom';
   let info: string;
   let upd = '';
   if (d.via === 'doc') info = 'Se analizará solo con tu documento o página. Estos datos no se guardan ni se comparten con otros usuarios.';
-  else if (dos.estado === 'vigente') { info = `Hay datos guardados del ${dos.fecha ?? ''} (hace ${dos.dias} días). Se usarán sin buscar en internet.`; upd = 'Actualizar los datos antes de analizar (usa más tokens)'; }
-  else if (dos.estado === 'vencido') { info = `Los datos guardados tienen ${dos.dias} días (más de 90). Conviene actualizarlos.`; upd = 'Actualizar los datos antes de analizar (usa más tokens)'; }
-  else info = 'Aún no hay datos guardados de esta empresa. Se investigará en internet con fuentes verificables (usa más tokens) y se guardará para próximas consultas.';
+  else info = 'Se investigará en internet con fuentes confiables y luego se hará el análisis completo. Esta tarjeta es de una conversación antigua; las nuevas lo hacen sin pedir confirmación.';
   const name = `mode-${m.id}`;
   return (
     <div className="card-box">
@@ -106,14 +125,14 @@ function SelectorCard({ chatId, m }: { chatId: string; m: SelectorMsg }) {
         <label className="opt"><input type="checkbox" checked={d.actualizar} disabled={done} onChange={(e) => changeSelector(chatId, m, 'actualizar', e.target.checked)} /><span>{upd}</span></label>
       )}
       <div className="card-title sm">¿Qué quieres analizar?</div>
-      <label className="opt"><input type="radio" name={name} checked={!custom} disabled={done} onChange={() => changeSelector(chatId, m, 'mode', 'completo')} /><span><b>Análisis completo</b><small>PEST, 5 Fuerzas de Porter, FODA, misión, visión y valores, con el tablero de KPI</small></span></label>
+      <label className="opt"><input type="radio" name={name} checked={!custom} disabled={done} onChange={() => changeSelector(chatId, m, 'mode', 'completo')} /><span><b>Análisis completo</b><small>PESTEL, Porter, perfil competitivo, FODA, BCG, misión, visión y valores, KPI, plan e informes</small></span></label>
       <label className="opt"><input type="radio" name={name} checked={custom} disabled={done} onChange={() => changeSelector(chatId, m, 'mode', 'custom')} /><span><b>Personalizado</b><small>Elige solo lo que necesitas</small></span></label>
       <div className={`opt-list${custom ? '' : ' off'}`}>
         {CUSTOM_TOOLS.map((v) => (
           <label className="opt" key={v}><input type="checkbox" checked={d.sel.includes(v)} disabled={done || !custom} onChange={(e) => toggleTool(chatId, m, v, e.target.checked)} /><span>{TOOLS[v]}</span></label>
         ))}
       </div>
-      <div className="card-sub">Cada análisis incluye sus KPI; no se piden solos. El FODA necesita PEST y Porter, así que también se ejecutan.</div>
+      <div className="card-sub">Cada análisis incluye sus KPI; no se piden solos. </div>
       <div className="card-foot"><button className="btn solid" disabled={done} onClick={() => onCardAct(chatId, m, 'run')}><Icon name="chart" />{done ? 'Análisis en curso o listo' : 'Analizar empresa'}</button></div>
     </div>
   );
@@ -125,6 +144,7 @@ export function CardView({ chatId, m }: { chatId: string; m: CardMsg }) {
     case 'doc': return <DocCard chatId={chatId} m={m} />;
     case 'notice': return <NoticeCard chatId={chatId} m={m} />;
     case 'selector': return <SelectorCard chatId={chatId} m={m} />;
+    case 'ask': return <AskCard chatId={chatId} m={m} />;
   }
 }
 
@@ -133,6 +153,7 @@ export function cardText(m: CardMsg): string {
     case 'company': return m.data.candidatos.map((e) => `${e.razon_social || e.nombre_comercial} (RUC ${e.ruc || 's/n'})`).join('; ');
     case 'doc': return `Detectado: ${m.data.detectado?.nombre ?? ''}`;
     case 'notice': return `${m.data.title ? m.data.title + ': ' : ''}${m.data.text ?? ''}`;
+    case 'ask': return 'Faltan el nombre de la empresa o la URL de su sitio web.';
     case 'selector': return `Empresa confirmada: ${m.data.empresa.razon_social ?? ''}`;
   }
 }
