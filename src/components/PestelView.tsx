@@ -49,114 +49,154 @@ function sentiment(fs: Factor[]) {
   return o && a ? { t: 'Mixto', arrow: '↔', cls: 'mix', o, a } : o ? { t: 'Oportunidad', arrow: '↗', cls: 'opp', o, a } : { t: 'Amenaza', arrow: '↘', cls: 'thr', o, a };
 }
 
+/** Texto plano de un fragmento Markdown (para resúmenes recortados). */
+const plain = (s: string) => s.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`#>]/g, '').replace(/^\s*[-+]\s+/gm, '').replace(/\s+/g, ' ').trim();
+const magN = (f: Factor) => MAG[norm(f.mag)] ?? 2;
+const magLabel = (f: Factor) => ['', 'Impacto bajo', 'Impacto medio', 'Impacto alto'][magN(f)];
+
+/** Tres puntos que indican la magnitud del impacto. */
+const Dots = ({ n, color }: { n: number; color: string }) => (
+  <span className="inline-flex gap-0.5" aria-hidden="true">{[1, 2, 3].map((k) => <i key={k} className="size-1.5 rounded-full" style={{ background: k <= n ? color : 'var(--line-strong)' }} />)}</span>
+);
+
 export function PestelView({ md }: { md: string }) {
   const data = useMemo(() => parsePestel(md), [md]);
-  const [sel, setSel] = useState('pol');
+  /* Lo más importante primero: mayor magnitud y, a igualdad, las amenazas. */
+  const top = useMemo(() => (data ? [...data.factors].sort((a, b) => magN(b) - magN(a) || Number(isOpp(a.oa)) - Number(isOpp(b.oa))).slice(0, 3) : []), [data]);
+  const [sel, setSel] = useState(() => top[0]?.dim ?? 'pol');
   const [hover, setHover] = useState('');
   const [open, setOpen] = useState(false);
+  const [diag, setDiag] = useState(false);
+  const [more, setMore] = useState('');
   if (!data) return <Markdown text={md} />;
   const { factors, rest } = data;
   const idx = Math.max(0, DIMS.findIndex((d) => d.key === sel));
   const dim = DIMS[idx];
-  const fs = factors.filter((f) => f.dim === dim.key);
+  const fs = factors.filter((f) => f.dim === dim.key).sort((a, b) => magN(b) - magN(a));
   const sen = sentiment(fs);
-  const avg = fs.length ? fs.reduce((s, f) => s + (MAG[norm(f.mag)] ?? 2), 0) / fs.length : 0;
-  const oppPct = fs.length ? Math.round((sen.o / fs.length) * 100) : 0;
   const plazos = [...new Set(fs.map((f) => f.plazo).filter(Boolean))];
+  const totO = factors.filter((f) => isOpp(f.oa)).length;
+  const totHigh = factors.filter((f) => magN(f) === 3).length;
 
-  const card = 'rounded-2xl border border-stone-200/90 bg-[var(--panel)]';
-  const lbl = 'mt-6 mb-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-400';
-  const chip = (o: boolean) => `rounded-full px-2.5 py-0.5 text-[11px] font-bold ${o ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
+  const card = 'rounded-xl border border-stone-200/90 bg-[var(--panel)]';
+  const chip = (o: boolean) => `rounded-full px-2 py-0.5 text-[11px] font-bold ${o ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
   const senCls = { opp: 'bg-emerald-100 text-emerald-700', thr: 'bg-rose-100 text-rose-700', mix: 'bg-amber-100 text-amber-700' }[sen.cls];
+  const pick = (f: Factor) => { setSel(f.dim); setMore(f.id); };
 
   return (
-    <div className="tw-iso p-1 text-[var(--text)]" style={{ ['--pc' as string]: dim.color, ['--pl' as string]: dim.light, ['--pd' as string]: dim.dark }}>
-      <header>
-        <span className="inline-block rounded-full border border-[var(--pc)]/30 bg-[var(--pl)] px-3 py-1 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[var(--pd)]">Entorno externo · Macroentorno</span>
-        <h2 className="mt-2 font-[family-name:var(--display)] text-3xl sm:text-4xl font-bold tracking-tight text-stone-900">Análisis PESTEL</h2>
-        <p className="text-sm text-stone-600">Factores políticos, económicos, sociales, tecnológicos, ecológicos y legales que más pesan sobre la empresa.</p>
+    <div className="tw-iso text-[var(--text)]" style={{ ['--pc' as string]: dim.color, ['--pl' as string]: dim.light, ['--pd' as string]: dim.dark }}>
+      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0">
+          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--pd)]">Entorno externo · Macroentorno</span>
+          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight text-stone-900">Análisis PESTEL</h2>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+          <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{factors.length} factores</span>
+          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-700">↗ {totO} oportunidades</span>
+          <span className="rounded-full bg-rose-100 px-2.5 py-1 text-rose-700">↘ {factors.length - totO} amenazas</span>
+          {totHigh > 0 && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-700">{totHigh} de impacto alto</span>}
+          <button className="cursor-pointer rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]" onClick={() => setOpen(true)}>Ver matriz completa</button>
+        </div>
       </header>
 
-      {rest && (
-        <section aria-label="Diagnóstico ejecutivo" className={`${card} mt-5 border-l-[3px] border-l-stone-400 p-5 shadow-sm sm:p-6`}>
-          <h3 className="m-0 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-wider text-stone-400 sm:text-xs">Diagnóstico ejecutivo · visión global del macroentorno</h3>
-          <div className="mt-2 text-sm leading-relaxed text-stone-700"><Markdown text={rest} /></div>
+      {(rest || top.length > 0) && (
+        <section aria-label="Lo más importante" className={`${card} mt-3 grid gap-x-5 gap-y-2 border-l-[3px] border-l-[var(--pc)] px-4 py-3 shadow-sm ${rest ? 'md:grid-cols-2' : ''}`}>
+          {rest && (
+            <div className="min-w-0">
+              <h3 className="m-0 text-[11px] font-bold uppercase tracking-wider text-stone-500">Diagnóstico ejecutivo</h3>
+              <p className="m-0 mt-1 line-clamp-3 text-[13px] leading-snug text-stone-700">{plain(rest)}</p>
+              <button className="mt-1 cursor-pointer text-xs font-bold text-[var(--pd)] hover:underline" onClick={() => setDiag(true)}>Leer completo</button>
+            </div>
+          )}
+          <div className="min-w-0">
+            <h3 className="m-0 text-[11px] font-bold uppercase tracking-wider text-stone-500">Mayor impacto · toca para ver</h3>
+            <ul className="m-0 mt-1 flex list-none flex-col gap-1 p-0">
+              {top.map((f) => { const d = DIMS.find((x) => x.key === f.dim)!; return (
+                <li key={f.id}>
+                  <button onClick={() => pick(f)} className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-left text-[13px] hover:bg-[var(--panel-2)]">
+                    <i className="size-2.5 flex-none rounded-full" style={{ background: d.color }} />
+                    <span className="min-w-0 flex-1 truncate font-semibold">{f.factor}</span>
+                    <span className={chip(isOpp(f.oa))}>{isOpp(f.oa) ? '↗ Oportunidad' : '↘ Amenaza'}</span>
+                    <Dots n={magN(f)} color={d.color} />
+                  </button>
+                </li>); })}
+            </ul>
+          </div>
         </section>
       )}
 
-      <div role="presentation">
-        <div className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="tablist">
-          {DIMS.map((d) => (
-            <button key={d.key} role="tab" aria-selected={d.key === sel} onClick={() => setSel(d.key)}
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-semibold cursor-pointer ${d.key === sel ? 'border-[var(--pc)] bg-[var(--pl)] text-[var(--pd)]' : 'border-stone-200 bg-[var(--panel)] text-stone-700'}`}>
-              <i className="size-2.5 rounded-full" style={{ background: d.color }} />{d.label}<span className="ml-0.5 rounded-full bg-stone-100 px-1.5 text-[11px] text-stone-500">{factors.filter((f) => f.dim === d.key).length}</span>
-            </button>
-          ))}
-        </div>
+      <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] lg:hidden" role="tablist">
+        {DIMS.map((d) => (
+          <button key={d.key} role="tab" aria-selected={d.key === sel} onClick={() => setSel(d.key)}
+            className={`flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-semibold ${d.key === sel ? 'border-[var(--pc)] bg-[var(--pl)] text-[var(--pd)]' : 'border-stone-200 bg-[var(--panel)] text-stone-700'}`}>
+            <i className="size-2.5 rounded-full" style={{ background: d.color }} />{d.label}<span className="ml-0.5 rounded-full bg-stone-100 px-1.5 text-[11px] text-stone-500">{factors.filter((f) => f.dim === d.key).length}</span>
+          </button>
+        ))}
       </div>
 
-      <div className="mt-5 grid gap-8 lg:grid-cols-12">
-        <div className={`${card} relative self-start overflow-hidden p-4 shadow-sm lg:sticky lg:top-4 lg:col-span-5`}>
-          <div className="pointer-events-none absolute inset-[15%] rounded-full opacity-40 blur-3xl transition-colors duration-500" style={{ background: dim.color }} />
+      <div className="mt-3 grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <div className={`${card} relative hidden overflow-hidden p-2 shadow-sm lg:block`}>
           <svg viewBox="0 0 600 600" role="img" aria-label="Rueda PESTEL" className="relative block h-auto w-full stroke-none">
             {DIMS.map((d, i) => {
               const a0 = -Math.PI / 2 + (i * Math.PI) / 3, a1 = a0 + Math.PI / 3, am = (a0 + a1) / 2;
               const [cx, cy] = P(185, am), [tx, ty] = P(240, am);
-              const on = d.key === sel, dimmed = !on;
+              const on = d.key === sel;
               const deg = (am * 180) / Math.PI + 90;
               const flip = deg > 90 && deg < 270;
               return (
-                <g key={d.key} className={`cursor-pointer outline-none transition duration-300 ${on ? 'scale-[1.035] drop-shadow-lg' : dimmed ? 'opacity-[.45] saturate-[.65]' : ''} ${hover === d.key && !on ? '!opacity-100 !saturate-100 scale-[1.025] drop-shadow-md' : ''}`}
+                <g key={d.key} className={`cursor-pointer outline-none transition duration-300 ${on ? 'scale-[1.035] drop-shadow-lg' : 'opacity-[.5] saturate-[.65]'} ${hover === d.key && !on ? '!opacity-100 !saturate-100' : ''}`}
                   style={{ transformOrigin: '300px 300px' }}
-                  onClick={() => setSel(d.key)} onMouseEnter={() => setHover(d.key)} onMouseLeave={() => setHover('')} tabIndex={0} role="button" aria-label={d.label}
+                  onClick={() => setSel(d.key)} onMouseEnter={() => setHover(d.key)} onMouseLeave={() => setHover('')} tabIndex={0} role="button" aria-label={`${d.label}: ${factors.filter((f) => f.dim === d.key).length} factores`}
                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSel(d.key)}>
                   <path d={arc(a0, a1)} fill={d.color} style={{ stroke: on ? '#ffffff' : 'var(--panel)' }} strokeWidth={on ? 4 : 3} />
                   <g transform={`translate(${cx - 14} ${cy - 14}) scale(1.1667)`} fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d.icon} /></g>
-                  <text x={tx} y={ty + 5} transform={`rotate(${flip ? deg + 180 : deg} ${tx} ${ty})`} textAnchor="middle" fill="#ffffff" fontWeight="800" fontSize="16" letterSpacing="1.5">{d.short}</text>
+                  <text x={tx} y={ty + 5} transform={`rotate(${flip ? deg + 180 : deg} ${tx} ${ty})`} textAnchor="middle" fill="#ffffff" fontWeight="800" fontSize="18" letterSpacing="1.5">{d.short}</text>
                 </g>
               );
             })}
-            <circle cx="300" cy="300" r="128" style={{ fill: 'var(--panel)', filter: 'drop-shadow(0 6px 14px rgba(30,41,59,.18))' }} />
-            <text x="300" y="302" textAnchor="middle" fontSize="34" fontWeight="700" style={{ fill: 'var(--text)', fontFamily: 'var(--display)' }}>PESTEL</text>
-            <text x="300" y="330" textAnchor="middle" fontSize="13" style={{ fill: 'var(--muted)' }}>Macroentorno</text>
-            <text x="300" y="352" textAnchor="middle" fontSize="11" style={{ fill: 'var(--faint)' }}>Toca un sector</text>
+            <circle cx="300" cy="300" r="128" style={{ fill: 'var(--panel)' }} />
+            <text x="300" y="312" textAnchor="middle" fontSize="38" fontWeight="700" style={{ fill: 'var(--text)', fontFamily: 'var(--display)' }}>PESTEL</text>
           </svg>
         </div>
 
-        <section key={dim.key} className={`${card} min-w-0 border-t-[3px] border-t-[var(--pc)] p-6 sm:p-8 lg:col-span-7 shadow-[0_10px_25px_-5px_rgba(15,23,42,.08)] animate-[fadeInSlide_.4s_ease_both]`}>
-          <div className="flex flex-wrap items-center gap-3.5">
-            <span className="grid size-14 place-items-center rounded-2xl bg-[var(--pc)] shadow-md"><Ico d={dim.icon} size={28} c="#fff" /></span>
-            <div className="min-w-40 flex-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--pl)] px-2 py-0.5 text-[11px] font-bold text-[var(--pd)]"><i className="size-1.5 rounded-full bg-[var(--pc)]" />{dim.label} <code className="font-mono">Dim-{String(idx + 1).padStart(2, '0')}</code></span>
-              <h3 className="mt-1 font-[family-name:var(--display)] text-2xl font-bold text-stone-900">Dimensión {dim.label.toLowerCase()}</h3>
-            </div>
-            <div className={`rounded-xl px-3 py-1.5 text-right text-[13px] ${senCls}`}><small className="block text-[11px] uppercase tracking-wider opacity-70">Tendencia</small><b>{sen.arrow} {sen.t}</b></div>
+        <section key={dim.key} aria-label={`Dimensión ${dim.label}`} className={`${card} min-w-0 border-t-[3px] border-t-[var(--pc)] p-4 shadow-sm animate-[fadeInSlide_.3s_ease_both]`}>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="grid size-10 flex-none place-items-center rounded-xl bg-[var(--pc)]"><Ico d={dim.icon} size={22} c="#fff" /></span>
+            <h3 className="m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-lg font-bold text-stone-900">{dim.label} <span className="text-sm font-semibold text-stone-500">· {fs.length} {fs.length === 1 ? 'factor' : 'factores'}</span></h3>
+            <span className={`rounded-lg px-2.5 py-1 text-xs font-bold ${senCls}`}>{sen.arrow} {sen.t}</span>
+            {plazos.length > 0 && <span className="rounded-lg bg-[var(--panel-3)] px-2.5 py-1 text-xs font-semibold text-stone-700">Plazo: {plazos.join(' · ')}</span>}
           </div>
 
-          <h4 className={lbl}>Factores · {fs.length}</h4>
-          <div className="grid gap-3">
-            {fs.length ? fs.map((f) => (
-              <article key={f.id} className="rounded-2xl border border-stone-200/90 bg-stone-50/50 p-4 shadow-2xs transition-all hover:bg-[var(--panel)]">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <code className="grid h-6 min-w-6 place-items-center rounded-lg bg-stone-200 px-1.5 font-mono text-[11px] font-bold">{f.id}</code>
-                  <b className="min-w-36 flex-1 text-stone-900">{f.factor}</b>
-                  <span className={chip(isOpp(f.oa))}>{f.oa}</span>
-                </div>
-                <div className="mt-2.5 rounded-xl border border-stone-100 bg-[var(--panel)] p-2.5 text-[13px] leading-relaxed text-stone-700"><Markdown text={f.dato} /></div>
-                <p className="mt-2.5 text-xs text-stone-500"><span aria-hidden="true">ⓘ</span> Magnitud {f.mag || '—'}{f.plazo ? ` · Plazo ${f.plazo}` : ''}</p>
-              </article>
-            )) : <p className="text-[13px] text-stone-500">Sin factores en esta dimensión.</p>}
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-stone-200/90 bg-stone-50/50 p-3"><small className="block text-[11px] font-bold uppercase tracking-wider text-stone-400">Magnitud de impacto</small><b className="my-1 mb-2 block text-[15px] text-stone-900">{avg ? ['', 'Baja', 'Media', 'Alta'][Math.round(avg)] : '—'}</b><div className="h-2 overflow-hidden rounded-full bg-stone-200"><span className="block h-full transition-all duration-500" style={{ width: `${(avg / 3) * 100}%`, background: dim.color }} /></div></div>
-            <div className="rounded-2xl border border-stone-200/90 bg-stone-50/50 p-3"><small className="block text-[11px] font-bold uppercase tracking-wider text-stone-400">Riesgo / Oportunidad</small><b className="my-1 mb-2 block text-[15px] text-stone-900">{100 - oppPct}% · {oppPct}%</b><div className="flex h-2 overflow-hidden rounded-full bg-stone-200"><span className="h-full bg-rose-400 transition-all duration-500" style={{ width: `${100 - oppPct}%` }} /><span className="h-full bg-emerald-400 transition-all duration-500" style={{ width: `${oppPct}%` }} /></div></div>
-            <div className="rounded-2xl border border-stone-200/90 bg-stone-50/50 p-3"><small className="block text-[11px] font-bold uppercase tracking-wider text-stone-400">Plazo de impacto</small><b className="mt-1 line-clamp-2 text-[13px] leading-snug text-stone-900">{plazos.length ? plazos.join(' · ') : '—'}</b></div>
+          <div className="mt-3 grid gap-2.5">
+            {fs.length ? fs.map((f, k) => {
+              const expanded = more === f.id;
+              return (
+                <article key={f.id} className={`rounded-xl border p-3 ${k === 0 && magN(f) === 3 ? 'border-[var(--pc)] bg-[var(--pl)]' : 'border-stone-200/90 bg-stone-50/50'}`}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <code className="grid h-5 min-w-5 place-items-center rounded-md bg-stone-200 px-1 font-mono text-[11px] font-bold">{f.id}</code>
+                    <b className="min-w-32 flex-1 text-[14.5px] leading-snug text-stone-900">{f.factor}</b>
+                    <span className={chip(isOpp(f.oa))}>{isOpp(f.oa) ? '↗' : '↘'} {f.oa}</span>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600"><Dots n={magN(f)} color={dim.color} />{magLabel(f)}</span>
+                  </div>
+                  {expanded
+                    ? <div className="mt-2 text-[13px] leading-relaxed text-stone-700"><Markdown text={f.dato} /></div>
+                    : <p className="m-0 mt-1.5 line-clamp-2 text-[13px] leading-snug text-stone-700">{plain(f.dato)}</p>}
+                  <button className="mt-1 cursor-pointer text-xs font-bold text-[var(--pd)] hover:underline" aria-expanded={expanded} onClick={() => setMore(expanded ? '' : f.id)}>{expanded ? 'Ver menos' : 'Ver dato y fuente'}</button>
+                </article>
+              );
+            }) : <p className="text-[13px] text-stone-500">Sin factores en esta dimensión.</p>}
           </div>
         </section>
       </div>
 
-      <button className="mt-5 w-full cursor-pointer rounded-2xl border border-stone-200 bg-[var(--panel)] py-3 text-[13px] font-bold text-stone-700 hover:bg-[var(--pl)]" onClick={() => setOpen(true)}>Ver matriz completa de factores</button>
+      {diag && (
+        <DialogBox label="Diagnóstico ejecutivo" width="44rem" onClose={() => setDiag(false)}>
+          <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-[var(--panel)] p-5 text-[var(--text)]" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-2 flex items-center justify-between"><b>Diagnóstico ejecutivo · visión global del macroentorno</b><button className="cursor-pointer text-stone-600" onClick={() => setDiag(false)} aria-label="Cerrar">✕</button></div>
+            <div className="text-sm leading-relaxed text-stone-700"><Markdown text={rest} /></div>
+          </div>
+        </DialogBox>
+      )}
       {open && (
         <DialogBox label="Matriz PESTEL completa" width="64rem" onClose={() => setOpen(false)}>
           <div className="flex max-h-[85vh] w-full max-w-5xl flex-col rounded-2xl bg-[var(--panel)] text-[var(--text)]" onClick={(e) => e.stopPropagation()}>
