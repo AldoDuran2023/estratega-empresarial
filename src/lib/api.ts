@@ -23,8 +23,42 @@ const DEMO_BODY: Record<string, string> = {
 function demoInforme(): Pick<ApiResponse, 'informe' | 'estructura'> {
   const docs = [['plan', 'Plan estratégico', DEMO_PLAN], ['gestion', 'Informe de gestión', DEMO_GESTION]] as const;
   const estructura = { documentos: docs.map(([id, titulo, secs]) => ({ titulo, secciones: secs.map((t, i) => ({ n: i + 1, titulo: t, markdown: `### ${i + 1}. ${t}\n\n${DEMO_BODY[`${id}:${i + 1}`] ?? 'Contenido de ejemplo (modo demo).'}` })) })) };
-  const informe = `> Modo demo: no hay webhook configurado; este informe es de ejemplo.\n\n${estructura.documentos.map((d) => `## ${d.titulo}\n\n${d.secciones.map((x) => x.markdown).join('\n\n')}`).join('\n\n')}`;
-  return { informe, estructura };
+  const tec = [
+    '### Matriz 1. Tecnologías digitales por estrategia vital',
+    '',
+    '| Empresa/Institución | Misión | Visión | Estrategia vital (ID y nombre) | Tecnologías digitales | Fuente (APA 7) |',
+    '|---|---|---|---|---|---|',
+    '| Empresa de demostración S.A.C. | Dato no disponible | Dato no disponible | FO1: Digitalizar la banca minorista | CRM en la nube<br>Analítica predictiva | (Demo, 2026)<br>(Demo, 2026) |',
+    '| — | — | — | FA1: Reforzar la ciberseguridad | Autenticación multifactor<br>Detección de intrusiones | (Demo, 2026)<br>(Demo, 2026) |',
+    '| — | — | — | DO1: Automatizar procesos de agencias | RPA<br>Modelado de procesos BPMN | (Demo, 2026)<br>(Demo, 2026) |',
+    '| — | — | — | DA1: Retener talento | Data warehouse<br>Analítica predictiva | (Demo, 2026)<br>(Demo, 2026) |',
+    '',
+    '### Matriz 2. Justificación',
+    '',
+    '| Estrategia vital | Justificación de las tecnologías | Primera etapa (Sí/No y por qué) | Fuente (APA 7) |',
+    '|---|---|---|---|',
+    '| FO1 | Aprovecha la bancarización digital (O1) sobre la red nacional (F1). | Sí. Plazo corto en el cronograma. | (Demo, 2026) |',
+    '| FA1 | Neutraliza la amenaza de fintech (A1). | Sí. Riesgo alto y sin dependencias. | (Demo, 2026) |',
+    '| DO1 | Reduce la dependencia de agencias (D1). | No. Depende de la nube de FO1. | (Demo, 2026) |',
+    '| DA1 | Anticipa la rotación de personal (D2). | No. Requiere datos del CRM. | (Demo, 2026) |',
+    '',
+    '### Matriz 3. Costos, presupuesto e ingeniería financiera (estimación aproximada)',
+    '',
+    '| Estrategia vital | Tecnología digital | Concepto | Costo estimado (S/) | Fuente (APA 7, si existe) | Cálculo | Total en S/ |',
+    '|---|---|---|---|---|---|---|',
+    '| FO1 | CRM en la nube | OPEX | S/ 38 000 al año | — | 40 usuarios x USD 21 x 12 meses = USD 10 080; x 3,75 = S/ 37 800 (≈ S/ 38 000) | S/ 38 000 |',
+    '| FO1 | Analítica predictiva | CAPEX | S/ 60 000 | — | 1 proyecto de 2 meses x 2 analistas x S/ 15 000 = S/ 60 000 | S/ 60 000 |',
+    '| **TOTAL FO1** | | | | | 38 000 + 60 000 | **S/ 98 000** |',
+    '',
+    'Retorno aproximado: payback de 20 a 26 meses; financiamiento sugerido: recursos propios y leasing tecnológico (modo demo).',
+    '',
+    '### Referencias',
+    '',
+    '- Demo. (2026). *Fuente de ejemplo*. https://ejemplo.pe',
+  ].join('\n');
+  const analisis = [{ titulo: 'Tecnología digital', markdown: tec }];
+  const informe = `> Modo demo: no hay webhook configurado; este informe es de ejemplo.\n\n${estructura.documentos.map((d) => `## ${d.titulo}\n\n${d.secciones.map((x) => x.markdown).join('\n\n')}`).join('\n\n')}\n\n## Tecnología digital\n\n${tec}`;
+  return { informe, estructura: { ...estructura, analisis } };
 }
 
 function demo(fase: Fase, p: Payload): ApiResponse {

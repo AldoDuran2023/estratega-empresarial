@@ -9,8 +9,8 @@ export interface PdfDoc { empresa: string; ruc?: string; herramientas?: string; 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const cssStr = (s: string) => s.replace(/[\\"\n]/g, ' ');
 
-/** Con 9 o más columnas (los tableros de KPI) una tabla no cabe legible en vertical: va en su propia hoja horizontal. */
-const WIDE_COLS = 9;
+/** Con 8 o más columnas (el tablero de KPI y la matriz de tecnología digital) una tabla no cabe legible en vertical: va en su propia hoja horizontal. */
+const WIDE_COLS = 8;
 const WIDE_CSS = `
 @page wide { size: A4 landscape; margin: 16mm 12mm 18mm; }
 .tall { page: tall; }

@@ -32,13 +32,13 @@ const axisValue = (text: string, axis: 'interno' | 'externo'): number | null => 
   return null;
 };
 
-export function PositionView({ cells, active, swot, text, catalog, ranking }: {
-  cells: Record<string, string>; active?: string; swot?: Record<string, string>; text: string;
+export function PositionView({ cells, active, swot, text, calc = '', catalog, ranking }: {
+  cells: Record<string, string>; active?: string; swot?: Record<string, string>; text: string; calc?: string;
   catalog: { id: string; tipo: string; estrategia: string }[]; ranking: { id: string; rank: number; score: number }[];
 }) {
   const [pulse, setPulse] = useState(true);
   const w = useMemo(() => ({ F: weight(swot?.F), D: weight(swot?.D), O: weight(swot?.O), A: weight(swot?.A) }), [swot]);
-  const plain = text.replace(/[*_`]/g, '');
+  const plain = `${calc}\n${text}`.replace(/[*_`]/g, '');
   const ix = axisValue(plain, 'interno') ?? (w.F != null && w.D != null ? w.F - w.D : null);
   const ex = axisValue(plain, 'externo') ?? (w.O != null && w.A != null ? w.O - w.A : null);
   const byAxes: K | null = ix != null && ex != null && ix !== 0 && ex !== 0 ? (ix > 0 ? (ex > 0 ? 'FO' : 'FA') : ex > 0 ? 'DO' : 'DA') : null;
@@ -142,6 +142,12 @@ export function PositionView({ cells, active, swot, text, catalog, ranking }: {
           <div className="flex items-center justify-between gap-2"><h3 className="font-[family-name:var(--display)] text-base font-bold">Auditoría de ejes</h3><span className="rounded-full bg-[var(--panel-3)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-stone-600">Suma de pesos</span></div>
           <Axis title="Eje X · Interno (F − D)" a={w.F} b={w.D} la="Fortalezas" lb="Debilidades" res={ix} ca="#4d7c0f" cb="#ea580c" />
           <Axis title="Eje Y · Externo (O − A)" a={w.O} b={w.A} la="Oportunidades" lb="Amenazas" res={ex} ca="#0369a1" cb="#dc2626" />
+          {calc.trim() && (
+            <details className="rounded-xl bg-[var(--panel-2)] p-4 [&_summary]:cursor-pointer [&_summary]:font-[family-name:var(--display)] [&_summary]:text-sm [&_summary]:font-bold">
+              <summary>Cálculo detallado de los ejes</summary>
+              <div className="md mt-2 text-sm"><Markdown text={calc} /></div>
+            </details>
+          )}
           <div className="rounded-xl border-l-4 bg-[var(--panel-2)] p-4" style={{ borderLeftColor: q.color }}>
             <span className={lbl}>Conclusión cuantitativa</span>
             <p className="m-0 mt-1 text-sm leading-snug">{hasAxes ? <>Con un eje interno de <b>{sgn(ix as number)}</b> y uno externo de <b>{sgn(ex as number)}</b>, la empresa se ubica en <b style={{ color: q.color }}>{q.mm} ({k})</b>: {q.kind.toLowerCase()}.</> : <>La empresa se ubica en <b style={{ color: q.color }}>{q.mm} ({k})</b>: {q.kind.toLowerCase()}.</>}</p>

@@ -182,14 +182,14 @@ function activeQuadrant(after: string): string | undefined {
 /** El modelo a veces ordena mal: el ranking se ordena por puntaje (C1 × C2; desempate mayor C1 y luego ID) y se numera de nuevo. */
 const rankStrategies = (items: StratRank[]): StratRank[] =>
   items.map((x) => ({ ...x, score: isNaN(x.score) ? x.c1 * x.c2 : x.score })).sort((a, b) => b.score - a.score || b.c1 - a.c1 || a.id.localeCompare(b.id)).map((x, i) => ({ ...x, rank: i + 1 }));
-/** Pareto: mismo orden por puntaje, % individual y acumulado recalculados; las 3 de mayor puntaje son las vitales. */
+/** Pareto: mismo orden por puntaje, % individual y acumulado recalculados; las 4 de mayor puntaje (20 % de 16 estrategias) son las vitales. */
 const rankPareto = (items: ParetoRow[], order: StratRank[] = []): ParetoRow[] => {
   const ok = items.length > 2 && items.every((x) => !isNaN(x.score));
   if (!ok) return items;
   const total = items.reduce((a, x) => a + x.score, 0);
   let cum = 0;
   const pos = (id: string) => { const k = order.findIndex((o) => o.id === id); return k < 0 ? 99 : k; };
-  return [...items].sort((a, b) => b.score - a.score || pos(a.id) - pos(b.id) || a.id.localeCompare(b.id)).map((x, i) => { cum += (x.score / total) * 100; return { ...x, rank: i + 1, pct: Math.round((x.score / total) * 1000) / 10, cum: Math.round(cum * 10) / 10, vital: i < 3 }; });
+  return [...items].sort((a, b) => b.score - a.score || pos(a.id) - pos(b.id) || a.id.localeCompare(b.id)).map((x, i) => { cum += (x.score / total) * 100; return { ...x, rank: i + 1, pct: Math.round((x.score / total) * 1000) / 10, cum: Math.round(cum * 10) / 10, vital: i < 4 }; });
 };
 
 export function splitQuadrants(md: string): Seg[] {

@@ -20,11 +20,12 @@ const CATS: [string, string, RegExp][] = [
   ['porter', 'Porter', /porter|cinco fuerzas|5 fuerzas/i],
   ['foda', 'FODA', /foda|dofa|swot|cuadrante/i],
   ['mvv', 'Misión y visión', /misi[oó]n|visi[oó]n|valores/i],
+  ['tec', 'Tecnología digital', /tecnolog/i],
   ['kpi', 'Tablero KPI', /kpi|indicadores|tablero/i],
 ];
 
 /** Orden de las pestañas: primero los dos documentos entregables (Plan estratégico e Informe de gestión), luego cada análisis a detalle y, al final, las fuentes. */
-const ORDER = ['mvv', 'plan', 'resumen', 'gestion', 'pest', 'porter', 'foda', 'competitivo', 'bcg', 'kpi', 'interpretacion'];
+const ORDER = ['mvv', 'plan', 'resumen', 'gestion', 'pest', 'porter', 'foda', 'competitivo', 'bcg', 'tec', 'kpi', 'interpretacion'];
 
 const clean = (t: string) => t.replace(/[*_`#]/g, '').replace(/^\s*(\d+[.)]|[A-Z][.)]|\d+(\.\d+)+)\s*/, '').trim();
 

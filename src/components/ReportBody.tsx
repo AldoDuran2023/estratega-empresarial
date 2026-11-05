@@ -63,7 +63,9 @@ export function ReportBody({ md }: { md: string }) {
   /* Los rótulos «FASE n» y «(a) …» que anteceden a un cuadro rediseñado ya van en el título del propio cuadro. */
   const LABEL = /^\s*(?:#{2,5}\s*|\*\*\s*)?(?:fase\s*\d+\b|\(?[a-z]\)\s)[^\n]{0,90}$/i;
   const tidy = (text: string, i: number) => (segs[i + 1] && segs[i + 1].type !== 'md' ? text.split('\n').filter((l) => !LABEL.test(l)).join('\n').trim() : text);
-  const node = (s: (typeof segs)[number], i: number) => (s.type === 'md' ? (tidy(s.text, i) ? <Markdown key={i} text={tidy(s.text, i)} /> : null) : s.type === 'pareto' ? <ParetoView key={i} pareto={s.pareto} plan={s.plan} catalog={catalog} /> : s.type === 'strat' ? <StrategyPortfolio key={i} catalog={s.catalog} ranking={s.ranking} /> : s.type === 'bcg' ? <Bcg key={i} units={s.units} /> : s.kind === 'cross' && s.pos ? <PositionView key={i} cells={s.cells} active={s.active} swot={swotCells} catalog={catalog} ranking={ranking} text={segs[i + 1]?.type === 'md' ? (segs[i + 1] as { text: string }).text.split('\n').filter((l) => !/^\s*-{3,}\s*$/.test(l) && !/^\s*#\s+/.test(l)).join('\n') : ''} /> : <Quad key={i} kind={s.kind} cells={s.cells} active={s.active} swot={swotCells} />);
+  /* Cálculo de los ejes que precede al cuadro del cuadrante (por índice del segmento): va dentro de PositionView, no como texto suelto encima. */
+  const calcBy: Record<number, string> = {};
+  const node = (s: (typeof segs)[number], i: number) => (s.type === 'md' ? (tidy(s.text, i) ? <Markdown key={i} text={tidy(s.text, i)} /> : null) : s.type === 'pareto' ? <ParetoView key={i} pareto={s.pareto} plan={s.plan} catalog={catalog} /> : s.type === 'strat' ? <StrategyPortfolio key={i} catalog={s.catalog} ranking={s.ranking} /> : s.type === 'bcg' ? <Bcg key={i} units={s.units} /> : s.kind === 'cross' && s.pos ? <PositionView key={i} cells={s.cells} active={s.active} swot={swotCells} catalog={catalog} ranking={ranking} calc={calcBy[i]} text={segs[i + 1]?.type === 'md' ? (segs[i + 1] as { text: string }).text.split('\n').filter((l) => !/^\s*-{3,}\s*$/.test(l) && !/^\s*#\s+/.test(l)).join('\n') : ''} /> : <Quad key={i} kind={s.kind} cells={s.cells} active={s.active} swot={swotCells} />);
 
   /* Pestaña con varios cuadros (FODA): una sección a la vez. El texto suelto previo a un cuadro viaja con él. */
   if (segs.filter((x) => x.type !== 'md').length >= 3) {
@@ -73,6 +75,7 @@ export function ReportBody({ md }: { md: string }) {
     const PH: Record<string, number[]> = { swot: [1], cross: [2], strat: [3, 4], pareto: [5, 6], pos: [7] };
     const comps = segs.flatMap((sg, i) => (sg.type === 'md' || eaten.has(i) ? [] : [{ i, sg, key: sg.type === 'quad' ? (sg.kind === 'cross' && sg.pos ? 'pos' : sg.kind) : sg.type }]));
     const lead: ReactNode[][] = comps.map(() => []), trail: ReactNode[][] = comps.map(() => []);
+    const leadRaw: string[][] = comps.map(() => []);
     const panelOf = (phase: number | undefined, at: number) => {
       if (phase != null) { const j = comps.findIndex((c) => PH[c.key]?.includes(phase)); if (j >= 0) return j; }
       const nx = comps.findIndex((c) => c.i > at);
@@ -89,6 +92,7 @@ export function ReportBody({ md }: { md: string }) {
         if (!t) return;
         const j = panelOf(phase, i);
         (comps[j].i > i ? lead : trail)[j].push(<Markdown key={`${i}-${n++}`} text={t} />);
+        if (comps[j].i > i) leadRaw[j].push(t);
       };
       sg.text.split('\n').forEach((l) => {
         if (/^\s*#\s+/.test(l) || /^\s*-{3,}\s*$/.test(l)) return; /* títulos sueltos del analista («# ANALISTA FODA…») y separadores */
@@ -98,9 +102,10 @@ export function ReportBody({ md }: { md: string }) {
       });
       flush();
     });
+    comps.forEach((c, j) => { if (c.key === 'pos') calcBy[c.i] = leadRaw[j].join('\n\n').split('\n').filter((l) => !/^\s*\|/.test(l)).join('\n').trim(); });
     const panels: StepPanel[] = comps.map((c, j) => {
       const [icon, color] = META[c.key] ?? META.strat;
-      return { key: `${c.key}-${c.i}`, title: COMPONENT_ITEMS[c.key] ?? c.key, icon, color, node: <>{lead[j]}{node(c.sg, c.i)}{trail[j]}</> };
+      return { key: `${c.key}-${c.i}`, title: COMPONENT_ITEMS[c.key] ?? c.key, icon, color, node: <>{c.key === 'pos' ? null : lead[j]}{node(c.sg, c.i)}{trail[j]}</> };
     });
     return <SectionStepper panels={panels} />;
   }

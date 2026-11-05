@@ -1,9 +1,10 @@
-import { isValidElement, memo, type ComponentProps, type ReactNode } from 'react';
+import { isValidElement, memo, useMemo, type ComponentProps, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Cell, Link } from '../lib/mdComponents';
 import { headingId } from '../lib/quadrants';
-import { ScrollTable } from './ScrollTable';
+import { normalizeTables } from '../lib/tables';
+import { DataTable } from './DataTable';
 
 const text = (c: ReactNode): string => (typeof c === 'string' ? c : Array.isArray(c) ? c.map(text).join('') : isValidElement(c) ? text((c.props as { children?: ReactNode }).children) : '');
 const H = (Tag: 'h2' | 'h3' | 'h4') => ({ children }: ComponentProps<'h2'>) => <Tag id={headingId(text(children))}>{children}</Tag>;
@@ -22,9 +23,10 @@ function remarkBr() {
 }
 
 export const Markdown = memo(function Markdown({ text }: { text: string }) {
+  const src = useMemo(() => normalizeTables(text), [text]);
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBr]} components={{ table: ScrollTable, a: Link, td: Cell, ...heads }}>
-      {text}
+    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBr]} components={{ table: DataTable, a: Link, td: Cell, ...heads }}>
+      {src}
     </ReactMarkdown>
   );
 });

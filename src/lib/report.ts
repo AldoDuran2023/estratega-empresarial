@@ -29,6 +29,7 @@ const PARTS: Record<string, [string, RegExp[]]> = {
   mvv: ['Misión, visión y valores', [/misi[oó]n/i, /visi[oó]n/i]],
   competitivo: ['Perfil competitivo', [/competitiv/i]],
   bcg: ['Matriz BCG', [/bcg/i]],
+  tec: ['Tecnología digital', [/tecnolog/i]],
   plan: ['Plan estratégico', [/plan estrat/i]],
   gestion: ['Informe de gestión', [/gesti[oó]n/i]],
   ejecutivo: ['Informe ejecutivo', [/ejecutivo/i]],
@@ -37,7 +38,7 @@ const PARTS: Record<string, [string, RegExp[]]> = {
 /** Partes pedidas que no aparecen como título en el informe (señal de que la respuesta se cortó). */
 export function missingParts(text: string, run?: Run): string[] {
   if (!run) return [];
-  const asked = run.tools.includes('completo') ? ['plan', 'gestion', 'pest', 'porter', 'competitivo', 'foda', 'bcg'] : run.tools;
+  const asked = run.tools.includes('completo') ? ['plan', 'gestion', 'pest', 'porter', 'competitivo', 'foda', 'bcg', 'tec'] : run.tools;
   const heads = text.split('\n').filter((l) => /^#{1,4}\s/.test(l)).join('\n');
   return asked.filter((t) => PARTS[t] && !PARTS[t][1].every((re) => re.test(heads))).map((t) => PARTS[t][0]);
 }

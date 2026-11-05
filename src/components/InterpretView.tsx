@@ -22,7 +22,9 @@ const I = {
   trend: 'M3 17l6-6 4 4 8-8M15 7h6v6', book: 'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h10', cal: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', pin: 'M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11ZM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
 };
 const sg = (n: number) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
-const quadOf = (interno: number, externo: number): K => (interno > 0 ? (externo > 0 ? 'FO' : 'FA') : externo > 0 ? 'DO' : 'DA');
+/** Cuadrante por signo de los ejes. Con un eje en 0 (empate) no hay cuadrante por signo: se usa `tie`, el que el analista asignó por desempate de puntajes. */
+const quadOf = (interno: number, externo: number, tie?: K): K => (interno === 0 || externo === 0) && tie ? tie : interno > 0 ? (externo > 0 ? 'FO' : 'FA') : externo > 0 ? 'DO' : 'DA';
+const MM: [RegExp, K][] = [[/maxi-maxi/i, 'FO'], [/maxi-mini/i, 'FA'], [/mini-maxi/i, 'DO'], [/mini-mini/i, 'DA']];
 const short = (t: string) => (t.length > 60 ? `${t.slice(0, 58).replace(/\s+\S*$/, '')}…` : t);
 
 /** Negritas del texto original para resaltar los códigos FODA, BCG y Pareto. */
@@ -42,7 +44,9 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
   const baseI = p.ix ?? 0, baseE = p.ex ?? 0;
   const [pos, setPos] = useState<[number, number]>([baseI, baseE]); // [interno, externo] aplicados
   const [draft, setDraft] = useState<[number, number]>([baseI, baseE]);
-  const active = quadOf(pos[0], pos[1]);
+  const stated = MM.find(([re]) => re.test(p.quadText))?.[1];
+  const qOf = (i: number, e: number) => quadOf(i, e, stated);
+  const active = qOf(pos[0], pos[1]);
   const names = useMemo(() => {
     const out: Record<string, string> = {};
     const cat = splitQuadrants(extra ?? '').find((x) => x.type === 'strat') as { catalog: { id: string; estrategia: string }[] } | undefined;
@@ -114,7 +118,7 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
               <div key={t} className="flex flex-col justify-between gap-2 rounded-xl bg-[var(--panel-2)] p-3.5"><b className="font-[family-name:var(--display)] text-sm">{t}</b>
                 {r != null && <span className="font-[family-name:var(--display)] text-2xl font-bold" style={{ color: r >= 0 ? '#059669' : '#DC2626' }}>{sg(r)} <span className="text-sm">{r >= 0 ? 'Favorable' : 'Desfavorable'}</span></span>}
                 {a != null && b != null && <p className="m-0 text-sm text-stone-600">{la} {a} − {lb} {b} = <b className="text-[var(--text)]">{a - b}</b></p>}</div>))}
-            {p.ix != null && p.ex != null && <div className="flex flex-col justify-between gap-2 rounded-xl bg-[#131b2e] p-4 text-white"><span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[#7c839b]">Coordenadas vectoriales finales</span><b className="font-mono text-lg text-white">(X: {sg(p.ex)}, Y: {sg(p.ix)})</b><span className="text-sm text-white/80">Cuadrante {Q[quadOf(p.ix, p.ex)].mm}</span></div>}
+            {p.ix != null && p.ex != null && <div className="flex flex-col justify-between gap-2 rounded-xl bg-[#131b2e] p-4 text-white"><span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[#7c839b]">Coordenadas vectoriales finales</span><b className="font-mono text-lg text-white">(X: {sg(p.ix)}, Y: {sg(p.ex)})</b><span className="text-sm text-white/80">Cuadrante {Q[qOf(p.ix, p.ex)].mm}</span></div>}
           </div>
         </div>
         {reading.length > 0 && (
@@ -138,12 +142,12 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
         </div>
       )}
 
-      {simOpen && (() => { const dq = quadOf(draft[0], draft[1]), dc = Q[dq]; return (
+      {simOpen && (() => { const dq = qOf(draft[0], draft[1]), dc = Q[dq]; return (
         <DialogBox label="Simulador de sensibilidad" width="32rem" onClose={() => setSimOpen(false)}>
           <div className="w-full max-w-lg rounded-2xl bg-[var(--panel)] p-5 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start gap-3"><span className="grid size-10 flex-none place-items-center rounded-xl bg-[#131b2e] text-white"><Ico d={I.tune} size={20} c="#fff" /></span><div className="min-w-0 flex-1"><h3 className="m-0 font-[family-name:var(--display)] text-lg font-bold">Simulador de sensibilidad</h3><p className="m-0 mt-0.5 text-sm text-stone-600">Mueve los ejes y mira en qué cuadrante caería la institución.</p></div><button onClick={() => setSimOpen(false)} aria-label="Cerrar" className="cursor-pointer text-stone-500 hover:text-[var(--text)]"><Ico d={I.x} size={20} /></button></div>
             <div className="mt-4 grid gap-4">{([['Eje interno (Fortalezas − Debilidades)', 0], ['Eje externo (Oportunidades − Amenazas)', 1]] as const).map(([l, i]) => <label key={l} className="block text-sm font-semibold"><span className="flex justify-between"><span>{l}</span><b className="font-mono">{sg(draft[i])}</b></span><input type="range" min={-5} max={5} step={0.5} value={draft[i]} onChange={(e) => setDraft((d) => (i === 0 ? [+e.target.value, d[1]] : [d[0], +e.target.value]))} className="mt-1.5 w-full cursor-pointer" style={{ accentColor: dc.color }} /></label>)}</div>
-            <div className="mt-4 rounded-xl p-4 transition-colors" style={{ background: dc.tint }}><span className="block text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Cuadrante resultante</span><b className="font-[family-name:var(--display)] text-xl" style={{ color: dc.ink }}>{dc.mm} · {dc.sim}</b><p className="m-0 mt-1 text-sm leading-snug text-stone-700">{dc.desc}</p>{dq !== quadOf(baseI, baseE) && <span className="mt-2 inline-block rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 text-[11px] font-bold uppercase text-[#B45309]">Distinto del análisis base</span>}</div>
+            <div className="mt-4 rounded-xl p-4 transition-colors" style={{ background: dc.tint }}><span className="block text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Cuadrante resultante</span><b className="font-[family-name:var(--display)] text-xl" style={{ color: dc.ink }}>{dc.mm} · {dc.sim}</b><p className="m-0 mt-1 text-sm leading-snug text-stone-700">{dc.desc}</p>{dq !== qOf(baseI, baseE) && <span className="mt-2 inline-block rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 text-[11px] font-bold uppercase text-[#B45309]">Distinto del análisis base</span>}</div>
             <div className="mt-4 flex flex-wrap justify-between gap-2"><button onClick={() => setDraft([baseI, baseE])} className="cursor-pointer rounded-lg border border-stone-300 px-3.5 py-2 text-[13px] font-semibold hover:bg-[var(--panel-2)]">Restablecer basal ({sg(baseI)}, {sg(baseE)})</button><button onClick={() => { setPos(draft); setSimOpen(false); }} className="cursor-pointer rounded-lg bg-[var(--solid-bg)] px-4 py-2 text-[13px] font-semibold text-[var(--solid-ink)]">Aplicar a la vista</button></div>
           </div></DialogBox>); })()}
     </section>

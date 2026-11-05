@@ -10,13 +10,14 @@ import { download, slug } from '../lib/utils';
 import { buildItems, empresaInfo, fichaRows, lastReport, workspaceTabs } from '../lib/workspace';
 import { Icon } from './Icon';
 import { ReportBody } from './ReportBody';
-import { Markdown } from './Markdown';
+import { PlanView } from './PlanView';
 import { PestelView } from './PestelView';
 import { EmpresaView } from './EmpresaView';
 import { CompetitiveView } from './CompetitiveView';
 import { PorterView } from './PorterView';
 import { BcgView } from './BcgView';
 import { KpiView } from './KpiView';
+import { TecnologiaView } from './TecnologiaView';
 import { InterpretView } from './InterpretView';
 import { ReferencesView } from './ReferencesView';
 import { isStepped, outline } from '../lib/quadrants';
@@ -26,7 +27,7 @@ import type { IconName } from './Icon';
 const TAB_UI: Record<string, [IconName, string]> = {
   empresa: ['building', '#334155'], plan: ['target', '#0096C7'], gestion: ['file-text', '#10B981'],
   pest: ['globe', '#F59E0B'], porter: ['users', '#EF4444'], foda: ['grid', '#10B981'],
-  competitivo: ['flag', '#F97316'], bcg: ['layers', '#4F46E5'], kpi: ['chart', '#00B4D8'], fuentes: ['book', '#64748B'],
+  competitivo: ['flag', '#F97316'], bcg: ['layers', '#4F46E5'], kpi: ['chart', '#00B4D8'], tec: ['layers', '#0096C7'], fuentes: ['book', '#64748B'],
 };
 const GROUPS = ['Empresa', 'Documentos', 'Análisis', 'Referencias'];
 
@@ -132,8 +133,8 @@ function ReportPane({ chatId, msg, emp, animate }: { chatId: string; msg: AgentM
   const missing = missingParts(text, run);
   const title = emp.razon_social || emp.nombre || run?.nombre || '';
 
-  /* Los entregables (Plan estratégico e Informe de gestión) se exportan por separado desde su propia pestaña. */
-  const docOf = (t: { id: string; label: string; md: string }) => (t.id === 'plan' || t.id === 'gestion' ? t : undefined);
+  /* Cada pestaña con contenido se exporta por separado: el Plan y el Informe de gestión como documentos y las demás como anexos. */
+  const docOf = (t: { id: string; label: string; md: string }) => (t.md?.trim() ? { id: t.id, md: t.md, label: t.id === 'plan' || t.id === 'gestion' ? t.label : `Anexo: ${t.label}` } : undefined);
   const exportDoc = (d: { label: string; md: string }, kind: 'pdf' | 'md' | 'copy') => {
     const doc = moveReferencesToEnd(d.md);
     const other = foreignRuc(doc, run);
@@ -162,7 +163,7 @@ function ReportPane({ chatId, msg, emp, animate }: { chatId: string; msg: AgentM
   /* El título de la pestaña del navegador sigue a la sección abierta (ubicación, historial y lectores de pantalla). */
   useEffect(() => { const base = document.title; document.title = `${cur.label}${title ? ` · ${title}` : ''} — Estratega`; return () => { document.title = base; }; }, [cur.label, title]);
   const stepped = useMemo(() => !isDoc && cur.id !== 'pest' && cur.id !== 'empresa' && isStepped(cur.md), [isDoc, cur.id, cur.md]);
-  const items = useMemo(() => (cur.id === 'pest' || cur.id === 'empresa' || cur.id === 'competitivo' || cur.id === 'porter' || cur.id === 'bcg' || cur.id === 'kpi' || cur.id === 'interp' || cur.id === 'fuentes' || stepped ? [] : outline(cur.md, isDoc)), [cur.id, cur.md, stepped, isDoc]);
+  const items = useMemo(() => (cur.id === 'pest' || cur.id === 'empresa' || cur.id === 'competitivo' || cur.id === 'porter' || cur.id === 'bcg' || cur.id === 'kpi' || cur.id === 'tec' || cur.id === 'interp' || cur.id === 'fuentes' || stepped ? [] : outline(cur.md, isDoc)), [cur.id, cur.md, stepped, isDoc]);
   const steps = useSyncExternalStore(stepStore.subscribe, stepStore.get);
   const [spy, setSpy] = useState('');
   useEffect(() => { panel.current?.scrollTo({ top: 0 }); setSpy(''); }, [active]);
@@ -242,7 +243,7 @@ function ReportPane({ chatId, msg, emp, animate }: { chatId: string; msg: AgentM
               )}
               {cur.id === 'empresa' && <EmpresaView emp={emp} md={cur.md} extra={tabs.filter((t) => t.id === 'foda' || t.id === 'interp').map((t) => t.md).join('\n')} />}
               {cur.id !== 'empresa' && cur.ficha && <Ficha e={emp} />}
-              {cur.id !== 'empresa' && cur.md && (cur.id === 'pest' ? <PestelView md={cur.md} /> : cur.id === 'competitivo' ? <CompetitiveView md={cur.md} /> : cur.id === 'porter' ? <PorterView md={cur.md} /> : cur.id === 'bcg' ? <BcgView md={cur.md} /> : cur.id === 'kpi' ? <KpiView md={cur.md} /> : cur.id === 'fuentes' ? <ReferencesView md={cur.md} /> : cur.id === 'interp' ? <InterpretView md={cur.md} extra={tabs.find((t) => t.id === 'foda')?.md} /> : isDoc ? <div className="md"><Markdown text={cur.md} /></div> : <div className="md"><ReportBody md={cur.md} /></div>)}
+              {cur.id !== 'empresa' && cur.md && (cur.id === 'pest' ? <PestelView md={cur.md} /> : cur.id === 'competitivo' ? <CompetitiveView md={cur.md} /> : cur.id === 'porter' ? <PorterView md={cur.md} /> : cur.id === 'bcg' ? <BcgView md={cur.md} /> : cur.id === 'kpi' ? <KpiView md={cur.md} /> : cur.id === 'tec' ? <TecnologiaView md={cur.md} /> : cur.id === 'fuentes' ? <ReferencesView md={cur.md} /> : cur.id === 'interp' ? <InterpretView md={cur.md} extra={tabs.find((t) => t.id === 'foda')?.md} /> : isDoc ? <PlanView md={cur.md} /> : <div className="md"><ReportBody md={cur.md} /></div>)}
             </div>
             {stepped && steps.metas.length > 1 && (
               <nav className="idx" aria-label="Secciones del análisis">
