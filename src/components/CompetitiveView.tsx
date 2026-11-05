@@ -26,6 +26,7 @@ function Inner({ cpm }: { cpm: NonNullable<ReturnType<typeof parseCpm>> }) {
   const [simOpen, setSimOpen] = useState(false);
   const [sim, setSim] = useState<number[]>([]);
   const [note, setNote] = useState(false);
+  const [view, setView] = useState<'cmp' | 'read'>('cmp');
 
   const max = 4;
   /* Calificación efectiva de la empresa (índice 0): con el simulador, los factores elegidos suben a 4. */
@@ -50,7 +51,6 @@ function Inner({ cpm }: { cpm: NonNullable<ReturnType<typeof parseCpm>> }) {
   const poly = (j: number) => factors.map((f, i) => pt(i, rate(f, j, i)).join(',')).join(' ');
   const sectorIdx = entities.findIndex(isSector);
   const dash = (j: number) => (j === sectorIdx || j >= 2);
-  const lbl = 'block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-500';
   const card = 'rounded-2xl border border-stone-200 bg-[var(--panel)] shadow-sm';
   const stCol: Record<string, string> = { ventaja: '#059669', paridad: '#D97706', brecha: '#DC2626' };
   const stTxt: Record<string, string> = { ventaja: 'Liderazgo', paridad: 'Paridad', brecha: 'Brecha' };
@@ -58,26 +58,21 @@ function Inner({ cpm }: { cpm: NonNullable<ReturnType<typeof parseCpm>> }) {
   const exportMd = () => download('perfil-competitivo.md', `## Perfil competitivo\n\n| Factor | Peso | ${entities.join(' | ')} |\n|---|---|${entities.map(() => '---').join('|')}|\n${factors.map((f) => `| ${f.name} | ${Math.round(f.weight * 100)}% | ${f.ratings.map((r, j) => `${r} / ${f2(f.weight * r)}`.replace(/^(\S+) \/ (\S+)$/, (_, a, b) => `${a} / ${f.scores[j] ? f2(f.scores[j]) : b}`)).join(' | ')} |`).join('\n')}\n| **Total** | 100% | ${cpm.totals.map(f2).join(' | ')} |\n\n${cpm.post}\n`);
 
   return (
-    <section className="tw-iso @container my-4 space-y-5 text-[var(--text)]" aria-label="Perfil competitivo">
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-1.5 rounded-full border border-[#0096C7]/30 bg-[#00B4D8]/10 px-2.5 py-0.5 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]"><i className="size-1.5 animate-pulse rounded-full bg-[#0096C7]" />Matriz de perfil competitivo (MPC)</span>
-          <span className="rounded-full border border-stone-300 px-2.5 py-0.5 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-600">{factors.length} factores críticos de éxito</span>
-          {cpm.pre && <button onClick={() => setNote((v) => !v)} aria-expanded={note} className="flex cursor-pointer items-center gap-1 rounded-full border border-stone-300 px-2.5 py-0.5 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-600 hover:bg-[var(--panel-2)]"><Ico d={I.info} size={12} />Nota metodológica</button>}
+    <section className="tw-iso @container my-2 space-y-3 text-[var(--text)]" aria-label="Perfil competitivo">
+      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-[1_1_22rem]">
+          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]">Matriz de perfil competitivo · {factors.length} factores críticos de éxito</span>
+          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Perfil competitivo</h2>
+          <div className="line-clamp-2 text-[13px] leading-snug text-stone-600">{read.pos[0] ? <Markdown text={read.pos[0]} /> : 'Calificación de 1 (debilidad mayor) a 4 (fortaleza mayor), ponderada por el peso de cada factor.'}</div>
         </div>
-        {note && cpm.pre && <div className="rounded-xl bg-[var(--panel-2)] p-3 text-sm leading-snug text-stone-700"><Markdown text={cpm.pre} /></div>}
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="min-w-0 flex-[1_1_24rem]">
-            <h2 className="font-[family-name:var(--display)] text-2xl font-bold tracking-tight sm:text-3xl">Perfil competitivo</h2>
-            <p className="mt-1 max-w-3xl text-sm text-stone-600">{read.pos[0] ? <Markdown text={read.pos[0]} /> : 'Benchmark de los factores críticos de éxito: calificación de 1 (debilidad mayor) a 4 (fortaleza mayor) ponderada por el peso de cada factor.'}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {sectorIdx > 0 && <button onClick={() => setOn((o) => o.map((v, j) => (j === sectorIdx ? !v : v)))} aria-pressed={on[sectorIdx]} className="flex cursor-pointer items-center gap-2 rounded-lg border border-stone-300 px-3.5 py-2 font-[family-name:var(--display)] text-[13px] font-semibold hover:bg-[var(--panel-2)]"><Ico d={I.layers} size={16} />Benchmark sectorial</button>}
-            <button onClick={toggleSim} aria-expanded={simOpen} className="flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--solid-bg)] px-3.5 py-2 font-[family-name:var(--display)] text-[13px] font-semibold text-[var(--solid-ink)] hover:bg-[var(--solid-hover)] active:scale-[.98]"><Ico d={I.tune} size={16} />Simulador de escenarios</button>
-            <button onClick={exportMd} className="flex cursor-pointer items-center gap-2 rounded-lg border border-stone-300 px-3.5 py-2 font-[family-name:var(--display)] text-[13px] font-semibold hover:bg-[var(--panel-2)]"><Ico d={I.dl} size={16} />Exportar</button>
-          </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+          {cpm.pre && <button onClick={() => setNote((v) => !v)} aria-expanded={note} className="flex cursor-pointer items-center gap-1 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d={I.info} size={13} />Metodología</button>}
+          {sectorIdx > 0 && <button onClick={() => setOn((o) => o.map((v, j) => (j === sectorIdx ? !v : v)))} aria-pressed={on[sectorIdx]} className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 hover:bg-[var(--panel-2)] ${on[sectorIdx] ? 'border-stone-400 bg-[var(--panel-3)]' : 'border-stone-300'}`}><Ico d={I.layers} size={13} />Sector</button>}
+          <button onClick={toggleSim} aria-expanded={simOpen} className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--solid-bg)] px-3 py-1 text-[var(--solid-ink)] hover:bg-[var(--solid-hover)]"><Ico d={I.tune} size={13} />Simulador</button>
+          <button onClick={exportMd} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d={I.dl} size={13} />Exportar</button>
         </div>
       </header>
+      {note && cpm.pre && <div className="rounded-xl bg-[var(--panel-2)] p-3 text-sm leading-snug text-stone-700"><Markdown text={cpm.pre} /></div>}
 
       {simOpen && (
         <div className={`${card} p-4`}>
@@ -94,31 +89,36 @@ function Inner({ cpm }: { cpm: NonNullable<ReturnType<typeof parseCpm>> }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 @3xl:grid-cols-4">
         {entities.slice(0, 3).map((e, j) => { const sec = isSector(e), rk = rank(j); const delta = j === 0 ? (others.length ? totals[0] - Math.max(...others.map((k) => totals[k])) : 0) : totals[j] - totals[0]; return (
-          <div key={e} className={`${card} overflow-hidden`}>
-            <div className="h-1" style={{ background: j === 0 ? 'linear-gradient(90deg,#10B981,#0096C7)' : COLORS[j] }} />
-            <div className="p-4">
-              <div className="flex items-center justify-between gap-2"><span className={lbl}>{e}</span><span className="flex-none whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider" style={{ background: `${COLORS[j]}1f`, color: COLORS[j] }}>{sec ? 'Supuesto' : rk === 1 ? 'Líder' : rk === 2 ? 'Retador' : 'Seguidor'}</span></div>
-              <div className="mt-1 flex items-baseline gap-1"><b className="font-[family-name:var(--display)] text-3xl">{f2(totals[j])}</b><span className="text-sm font-semibold text-stone-500">/ {f2(max)}</span></div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--panel-3)]"><i className="block h-full rounded-full transition-all duration-500" style={{ width: `${(totals[j] / max) * 100}%`, background: COLORS[j] }} /></div>
-              <p className="m-0 mt-1.5 text-xs font-semibold" style={{ color: delta >= 0 ? '#059669' : '#DC2626' }}>{sgn(delta)} {j === 0 ? 'vs. mejor rival' : `vs. ${entities[0]}`}</p>
+          <div key={e} className={`${card} overflow-hidden`} style={{ borderTop: `3px solid ${COLORS[j]}` }}>
+            <div className="px-3 py-2">
+              <div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-bold text-stone-600" title={e}>{e}</span><span className="flex-none whitespace-nowrap rounded-full px-1.5 py-px text-[10px] font-bold uppercase tracking-wider" style={{ background: `${COLORS[j]}1f`, color: COLORS[j] }}>{sec ? 'Supuesto' : rk === 1 ? 'Líder' : rk === 2 ? 'Retador' : 'Seguidor'}</span></div>
+              <div className="mt-0.5 flex items-baseline gap-2"><b className="font-[family-name:var(--display)] text-2xl leading-none">{f2(totals[j])}</b><span className="text-xs font-semibold text-stone-500">/ {f2(max)}</span><span className="ml-auto text-xs font-bold" style={{ color: delta >= 0 ? '#059669' : '#DC2626' }} title={j === 0 ? 'vs. mejor rival' : `vs. ${entities[0]}`}>{sgn(delta)}</span></div>
+              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-[var(--panel-3)]"><i className="block h-full rounded-full transition-all duration-500" style={{ width: `${(totals[j] / max) * 100}%`, background: COLORS[j] }} /></div>
             </div>
           </div>); })}
-        <div className="rounded-2xl bg-[#131b2e] p-4 text-white shadow-lg">
-          <span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[#7c839b]">Balance de factores</span>
-          <div className="mt-2 grid grid-cols-3 gap-2 text-center">{(['ventaja', 'paridad', 'brecha'] as const).map((k) => <div key={k} className="rounded-lg bg-white/10 p-2"><b className="font-[family-name:var(--display)] text-2xl text-white">{count(k)}</b><span className="block text-[10px] font-semibold uppercase tracking-normal text-white/70">{k === 'ventaja' ? 'Ventajas' : k === 'paridad' ? 'Paridades' : 'Brechas'}</span></div>)}</div>
+        <div className="flex flex-col justify-center rounded-2xl bg-[#131b2e] px-3 py-2 text-white shadow-md">
+          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[#7c839b]">Balance de factores</span>
+          <div className="mt-1 flex items-center gap-3 text-sm">{(['ventaja', 'paridad', 'brecha'] as const).map((k) => <span key={k} className="flex items-baseline gap-1"><b className="font-[family-name:var(--display)] text-xl text-white">{count(k)}</b><span className="text-[11px] font-semibold text-white/70">{k === 'ventaja' ? 'ventajas' : k === 'paridad' ? 'paridades' : 'brechas'}</span></span>)}</div>
         </div>
       </div>
 
-      <div className="grid gap-4 @4xl:grid-cols-12">
-        <div className={`${card} p-4 @4xl:col-span-5`}>
+      <div className="inline-flex gap-0.5 rounded-xl bg-[var(--panel-3)] p-0.5" role="tablist" aria-label="Vistas del perfil competitivo">
+        {([['cmp', 'Comparativa'], ['read', `Ventajas y brechas · ${count('ventaja')}/${gaps.length}`]] as const).map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={`cursor-pointer rounded-lg px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold transition-all ${view === k ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500 hover:text-[var(--text)]'}`}>{l}</button>
+        ))}
+      </div>
+
+      {view === 'cmp' && (
+      <div className="grid gap-3 @4xl:grid-cols-12">
+        <div className={`${card} p-3 @4xl:col-span-5`}>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="m-0 font-[family-name:var(--display)] text-base font-bold">Radar de capacidades</h3>
+            <h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">Radar de capacidades</h3>
             <div className="inline-flex gap-1 rounded-lg bg-[var(--panel-3)] p-1" role="group" aria-label="Modo del radar">{([[false, 'Todos'], [true, 'Solo brechas']] as const).map(([v, l]) => <button key={l} onClick={() => setGapsOnly(v)} aria-pressed={gapsOnly === v} className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold ${gapsOnly === v ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500'}`}>{l}</button>)}</div>
           </div>
           <div className="relative">
-            <svg viewBox="-95 25 630 390" className="block h-auto w-full stroke-none" role="img" aria-label="Radar de calificaciones por factor">
+            <svg viewBox="-95 25 630 390" className="mx-auto block h-auto max-h-80 w-full stroke-none" role="img" aria-label="Radar de calificaciones por factor">
               <defs><linearGradient id="cpmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#10B981" stopOpacity=".55" /><stop offset="1" stopColor="#0d9488" stopOpacity=".35" /></linearGradient></defs>
               {[1, 2, 3, 4].map((l) => <polygon key={l} points={factors.map((_, i) => pt(i, l).join(',')).join(' ')} fill="none" style={{ stroke: 'var(--line-strong)' }} strokeWidth="1" opacity={l === 4 ? 1 : 0.6} />)}
               {factors.map((f, i) => { const [x, y] = pt(i, max), [lx, ly] = pt(i, max + 0.5), hot = hover === i; return (
@@ -135,44 +135,47 @@ function Inner({ cpm }: { cpm: NonNullable<ReturnType<typeof parseCpm>> }) {
         </div>
 
         <div className={`${card} overflow-hidden @4xl:col-span-7`}>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[34rem] border-collapse text-sm">
-              <thead><tr className="bg-[var(--panel-2)] text-left"><th className="px-3 py-2.5 text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Factor crítico</th><th className="px-2 py-2.5 text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Peso</th>
-                {entities.map((e, j) => <th key={e} className="px-2 py-2.5 text-[11px] font-bold uppercase tracking-[.1em]" style={{ color: COLORS[j], background: j === 0 ? 'rgba(13,148,136,.08)' : undefined }}>{e}</th>)}<th className="px-2 py-2.5 text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Estado</th></tr></thead>
+          <div>
+            <table className="w-full table-fixed border-collapse text-[13px]">
+              <thead><tr className="bg-[var(--panel-2)] text-left"><th className="px-3 py-2.5 text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Factor crítico</th><th className="px-2 py-2 text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Peso</th>
+                {entities.map((e, j) => <th key={e} className="px-2 py-2 text-[11px] font-bold uppercase tracking-[.1em]" style={{ color: COLORS[j], background: j === 0 ? 'rgba(13,148,136,.08)' : undefined }}>{e}</th>)}<th className="px-2 py-2 text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Estado</th></tr></thead>
               <tbody>{factors.map((f, i) => (
                 <tr key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(-1)} className={`border-t border-stone-200 transition-colors ${hover === i ? 'bg-[var(--panel-2)]' : ''} ${status[i] === 'brecha' ? 'bg-rose-500/[.06]' : ''}`}>
-                  <td className="px-3 py-2.5 font-semibold">{f.name}</td>
-                  <td className="px-2 py-2.5 text-stone-600">{Math.round(f.weight * 100)}%</td>
-                  {entities.map((_, j) => <td key={j} className="px-2 py-2.5" style={{ background: j === 0 ? 'rgba(13,148,136,.08)' : undefined }}><b className="font-[family-name:var(--display)]">{rate(f, j, i)}</b><span className="ml-1 text-xs text-stone-500">/ {f2(j === 0 && sim.includes(i) ? f.weight * max : f.scores[j])}</span></td>)}
-                  <td className="px-2 py-2.5"><span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: `${stCol[status[i]]}1f`, color: stCol[status[i]] }}><i className={`size-1.5 rounded-full ${status[i] === 'brecha' ? 'animate-pulse' : ''}`} style={{ background: stCol[status[i]] }} />{stTxt[status[i]]}</span></td>
+                  <td className="px-3 py-2 font-semibold leading-snug">{f.name}</td>
+                  <td className="px-2 py-2 text-stone-600">{Math.round(f.weight * 100)}%</td>
+                  {entities.map((_, j) => <td key={j} className="px-2 py-2" style={{ background: j === 0 ? 'rgba(13,148,136,.08)' : undefined }}><b className="font-[family-name:var(--display)]">{rate(f, j, i)}</b><span className="ml-1 text-xs text-stone-500">/ {f2(j === 0 && sim.includes(i) ? f.weight * max : f.scores[j])}</span></td>)}
+                  <td className="px-2 py-2"><span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: `${stCol[status[i]]}1f`, color: stCol[status[i]] }}><i className={`size-1.5 rounded-full ${status[i] === 'brecha' ? 'animate-pulse' : ''}`} style={{ background: stCol[status[i]] }} />{stTxt[status[i]]}</span></td>
                 </tr>))}</tbody>
               <tfoot><tr className="bg-[#131b2e] text-white"><td className="px-3 py-3 font-bold text-white">Total</td><td className="px-2 py-3 font-bold text-white">{Math.round(factors.reduce((s, f) => s + f.weight, 0) * 100)}%</td>
                 {entities.map((e, j) => <td key={e} className="px-2 py-3 font-[family-name:var(--display)] text-base font-bold text-white" style={j === 0 ? { background: '#0d9488' } : undefined}>{f2(totals[j])}</td>)}
                 <td className="px-2 py-3"><span className="whitespace-nowrap rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-bold text-white">{entities[best]} {best === 0 ? 'gana' : 'lidera'}</span></td></tr></tfoot>
             </table>
           </div>
-          <p className="m-0 border-t border-stone-200 px-3 py-2 text-xs text-stone-500">Pasa el cursor sobre una fila para resaltar su vértice en el radar. Cada celda: calificación / puntaje ponderado.</p>
+          <p className="m-0 border-t border-stone-200 px-3 py-1.5 text-[11px] text-stone-500">Cada celda: calificación / puntaje ponderado. Pasa el cursor por una fila para verla en el radar.</p>
         </div>
       </div>
+      )}
 
-      <div className="grid gap-4 @3xl:grid-cols-3">
-        <div className={`${card} border-t-[3px] p-4`} style={{ borderTopColor: '#10B981' }}>
+      {view === 'read' && (
+      <div className="grid gap-3 @3xl:grid-cols-3">
+        <div className={`${card} border-t-[3px] p-3`} style={{ borderTopColor: '#10B981' }}>
           <h3 className="m-0 mb-2 font-[family-name:var(--display)] text-base font-bold" style={{ color: '#059669' }}>Ventajas competitivas</h3>
-          <ul className="m-0 grid list-none gap-2 p-0">{(read.adv.length ? read.adv.map((t) => ({ t, p: '' })) : factors.map((f, i) => ({ f, i })).filter((x) => status[x.i] === 'ventaja').map((x) => ({ t: x.f.name, p: `+${f2(x.f.weight * (rate(x.f, 0, x.i) - avgOthers(x.f)))} pts` }))).map((x, k) => <li key={k} className="rounded-xl bg-emerald-500/10 p-3 text-sm leading-snug"><Markdown text={x.t} />{x.p && <b className="text-xs text-emerald-700">{x.p}</b>}</li>)}{!read.adv.length && count('ventaja') === 0 && <li className="text-sm text-stone-500">Sin ventajas frente al promedio de rivales.</li>}</ul>
+          <ul className="m-0 grid list-none gap-2 p-0">{(read.adv.length ? read.adv.map((t) => ({ t, p: '' })) : factors.map((f, i) => ({ f, i })).filter((x) => status[x.i] === 'ventaja').map((x) => ({ t: x.f.name, p: `+${f2(x.f.weight * (rate(x.f, 0, x.i) - avgOthers(x.f)))} pts` }))).map((x, k) => <li key={k} className="rounded-lg bg-emerald-500/10 px-3 py-2 text-[13px] leading-snug"><Markdown text={x.t} />{x.p && <b className="text-xs text-emerald-700">{x.p}</b>}</li>)}{!read.adv.length && count('ventaja') === 0 && <li className="text-sm text-stone-500">Sin ventajas frente al promedio de rivales.</li>}</ul>
         </div>
-        <div className={`${card} border-t-[3px] p-4`} style={{ borderTopColor: '#DC2626' }}>
+        <div className={`${card} border-t-[3px] p-3`} style={{ borderTopColor: '#DC2626' }}>
           <h3 className="m-0 mb-2 font-[family-name:var(--display)] text-base font-bold" style={{ color: '#DC2626' }}>Brechas críticas</h3>
-          <ul className="m-0 grid list-none gap-2 p-0">{(read.gap.length ? read.gap.map((t) => ({ t, p: '' })) : gaps.map((g) => ({ t: g.f.name, p: `+${f2(g.pot)} pts potenciales` }))).map((x, k) => <li key={k} className="rounded-xl border-l-4 border-l-[#DC2626] bg-rose-500/10 p-3 text-sm leading-snug"><Markdown text={x.t} />{x.p && <b className="text-xs text-rose-700">{x.p}</b>}</li>)}{!read.gap.length && !gaps.length && <li className="text-sm text-stone-500">Sin brechas frente a los rivales.</li>}</ul>
+          <ul className="m-0 grid list-none gap-2 p-0">{(read.gap.length ? read.gap.map((t) => ({ t, p: '' })) : gaps.map((g) => ({ t: g.f.name, p: `+${f2(g.pot)} pts potenciales` }))).map((x, k) => <li key={k} className="rounded-lg border-l-4 border-l-[#DC2626] bg-rose-500/10 px-3 py-2 text-[13px] leading-snug"><Markdown text={x.t} />{x.p && <b className="text-xs text-rose-700">{x.p}</b>}</li>)}{!read.gap.length && !gaps.length && <li className="text-sm text-stone-500">Sin brechas frente a los rivales.</li>}</ul>
         </div>
-        <div className="rounded-2xl bg-[#131b2e] p-4 text-white shadow-lg">
+        <div className="rounded-2xl bg-[#131b2e] p-3 text-white shadow-md">
           <span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[#7c839b]">Escenario objetivo</span>
           <b className="mt-1 block font-[family-name:var(--display)] text-3xl text-white">{f2(target)} <span className="text-base text-white/60">/ {f2(max)}</span></b>
           <p className="m-0 mt-1 text-sm text-white/80">{gaps.length ? `Cerrando ${gaps.length === 1 ? 'la brecha' : `las ${gaps.length} brechas`}, ${entities[0]} pasaría de ${f2(base)} a ${f2(target)}.` : `${entities[0]} ya no tiene brechas frente a los rivales.`}</p>
           {gaps.length > 0 && <ul className="m-0 mt-3 grid list-none gap-1.5 p-0">{gaps.map((g) => <li key={g.i} className="flex items-center justify-between gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm"><span className="min-w-0 flex-1">{g.f.name}</span><b className="text-[#5dcafd]">+{f2(g.pot)}</b></li>)}</ul>}
-          {gaps.length > 0 && <button onClick={() => { setSim(gaps.map((g) => g.i)); setSimOpen(true); }} className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 font-[family-name:var(--display)] text-[13px] font-semibold text-[#131b2e] hover:bg-[#dae2fd]"><Ico d={I.up} size={16} />Simular este escenario</button>}
+          {gaps.length > 0 && <button onClick={() => { setSim(gaps.map((g) => g.i)); setSimOpen(true); }} className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold text-[#131b2e] hover:bg-[#dae2fd]"><Ico d={I.up} size={16} />Simular este escenario</button>}
         </div>
       </div>
-      {read.rest.length > 0 && <div className="md text-sm"><Markdown text={read.rest.join('\n')} /></div>}
+      )}
+      {view === 'read' && read.rest.length > 0 && <div className="md text-sm"><Markdown text={read.rest.join('\n')} /></div>}
     </section>
   );
 }
