@@ -128,6 +128,7 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
   const [ready, setReady] = useState(animate ? 1 : tabs.length);
   const count = useRef(1);
   const bar = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ l: false, r: false });
   const panel = useRef<HTMLDivElement>(null);
   const run = msg.meta?.run;
   const other = foreignRuc(text, run);
@@ -159,6 +160,14 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
 
   const idx = Math.max(0, tabs.findIndex((t) => t.id === active));
   const cur = tabs[idx];
+  /* La pestaña elegida se centra en la barra (sin cortarse en los bordes) y se atenúan los extremos donde aún hay más pestañas. */
+  const measureEdge = () => { const b = bar.current; if (b) setEdge((p) => { const l = b.scrollLeft > 2, r = b.scrollLeft + b.clientWidth < b.scrollWidth - 2; return p.l === l && p.r === r ? p : { l, r }; }); };
+  useEffect(() => {
+    const b = bar.current, el = b?.querySelector<HTMLElement>(`[data-tab="${cur.id}"]`);
+    if (b && el) b.scrollTo({ left: Math.max(0, el.offsetLeft - (b.clientWidth - el.offsetWidth) / 2), behavior: 'smooth' });
+  }, [cur.id, ready]);
+  useEffect(() => { measureEdge(); window.addEventListener('resize', measureEdge); return () => window.removeEventListener('resize', measureEdge); }, [ready, tabs.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fade = `linear-gradient(to right, ${edge.l ? 'transparent, #000 32px' : '#000, #000'}, ${edge.r ? '#000 calc(100% - 32px), transparent' : '#000, #000'})`;
   /* Plan estratégico e Informe de gestión son entregables: un solo documento largo, con su índice por desplazamiento y sin los cuadros de las demás pestañas. */
   const isDoc = cur.id === 'plan' || cur.id === 'gestion';
   /* El título de la pestaña del navegador sigue a la sección abierta (ubicación, historial y lectores de pantalla). */
@@ -224,7 +233,7 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
           </span>
           </span>
         </div>
-        <div className="flex gap-1.5 overflow-x-auto pb-3 [scrollbar-width:none]" role="tablist" aria-label="Secciones del informe" ref={bar}
+        <div className="relative flex gap-1.5 overflow-x-auto px-1 pb-3 pt-1.5 [scrollbar-width:none]" style={{ maskImage: fade, WebkitMaskImage: fade }} onScroll={measureEdge} onWheel={(e) => { const b = bar.current; if (b && b.scrollWidth > b.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) b.scrollLeft += e.deltaY; }} role="tablist" aria-label="Secciones del informe" ref={bar}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); }
             else if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
@@ -238,21 +247,20 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
               <div key={t.id} className="flex items-center gap-1.5">
                 {newGroup && <span className="mx-1 h-6 w-px bg-stone-300" aria-hidden="true" title={GROUPS[t.group ?? 2]} />}
                 <button role="tab" id={`tab-${t.id}`} aria-controls="panel-ws" data-tab={t.id} aria-selected={on} tabIndex={on ? 0 : -1} title={`${GROUPS[t.group ?? 2]} · ${t.label}`} onClick={() => setActive(t.id)}
-                  className={`flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] font-bold transition-all ${wait ? 'border-dashed border-stone-300 text-stone-400' : on ? 'border-transparent text-white shadow-md' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:-translate-y-px hover:shadow-sm'}${animate && i > 0 && i === ready - 1 ? ' animate-pulse' : ''}`}
+                  className={`flex flex-none cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] font-bold transition-colors duration-200 ${wait ? 'border-dashed border-stone-300 text-stone-400' : on ? 'border-transparent text-white' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:bg-[var(--panel-2)]'}${animate && i > 0 && i === ready - 1 ? ' animate-pulse' : ''}`}
                   style={on && !wait ? { background: col } : undefined}>
                   <span className="[&_svg]:size-4" style={{ color: on && !wait ? '#fff' : wait ? undefined : col }}><Icon name={ico} /></span>{t.label}
                 </button>
               </div>
             );
           })}
-          {!animate && <div className="dot-slot-tabs" aria-hidden="true" />}
         </div>
       </div>
       <div className="ws-panel" id="panel-ws" role="tabpanel" aria-labelledby={`tab-${cur.id}`} ref={panel} onScroll={onScroll}>
         {idx >= ready ? (
           <div className="skel"><p><Icon name="search" />Preparando «{cur.label}»…</p><i /><i /><i /><i className="blk" /><i /><i /></div>
         ) : (
-          <div className={`sec-wrap${items.length > 1 || stepped ? ' has-idx' : ''}`} key={cur.id}>
+          <div className={`sec-wrap${items.length > 1 || stepped ? ' has-idx' : ''}${isDoc ? ' is-doc' : ''}`} key={cur.id}>
             <div className="sec">
               {cur.id === 'empresa' && <EmpresaView emp={emp} md={cur.md} extra={tabs.filter((t) => t.id === 'foda' || t.id === 'interp').map((t) => t.md).join('\n')} />}
               {cur.id !== 'empresa' && cur.ficha && <Ficha e={emp} />}
@@ -274,10 +282,10 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
             {items.length > 1 && (
               <nav className="idx" aria-label="Contenido de la sección">
                 <div className="mb-2 flex items-baseline justify-between gap-2"><b className="!mb-0">En esta sección</b><span className="text-[11px] font-bold text-[var(--faint)]">{pos + 1}/{items.length}</span></div>
-                <div className="mb-3 h-1 overflow-hidden rounded-full bg-[var(--panel-3)]" aria-hidden="true"><i className="block h-full rounded-full bg-[#0096C7] transition-all duration-300" style={{ width: `${((pos + 1) / items.length) * 100}%` }} /></div>
+                <div className="mb-3 h-1 overflow-hidden rounded-full bg-[var(--panel-3)]" aria-hidden="true"><i className="block h-full rounded-full bg-[var(--muted)] transition-all duration-300" style={{ width: `${((pos + 1) / items.length) * 100}%` }} /></div>
                 <ol>{items.map((it) => (
                   <li key={it.id} className={`l${it.level}${at === it.id ? ' on' : ''}`}>
-                    <button onClick={() => jump(it.id)} aria-current={at === it.id ? 'location' : undefined} className={at === it.id ? '!border-l-[3px] !border-l-[#0096C7]' : 'border-l-[3px] border-l-transparent'}>{it.text}</button>
+                    <button onClick={() => jump(it.id)} aria-current={at === it.id ? 'location' : undefined} >{it.text}</button>
                   </li>
                 ))}</ol>
               </nav>
@@ -318,6 +326,7 @@ export function Workspace() {
         <span className="hidden size-10 flex-none place-items-center rounded-full bg-[var(--solid-bg)] font-[family-name:var(--display)] text-base font-bold text-[var(--solid-ink)] shadow-md sm:grid" aria-hidden="true">{(title || '?').trim().charAt(0).toUpperCase()}</span>
         <div className="ws-title"><h2 className="!text-lg !font-bold tracking-tight">{title}</h2><span>{sub}</span></div>
         <div className="ws-actions">
+          <span className="dot-home" aria-hidden="true" />
           {report && !working && (
             <>
               {run && <button className="btn ghost xs" onClick={() => regenerate(chat.id, report.id)} title="Volver a generar el informe" aria-label="Regenerar informe"><Icon name="refresh" /><span className="lbl">Regenerar</span></button>}

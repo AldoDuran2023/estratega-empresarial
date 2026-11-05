@@ -30,7 +30,6 @@ export function Companion() {
   const [phase, setPhase] = useState<Phase>('hidden');
   const [step, setStep] = useState(0);
   const [tint, setTint] = useState<string | null>(null);
-  const [lift, setLift] = useState<number | null>(null);
   const [tour, setTour] = useState(0);
   const [sleepy, setSleepy] = useState(false);
   const [slot, setSlot] = useState<{ left: number; top: number; w: number; b: number } | null>(null);
@@ -79,47 +78,29 @@ export function Companion() {
     return () => clearTimeout(t);
   }, [typing, sending, count, work, phase]);
 
-  /* Se acomoda junto a la lupa del panel mientras trabaja y junto a la pestaña «Fuentes» con el informe listo, para no tapar contenido. */
+  /* Vive siempre en un hueco reservado que no tapa contenido: junto a la lupa del panel mientras trabaja y, el resto del tiempo,
+     en la esquina de la cabecera (panel de análisis o, si no lo hay, la barra del chat). */
   useEffect(() => {
-    if (phase !== 'on' || (!work && !done)) { setSlot(null); setTint(null); return; }
+    if (phase !== 'on') { setSlot(null); setTint(null); return; }
+    const pick = (sel: string) => [...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()).find((r) => r.width > 0 && r.height > 0);
     const measure = () => {
       if (done) {
         const bg = document.querySelector('[role="tab"][aria-selected="true"]');
         const c = bg ? getComputedStyle(bg).backgroundColor : '';
         const next = c && !/rgba\(.*,\s*0\)|transparent/.test(c) ? c : null;
         setTint((p) => (p === next ? p : next));
-      }
-      const el = document.querySelector(work ? '.dot-slot' : '.dot-slot-tabs');
-      const r = el?.getBoundingClientRect();
-      const bar = el?.closest('[role="tablist"]')?.getBoundingClientRect();
-      const seen = !bar || (r && r.left >= bar.left - 1 && r.right <= bar.right + 1);
-      const next = r && r.width > 0 && seen ? { left: Math.round(r.left), top: Math.round(r.top), w: Math.round(r.width), b: Math.round(window.innerHeight - r.bottom) } : null;
+      } else setTint((p) => (p === null ? p : null));
+      const r = (work ? pick('.dot-slot') : undefined) ?? pick('.dot-home');
+      const next = r ? { left: Math.round(r.left), top: Math.round(r.top), w: Math.round(r.width), b: Math.round(window.innerHeight - r.bottom) } : null;
       setSlot((p) => (p && next && p.left === next.left && p.top === next.top && p.w === next.w && p.b === next.b ? p : next));
     };
     measure();
     const t = setInterval(measure, 250);
-    return () => clearInterval(t);
+    window.addEventListener('resize', measure);
+    return () => { clearInterval(t); window.removeEventListener('resize', measure); };
   }, [work, done, phase]);
 
-  /* Se apoya siempre sobre el campo de texto, sea cual sea su alto, para no taparlo (sobre todo en pantallas pequeñas). */
-  useEffect(() => {
-    if (phase === 'hidden') return;
-    const measure = () => {
-      const el = document.querySelector('.composer-wrap');
-      const r = el?.getBoundingClientRect();
-      const next = r && r.height > 0 ? Math.max(8, Math.round(window.innerHeight - r.top + 4)) : null;
-      setLift((p) => (p === next ? p : next));
-    };
-    measure();
-    const el = document.querySelector('.composer-wrap');
-    const ro = typeof ResizeObserver !== 'undefined' && el ? new ResizeObserver(measure) : null;
-    if (ro && el) ro.observe(el);
-    window.addEventListener('resize', measure);
-    const t = setInterval(measure, 500);
-    return () => { ro?.disconnect(); window.removeEventListener('resize', measure); clearInterval(t); };
-  }, [phase, chatId]);
-
-  if (phase === 'hidden' || (done && !slot)) return null;
+  if (phase === 'hidden' || !slot) return null;
 
   let pose: Pose = 'idle';
   if (phase === 'in' || phase === 'out') pose = 'jump';
@@ -131,8 +112,8 @@ export function Companion() {
   else pose = TOUR[tour % TOUR.length];
 
   return (
-    <div className={`companion ${phase}${slot ? ' docked' : ''}`} aria-hidden={phase === 'out'} style={{
-        ...(slot ? (done ? { left: slot.left, bottom: slot.b, width: slot.w, right: 'auto', top: 'auto' } : { left: slot.left, top: slot.top, width: slot.w, right: 'auto', bottom: 'auto' }) : lift !== null ? { bottom: lift } : null),
+    <div className={`companion ${phase} docked`} aria-hidden={phase === 'out'} style={{
+        left: slot.left, top: slot.top, width: slot.w, right: 'auto', bottom: 'auto',
         ...(tint && done ? { '--dot-1': `color-mix(in srgb, ${tint} 62%, white)`, '--dot-2': tint, '--dot-3': `color-mix(in srgb, ${tint} 55%, black)`, '--dot-glow': `color-mix(in srgb, ${tint} 35%, transparent)` } : null),
       } as CSSProperties}>
       <div className="companion-hop" key={pose}><Dot pose={pose} /></div>

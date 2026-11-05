@@ -51,6 +51,7 @@ export function Topbar({ dark }: { dark: boolean }) {
         ) : sub}</span>
       </div>
       <div className="top-actions">
+        <span className="dot-home" aria-hidden="true" />
         {has && <button className="btn ghost sm" onClick={newChat} title="Analizar otra empresa"><Icon name="plus" /><span className="lbl">Otra empresa</span></button>}
         {has && <button className="btn ghost sm" onClick={exportChat} title="Descargar la conversación en Markdown"><Icon name="download" /><span className="lbl">Conversación</span></button>}
         {has && <button className="btn solid sm" onClick={exportPdfChat} title="Descargar el informe en PDF"><Icon name="file-text" /><span className="lbl">Informe PDF</span></button>}

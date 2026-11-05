@@ -682,8 +682,6 @@ h1, h2, h3, h4 { text-wrap: balance; font-family: var(--display); letter-spacing
 /* ---------- investigación / análisis en curso ---------- */
 .work { padding: 28px clamp(16px, 3vw, 40px) 36px; display: flex; flex-direction: column; gap: 24px; animation: rise .3s ease-out; }
 .work-hero { display: flex; align-items: center; gap: 24px; }
-.dot-slot-tabs { width: 88px; height: 40px; flex: none; margin-left: 6px; }
-@media (max-width: 900px) { .dot-slot-tabs { display: none; } }
 .dot-slot { width: 120px; height: 104px; flex: none; margin-left: -8px; }
 @media (max-width: 900px) { .dot-slot { display: none; } }
 .radar { position: relative; width: 104px; height: 104px; display: grid; place-items: center; flex: none; }
@@ -1296,7 +1294,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 .doc-body h4 { margin: 1.6em 0 .5em; padding: 0; border: 0; font-size: 1.08em; color: var(--text); }
 .doc-body h5 { margin: 1.3em 0 .4em; font-size: .85em; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .doc-body table { font-size: 14px; }
-.doc-body th { font-size: 12.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--text); border-bottom: 1px solid var(--line-strong); }
+.doc-body th { font-size: 12.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--head-ink); background: var(--head-bg); border-bottom: 1px solid var(--line-strong); }
 .doc-sec.exec .doc-body { font-size: 16.5px; }
 .doc-sec.refs .doc-body { font-size: 14px; }
 .doc-sec.refs .doc-body li, .doc-sec.refs .doc-body p { line-height: 1.5; }
@@ -1313,3 +1311,24 @@ button:active:not(:disabled) { transform: scale(.97); }
 .doc .dt tr.tot td, .doc .dt tr.grp-start td { border-top: 1px solid var(--line-strong); }
 .doc .dt-card { border-top: 1px solid var(--line); }
 .doc blockquote { border-left: 0; padding-left: 0; }
+
+/* Índice lateral: el elemento activo se marca con fondo y negrita, sin borde ni sombra de color */
+.idx button { border: 0; box-shadow: none; }
+.idx button:focus-visible { outline: 1px solid var(--line-strong); outline-offset: -1px; box-shadow: none; }
+.idx li.on button { background: var(--panel-3); color: var(--text); font-weight: 700; }
+
+/* Plan e Informe de gestión: ancho de página de documento, con el índice pegado a su derecha */
+.sec-wrap.is-doc.has-idx { grid-template-columns: minmax(0, 50rem) 230px; justify-content: center; }
+.sec-wrap.is-doc:not(.has-idx) { max-width: 50rem; }
+.doc { background: var(--panel); border: 1px solid var(--line-strong); border-radius: 4px; padding: clamp(18px, 3.5vw, 44px); gap: 0; }
+.doc-cover { padding: 0 0 18px; background: none; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; }
+.doc-lead.md { margin-top: 14px; padding: 0; }
+.doc-sec { margin-top: 18px; padding: 0; background: none; border: 0; border-radius: 0; }
+.doc-sec.exec { padding: 0 18px; background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: 4px; }
+.doc-foot { margin-top: 26px; }
+@media (max-width: 1100px) { .sec-wrap.is-doc.has-idx { grid-template-columns: minmax(0, 1fr); } }
+
+/* Dot: vive en un hueco reservado de la cabecera, por lo que nunca tapa contenido ni estorba al escribir */
+.dot-home { width: 68px; height: 50px; flex: none; margin-right: 2px; }
+@media (max-width: 480px) { .dot-home { width: 54px; height: 40px; } }
+[role="tab"]:focus-visible { outline-offset: -2px; }

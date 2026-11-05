@@ -12,6 +12,12 @@ const cssStr = (s: string) => s.replace(/[\\"\n]/g, ' ');
 
 /** Con 8 o más columnas (el tablero de KPI y la matriz de tecnología digital) una tabla no cabe legible en vertical: va en su propia hoja horizontal. */
 const WIDE_COLS = 8;
+/** El Plan estratégico y el Informe de gestión son documentos formales: se imprimen en Times New Roman. */
+const SERIF_CSS = `
+body, body *:not(code):not(.idtag) { font-family: "Times New Roman", Times, "Liberation Serif", serif !important; }
+body { font-size: 11.5pt; }
+@page { @bottom-left { font-family: "Times New Roman", Times, serif !important; } @bottom-right { font-family: "Times New Roman", Times, serif !important; } }
+`;
 const WIDE_CSS = `
 @page wide { size: A4 landscape; margin: 16mm 12mm 18mm; }
 .tall { page: tall; }
@@ -81,6 +87,7 @@ function remarkBr() {
 
 /** Abre el diálogo de impresión con el informe maquetado; "Guardar como PDF" lo descarga. */
 export function exportPdf({ empresa, ruc, herramientas, markdown, documento }: PdfDoc) {
+  const serif = /^(plan estrat|informe de gesti)/i.test(documento ?? '');
   const body = renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm, remarkBr]} components={{ a: Link, td: Cell }}>{normalizeTables(moveReferencesToEnd(markdown))}</ReactMarkdown>);
   const date = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' });
   const meta = [ruc ? ['RUC', ruc] : null, ['Emitido', date], herramientas ? ['Análisis', herramientas] : null]
@@ -88,7 +95,7 @@ export function exportPdf({ empresa, ruc, herramientas, markdown, documento }: P
   const cover = `<header class="cover"><p class="kicker">${esc(documento ?? 'Informe de análisis estratégico')}</p><h1>${esc(empresa)}</h1><dl class="meta">${meta}</dl><p class="disclaimer">Informe generado con asistencia de IA a partir de fuentes públicas y documentos aportados. Verifica las cifras con las fuentes citadas antes de tomar decisiones.</p></header>`;
   const { html: content, wide } = isolateWideTables(cover + body);
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap"><title>${esc(documento ?? 'Informe estratégico')} - ${esc(empresa)}</title>
-<style>:root { --foot: "Estratega Empresarial · ${cssStr(empresa)}"; }${CSS}${wide ? WIDE_CSS : ''}</style></head><body>
+<style>:root { --foot: "Estratega Empresarial · ${cssStr(empresa)}"; }${CSS}${wide ? WIDE_CSS : ''}${serif ? SERIF_CSS : ''}</style></head><body>
 ${content}</body></html>`;
 
   const frame = document.createElement('iframe');
