@@ -262,7 +262,7 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
         ) : (
           <div className={`sec-wrap${items.length > 1 || stepped ? ' has-idx' : ''}${isDoc ? ' is-doc' : ''}`} key={cur.id}>
             <div className="sec">
-              {cur.id === 'empresa' && <EmpresaView emp={emp} md={cur.md} extra={tabs.filter((t) => t.id === 'foda' || t.id === 'interp').map((t) => t.md).join('\n')} />}
+              {cur.id === 'empresa' && <EmpresaView emp={emp} md={cur.md} refs={tabs.find((t) => t.id === 'fuentes')?.md ?? ''} />}
               {cur.id !== 'empresa' && cur.ficha && <Ficha e={emp} />}
               {cur.id !== 'empresa' && cur.md && (cur.id === 'pest' ? <PestelView md={cur.md} /> : cur.id === 'competitivo' ? <CompetitiveView md={cur.md} /> : cur.id === 'porter' ? <PorterView md={cur.md} /> : cur.id === 'bcg' ? <BcgView md={cur.md} /> : cur.id === 'kpi' ? <KpiView md={cur.md} /> : cur.id === 'tec' ? <TecnologiaView md={cur.md} /> : cur.id === 'fuentes' ? <ReferencesView md={cur.md} /> : cur.id === 'interp' ? <InterpretView md={cur.md} extra={tabs.find((t) => t.id === 'foda')?.md} /> : isDoc ? <PlanView md={cur.md} label={cur.label} empresa={title} ruc={emp.ruc || run?.ruc} ts={msg.ts} /> : <div className="md"><ReportBody md={cur.md} /></div>)}
             </div>
