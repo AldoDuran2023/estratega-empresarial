@@ -77,7 +77,7 @@ function AskCard({ chatId, m }: { chatId: string; m: AskMsg }) {
     <form className="card-box" onSubmit={(e) => { e.preventDefault(); answerAsk(chatId, m, nombre, sitio, false); }}>
       <div className="card-title">Para identificar bien la empresa necesito dos datos</div>
       <label className="field"><span>Nombre de la empresa <b className="req">*</b></span>
-        <input value={nombre} onChange={(e) => setNombre(e.target.value)} disabled={done} placeholder="Ej.: Banco de Crédito del Perú" autoFocus={d.falta[0] === 'nombre'} /></label>
+        <input value={nombre} onChange={(e) => setNombre(e.target.value)} disabled={done} placeholder="Nombre de la empresa o institución" autoFocus={d.falta[0] === 'nombre'} /></label>
       <label className="field"><span>URL de su sitio web <b className="req">*</b></span>
         <input type="url" inputMode="url" value={sitio} onChange={(e) => setSitio(e.target.value)} disabled={done} placeholder="https://www.empresa.com.pe" autoFocus={d.falta[0] === 'sitio'} /></label>
       <div className="card-foot">

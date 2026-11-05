@@ -41,9 +41,15 @@ function extract(rows: string[][]): { kind: QuadKind; cells: Record<string, stri
   const colO = head.findIndex((h) => match(SWOT, h) === 'O'), colA = head.findIndex((h) => match(SWOT, h) === 'A');
   if (colO >= 0 && colA >= 0) {
     const cells: Record<string, string> = {};
+    /* Rótulo del cuadrante repetido en la celda («ESTRATEGIAS FO (Maxi-Maxi)»): no es contenido. */
+    const isTag = (c: string) => { const t = plain(c); return t.length <= 60 && /^(?:estrategias?\s+)?(?:fo|fa|do|da)\b[^a-z]*(?:\(.*\))?$/i.test(t); };
+    const put = (k: string, v: string) => { if (v && !isTag(v)) cells[k] = cells[k] ? `${cells[k]}<br>${v}` : v; };
+    /* Una fila de rótulo (F/D) puede ir seguida de filas con la primera celda vacía que traen las estrategias. */
+    let cur = '';
     body.forEach((r) => {
       const l = match(SWOT, r[0] ?? '') ?? labelled(SWOT, r[0] ?? '')?.[0];
-      if (l === 'F' || l === 'D') { cells[l + 'O'] = r[colO] ?? ''; cells[l + 'A'] = r[colA] ?? ''; }
+      if (l === 'F' || l === 'D') { cur = l; put(l + 'O', r[colO] ?? ''); put(l + 'A', r[colA] ?? ''); }
+      else if (cur && !(r[0] ?? '').trim()) { put(cur + 'O', r[colO] ?? ''); put(cur + 'A', r[colA] ?? ''); }
     });
     if (Object.keys(cells).length === 4) return { kind: 'cross', cells };
   }
@@ -138,7 +144,7 @@ function bcgUnits(rows: string[][]): BcgUnit[] | null {
   const cq = head.findIndex((h) => /cuadrante/i.test(h));
   if (cq < 0) return null;
   const ce = head.findIndex((h) => /estrategia/i.test(h));
-  const extra = head.map((h, c) => [clean(h), c] as const).filter(([h, c]) => c > 0 && c !== cq && c !== ce && /ingres|crecim|cuota/i.test(h));
+  const extra = head.map((h, c) => [clean(h), c] as const).filter(([h, c]) => c > 0 && c !== cq && c !== ce && /ingres|crecim|cuota|meta/i.test(h));
   const units: BcgUnit[] = [];
   rows.slice(1).forEach((r) => {
     const q = bcgClass(r[cq] ?? '');

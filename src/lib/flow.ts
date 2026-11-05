@@ -234,7 +234,18 @@ async function pickCandidate(chatId: string, m: CompanyMsg, i: number) {
   const palabras = ent.split(/\s+/).filter(Boolean);
   const alias = (cand.nombre_comercial ?? '').trim() || (!/\d/.test(ent) && palabras.length > 0 && palabras.length <= 4 && ent.length <= 40 ? ent.replace(/\s+/g, ' ') : '');
   await busy(chatId, async () => {
-    const r = await call(chatId, 'confirmar', { ruc: cand.ruc, alias }, [{ l: 'Confirmando la empresa', s: 10 }]);
+    let r = await call(chatId, 'confirmar', { ruc: cand.ruc, alias, razon_social: cand.razon_social ?? cand.nombre ?? '' }, [{ l: 'Confirmando la empresa', s: 10 }]);
+    /* OpenRUC caído o en mantenimiento: el buscador ya entregó RUC y nombre, se continúa con ellos (sin estado SUNAT). */
+    const nombreCand = cand.razon_social || cand.nombre || cand.nombre_comercial;
+    if (r.status === 'no_verificado' && nombreCand) {
+      r = { status: 'confirmada', empresa: { ...cand, ruc: cand.ruc, razon_social: nombreCand }, dossier: {} };
+      toast('OpenRUC no está disponible; continúo con el RUC y el nombre que encontró el buscador. Verifica los datos en SUNAT.', false, 7000);
+    }
+    /* El nombre que eligió el usuario manda: si el backend devuelve vacío o solo el RUC, se conserva el del candidato. */
+    if (r.status === 'confirmada' && r.empresa && nombreCand) {
+      const rs = (r.empresa.razon_social ?? '').trim();
+      if (!rs || rs === cand.ruc || /^\d+$/.test(rs)) r = { ...r, empresa: { ...cand, ...r.empresa, razon_social: nombreCand } };
+    }
     if (r.status === 'confirmada' && r.empresa) {
       patchFlow(chatId, { empresa: r.empresa, via: 'ruc', dossier: r.dossier ?? {}, analysis: true });
       patchChat(chatId, { title: (r.empresa.razon_social ?? getChat(chatId)!.title).slice(0, 48) });

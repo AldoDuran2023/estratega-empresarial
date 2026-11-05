@@ -7,13 +7,14 @@ import { ReportBody } from './ReportBody';
 
 type G = Ref['group'];
 const GM: Record<G, { letter: string; name: string; desc: string; color: string; pill: string }> = {
-  bcrp: { letter: 'A', name: 'Banco Central de Reserva del Perú (BCRP)', desc: 'Notas informativas y reportes macroeconómicos.', color: '#0096C7', pill: 'Reguladores y Estado' },
-  sunedu: { letter: 'B', name: 'SUNEDU', desc: 'Licenciamiento institucional, registros y marco normativo.', color: '#10B981', pill: 'Reguladores y Estado' },
-  unasam: { letter: 'C', name: 'Repositorio institucional', desc: 'Estatutos, reglamentos, portal y comunicados oficiales de la universidad.', color: '#334155', pill: 'Repositorio institucional' },
-  otros: { letter: 'D', name: 'Entorno competitivo y prensa regional', desc: 'Medios regionales y comunicados de universidades competidoras.', color: '#F59E0B', pill: 'Entorno competitivo y prensa' },
+  estado: { letter: 'A', name: 'Estado y entes reguladores', desc: 'Normas, estadísticas oficiales, registros y reportes de organismos públicos.', color: '#0096C7', pill: 'Estado y reguladores' },
+  organismos: { letter: 'B', name: 'Organismos y gremios', desc: 'Organismos internacionales, cámaras, asociaciones y gremios del sector.', color: '#10B981', pill: 'Organismos y gremios' },
+  academico: { letter: 'C', name: 'Fuentes académicas e institucionales', desc: 'Universidades, institutos, repositorios, revistas e investigaciones.', color: '#334155', pill: 'Académicas' },
+  prensa: { letter: 'D', name: 'Prensa y medios', desc: 'Medios de comunicación y prensa económica.', color: '#F59E0B', pill: 'Prensa y medios' },
+  otros: { letter: 'E', name: 'Empresa y otras fuentes', desc: 'Sitio y documentos de la propia empresa o institución, y otras fuentes.', color: '#64748B', pill: 'Empresa y otras' },
 };
-const ORDER: G[] = ['bcrp', 'sunedu', 'unasam', 'otros'];
-const PILLS = ['Reguladores y Estado', 'Repositorio institucional', 'Entorno competitivo y prensa'] as const;
+const ORDER: G[] = ['estado', 'organismos', 'academico', 'prensa', 'otros'];
+const PILLS = ORDER.map((g) => GM[g].pill);
 const I = {
   verified: 'M12 3l2.4 2 3.1-.3.9 3 2.7 1.6-1 2.9 1 2.9-2.7 1.6-.9 3-3.1-.3L12 21l-2.4-2-3.1.3-.9-3L3.9 14.7l1-2.9-1-2.9 2.7-1.6.9-3 3.1.3L12 3Zm-3 9 2.2 2.2L15.5 10', copy: 'M8 8h12v12H8zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2', dl: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14',
   sync: 'M7 7h13m0 0-3-3m3 3-3 3M17 17H4m0 0 3 3m-3-3 3-3', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-3.5-3.5', x: 'M6 6l12 12M18 6 6 18', policy: 'M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3ZM9 12l2.2 2.2L15.5 10', task: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.5 12.5l2.5 2.5 4.5-5', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1',
@@ -73,8 +74,8 @@ function Inner({ items, notes }: { items: Ref[]; notes: string[] }) {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-5">
-        {([['Total de registros', String(items.length), 'entradas APA 7', '#0F172A'], ['Reguladores / Estado', String(count('bcrp') + count('sunedu')).padStart(2, '0'), `BCRP ${count('bcrp')} · SUNEDU ${count('sunedu')}`, '#0096C7'], ['Repositorio institucional', String(count('unasam')).padStart(2, '0'), 'estatutos, reglamentos y notas', '#334155'], ['Competencia y medios', String(count('otros')).padStart(2, '0'), 'universidades y prensa regional', '#F59E0B']] as const).map(([l, v, d, c]) => (
+      <div className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-3">
+        {([['Total de registros', String(items.length), 'entradas APA 7', '#0F172A'], ...ORDER.filter((g) => count(g)).map((g) => [GM[g].pill, String(count(g)).padStart(2, '0'), GM[g].desc.split(',')[0].replace(/\.$/, ''), GM[g].color] as const)] as const).map(([l, v, d, c]) => (
           <div key={l} className={`${card} flex items-center gap-3 p-3.5`}><span className="grid size-11 flex-none place-items-center rounded-full font-[family-name:var(--display)] text-base font-bold text-white" style={{ background: c }}>{v}</span><div className="min-w-0"><span className={lbl}>{l}</span><p className="m-0 text-xs leading-snug text-stone-600">{d}</p></div></div>))}
         <div className={`${card} flex items-center gap-3 p-3.5`}><span className="grid size-11 flex-none place-items-center rounded-full bg-emerald-500/15 text-emerald-600"><Ico d={I.task} size={22} /></span><div className="min-w-0"><span className={lbl}>Trazabilidad</span><b className="font-[family-name:var(--display)] text-base">{withUrl.length} de {items.length}</b><p className="m-0 text-xs leading-snug text-stone-600">con enlace directo{items.some((r) => r.tags.includes('Nivel 3: referencial')) ? ` · ${items.filter((r) => r.tags.includes('Nivel 3: referencial')).length} de nivel 3` : ''}</p></div></div>
       </div>
