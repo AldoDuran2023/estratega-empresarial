@@ -143,17 +143,29 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
           <h3 className="m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-base font-bold">Dictamen estratégico</h3>
           <span className="flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold" style={{ background: q.tint, color: q.color }}><i className="size-2 animate-pulse rounded-full" style={{ background: q.color }} />Cuadrante: {q.mm} — {q.kind}</span>
         </div>
-        <div className="grid gap-4 @3xl:grid-cols-12">
-          <div className="min-w-0 @3xl:col-span-8"><div className={`md relative text-[13.5px] leading-relaxed [&_p]:mb-2 [&_p]:max-w-none ${full ? '' : 'max-h-28 overflow-hidden'}`}>{text.trim() ? <Markdown text={text} /> : <p className="text-sm text-stone-500">El informe no incluye texto adicional del dictamen.</p>}{!full && text.length > 380 && <span className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[var(--panel)] to-transparent" />}</div>{text.length > 380 && <button className="mt-1 cursor-pointer text-xs font-bold text-[#0096C7] hover:underline" aria-expanded={full} onClick={() => setFull((f) => !f)}>{full ? 'Ver menos' : 'Leer dictamen completo'}</button>}</div>
-          <aside className="space-y-2 @3xl:col-span-4">
-            <span className={lbl}>Estrategias del cuadrante {k}</span>
-            {key.length ? key.map((c, i) => { const r = rankOf(c.id); return (
-              <div key={c.id} className="rounded-lg bg-[var(--panel-2)] px-3 py-2" style={i === 0 ? { borderLeft: `4px solid ${q.color}` } : undefined}>
-                <div className="flex flex-wrap items-center gap-2"><b className="rounded px-1.5 py-0.5 font-mono text-[11px] text-white" style={{ background: q.color }}>{fmtId(c.id)}</b>{r && <span className="text-[11px] font-bold text-stone-500">Prioridad #{r.rank} · {r.score} pts</span>}</div>
-                <p className="m-0 mt-1.5 text-[13px] leading-snug">{c.estrategia}</p>
-              </div>); }) : <p className="m-0 text-sm text-stone-500">Sin estrategias identificadas para este cuadrante.</p>}
-            <p className="m-0 flex items-center gap-1.5 text-xs text-stone-500"><Ico d={I.arrow} size={13} />El detalle de cada estrategia está en el listado maestro y el cronograma.</p>
-          </aside>
+        {text.trim() && (
+          <div className="rounded-xl border-l-4 bg-[var(--panel-2)] px-3.5 py-2.5" style={{ borderLeftColor: q.color }}>
+            <div className={`md relative text-[13.5px] leading-relaxed [&_p]:mb-2 [&_p]:max-w-none [&_p:last-child]:mb-0 ${full ? '' : 'max-h-24 overflow-hidden'}`}>
+              <Markdown text={text} />
+              {!full && text.length > 330 && <span className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[var(--panel-2)] to-transparent" />}
+            </div>
+            {text.length > 330 && <button className="mt-1 cursor-pointer text-xs font-bold text-[#0096C7] hover:underline" aria-expanded={full} onClick={() => setFull((f) => !f)}>{full ? 'Ver menos' : 'Leer dictamen completo'}</button>}
+          </div>
+        )}
+        <div className={text.trim() ? 'mt-3' : ''}>
+          <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
+            <span className={lbl}>Estrategias del cuadrante {k} · {key.length}</span>
+            <span className="text-[11px] text-stone-500">Detalle en el catálogo y el cronograma</span>
+          </div>
+          {key.length ? (
+            <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(15rem, 1fr))' }}>
+              {key.map((c, i) => { const r = rankOf(c.id); return (
+                <div key={c.id} className="rounded-lg bg-[var(--panel-2)] px-3 py-2" style={{ borderTop: `3px solid ${i === 0 ? q.color : 'var(--line-strong)'}` }}>
+                  <div className="flex flex-wrap items-center gap-2"><b className="rounded px-1.5 py-0.5 font-mono text-[11px] text-white" style={{ background: q.color }}>{fmtId(c.id)}</b>{i === 0 && <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: q.color }}>Prioritaria</span>}{r && <span className="ml-auto text-[11px] font-bold text-stone-500">#{r.rank} · {r.score} pts</span>}</div>
+                  <p className="m-0 mt-1 line-clamp-3 text-[13px] leading-snug">{c.estrategia}</p>
+                </div>); })}
+            </div>
+          ) : <p className="m-0 text-sm text-stone-500">Sin estrategias identificadas para este cuadrante.</p>}
         </div>
       </div>
     </section>
