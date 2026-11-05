@@ -1246,3 +1246,27 @@ button:active:not(:disabled) { transform: scale(.97); }
 .xmenu-it small { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); }
 .xmenu-it:hover, .xmenu-it:focus-visible { background: var(--panel-2); outline: none; }
 .xmenu-it:hover svg, .xmenu-it:focus-visible svg { color: var(--accent); }
+
+/* Tecnología digital: versión compacta, coherente con las demás secciones */
+.tec { gap: 10px; margin: 2px 0 8px; }
+.tec-head { padding: 0; border: 0; background: none; border-radius: 0; align-items: flex-end; }
+.tec-title { gap: 0; }
+.tec-eyebrow { display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.tec-title h2 { font-size: 24px; margin: 0; }
+.tec-stats > div { padding: 4px 10px; background: var(--panel-3); border: 0; border-radius: 999px; }
+.tec-stats > div.hi { background: var(--solid-bg); color: var(--solid-ink); }
+.tec-stats > div.hi span { color: inherit; opacity: .8; }
+.tec-stats b { font-size: 14px; }
+.tec-tabs button { padding: 7px 10px; }
+.tec-panel { gap: 8px; }
+.tec-hint { font-size: 13px; }
+.tec-table { font-size: 13px; }
+.tec-table th { padding: 8px 10px; }
+.tec-table td { padding: 8px 10px; line-height: 1.45; }
+.tec-table td .tag { margin-bottom: 4px; }
+.tec-note { padding: 8px 12px; }
+.tec-refs { gap: 6px; }
+.tec-refs li { padding: 8px 12px 8px 40px; font-size: 12.5px; }
+.tec-refs li::before { left: 10px; top: 8px; }
+.tec-ins { gap: 8px; }
+.tec-in { padding: 8px 12px; }

@@ -195,12 +195,17 @@ export function TecnologiaView({ md }: { md: string }) {
   return (
     <div className="tec">
       <header className="tec-head">
-        <div className="tec-title"><span className="tec-ico"><Icon name="monitor" /></span><div><h2>Tecnología digital</h2><p>Qué adoptar, por qué y cuánto costaría.</p></div></div>
+        <div className="tec-title">
+          <div>
+            <span className="tec-eyebrow">Hoja de ruta digital · qué adoptar, por qué y cuánto costaría</span>
+            <h2>Tecnología digital</h2>
+          </div>
+        </div>
         <div className="tec-stats">
           {stats.vitals > 0 && <div><b>{stats.vitals}</b><span>estrategias vitales</span></div>}
           {stats.techs > 0 && <div><b>{stats.techs}</b><span>tecnologías</span></div>}
           {stats.first != null && <div><b>{stats.first}</b><span>en primera etapa</span></div>}
-          {stats.cost && <div><b>{stats.cost}</b><span>inversión estimada</span></div>}
+          {stats.cost && <div className="hi"><b>{stats.cost}</b><span>inversión estimada</span></div>}
         </div>
       </header>
       <div className="tec-tabs" role="tablist" aria-label="Secciones de tecnología digital" onKeyDown={key}>
@@ -214,13 +219,6 @@ export function TecnologiaView({ md }: { md: string }) {
         {(m.hint || s.title) && <p className="tec-hint">{m.hint || strip(s.title)}</p>}
         <Panel s={s} />
       </section>
-      {secs.length > 1 && (
-        <footer className="tec-step">
-          <button type="button" disabled={at === 0} onClick={() => setCur(at - 1)}>← {at > 0 ? META[secs[at - 1].kind].label : ''}</button>
-          <span>{at + 1} de {secs.length}</span>
-          <button type="button" disabled={at === secs.length - 1} onClick={() => setCur(at + 1)}>{at < secs.length - 1 ? META[secs[at + 1].kind].label : ''} →</button>
-        </footer>
-      )}
     </div>
   );
 }
