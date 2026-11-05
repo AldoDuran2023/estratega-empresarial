@@ -168,7 +168,12 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
   const steps = useSyncExternalStore(stepStore.subscribe, stepStore.get);
   const [spy, setSpy] = useState('');
   useEffect(() => { panel.current?.scrollTo({ top: 0 }); setSpy(''); }, [active]);
-  const jump = (id: string) => { setSpy(id); panel.current?.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  /* Se desplaza solo el panel: scrollIntoView también movería los contenedores superiores y descuadraría el diseño (segundo scroll). */
+  const jump = (id: string) => {
+    const p = panel.current, el = p?.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+    setSpy(id);
+    if (p && el) p.scrollTo({ top: p.scrollTop + el.getBoundingClientRect().top - p.getBoundingClientRect().top - 12, behavior: 'smooth' });
+  };
   /* Resalta en el índice la fase que se está leyendo. */
   const onScroll = () => {
     const p = panel.current; if (!p || !items.length) return;

@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Cell, Link } from './mdComponents';
 import { moveReferencesToEnd } from './references';
+import { normalizeTables } from './tables';
 
 export interface PdfDoc { empresa: string; ruc?: string; herramientas?: string; markdown: string; /** Documento exportado por separado: sustituye al rótulo de la portada y al nombre del archivo. */ documento?: string }
 
@@ -80,7 +81,7 @@ function remarkBr() {
 
 /** Abre el diálogo de impresión con el informe maquetado; "Guardar como PDF" lo descarga. */
 export function exportPdf({ empresa, ruc, herramientas, markdown, documento }: PdfDoc) {
-  const body = renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm, remarkBr]} components={{ a: Link, td: Cell }}>{moveReferencesToEnd(markdown)}</ReactMarkdown>);
+  const body = renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm, remarkBr]} components={{ a: Link, td: Cell }}>{normalizeTables(moveReferencesToEnd(markdown))}</ReactMarkdown>);
   const date = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' });
   const meta = [ruc ? ['RUC', ruc] : null, ['Emitido', date], herramientas ? ['Análisis', herramientas] : null]
     .filter((x): x is string[] => !!x).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');

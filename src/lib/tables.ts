@@ -33,6 +33,8 @@ export function normalizeTables(md: string): string {
       if (!s.endsWith('|') || s.endsWith('\\|')) s += ' |';
       return s + ' |'.repeat(cols - n);
     };
+    /* La tabla necesita una línea en blanco antes del encabezado; si no, el título que la antecede se la come y todo queda como texto. */
+    if (out.length && out[out.length - 1].trim() && !isRow(out[out.length - 1])) out.push('');
     out.push(pad(l), `|${' --- |'.repeat(cols)}`, ...body.map(pad));
     i = j - 1;
   }
