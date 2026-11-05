@@ -9,6 +9,7 @@ import type { AgentMsg, Empresa, Work } from '../lib/types';
 import { download, slug } from '../lib/utils';
 import { buildItems, empresaInfo, fichaRows, lastReport, workspaceTabs } from '../lib/workspace';
 import { Icon } from './Icon';
+import { ExportMenu } from './ExportMenu';
 import { ReportBody } from './ReportBody';
 import { PlanView } from './PlanView';
 import { PestelView } from './PestelView';
@@ -120,7 +121,7 @@ export function WorkView({ work, emp }: { work: Work; emp: Empresa }) {
 }
 
 /* ---------------------------------------------------------------- informe en pestañas */
-function ReportPane({ chatId, msg, emp, animate }: { chatId: string; msg: AgentMsg; emp: Empresa; animate: boolean }) {
+function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: AgentMsg; emp: Empresa; animate: boolean; all: { pdf: () => void; md: () => void; copy: () => void; json?: () => void } }) {
   const { notice, body: text } = useMemo(() => splitNotice(moveReferencesToEnd(msg.text)), [msg.text]);
   const tabs = useMemo(() => workspaceTabs(text, emp, msg.meta?.estructura), [text, emp, msg.meta?.estructura]);
   const [active, setActive] = useState('');
@@ -198,9 +199,24 @@ function ReportPane({ chatId, msg, emp, animate }: { chatId: string; msg: AgentM
       <div className="flex-none border-b border-stone-200/90 bg-[var(--bg)] px-[clamp(12px,2vw,28px)] pt-3">
         <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-stone-500">
           <span>Sección {idx + 1} de {tabs.length} · <b className="text-stone-800">{cur.label}</b></span>
+          <span className="flex items-center gap-2">
+            <ExportMenu groups={[
+              { title: 'Esta sección', subtitle: docOf(cur)?.label, items: docOf(cur) ? [
+                { icon: 'file-text', label: 'PDF', hint: 'Imprimir o guardar como PDF', run: () => exportDoc(docOf(cur)!, 'pdf') },
+                { icon: 'download', label: 'Markdown', hint: 'Archivo .md', run: () => exportDoc(docOf(cur)!, 'md') },
+                { icon: 'copy', label: 'Copiar', hint: 'Al portapapeles', run: () => exportDoc(docOf(cur)!, 'copy') },
+              ] : [] },
+              { title: 'Informe completo', items: [
+                { icon: 'file-text', label: 'PDF', hint: 'Todas las secciones', run: all.pdf },
+                { icon: 'download', label: 'Markdown', hint: 'Archivo .md', run: all.md },
+                { icon: 'copy', label: 'Copiar', hint: 'Al portapapeles', run: all.copy },
+                ...(all.json ? [{ icon: 'download' as const, label: 'JSON', hint: 'Datos estructurados', run: all.json }] : []),
+              ] },
+            ]} />
           <span className="hidden gap-1 sm:flex">
             <button className="grid size-6 place-items-center rounded-lg border border-stone-200 bg-[var(--panel)] hover:bg-stone-100" onClick={() => go(idx - 1)} aria-label="Sección anterior" title="Anterior"><span className="[&_svg]:size-3.5 -rotate-90"><Icon name="arrow-up" /></span></button>
             <button className="grid size-6 place-items-center rounded-lg border border-stone-200 bg-[var(--panel)] hover:bg-stone-100" onClick={() => go(idx + 1)} aria-label="Sección siguiente" title="Siguiente"><span className="[&_svg]:size-3.5 rotate-90"><Icon name="arrow-up" /></span></button>
+          </span>
           </span>
         </div>
         <div className="flex gap-1.5 overflow-x-auto pb-3 [scrollbar-width:none]" role="tablist" aria-label="Secciones del informe" ref={bar}
@@ -233,14 +249,6 @@ function ReportPane({ chatId, msg, emp, animate }: { chatId: string; msg: AgentM
         ) : (
           <div className={`sec-wrap${items.length > 1 || stepped ? ' has-idx' : ''}`} key={cur.id}>
             <div className="sec">
-              {docOf(cur) && (
-                <div className="doc-bar" role="group" aria-label={`Exportar ${docOf(cur)!.label}`}>
-                  <span>Exportar {docOf(cur)!.label}</span>
-                  <button className="btn solid xs" onClick={() => exportDoc(docOf(cur)!, 'pdf')}><Icon name="file-text" />PDF</button>
-                  <button className="btn ghost xs" onClick={() => exportDoc(docOf(cur)!, 'md')}><Icon name="download" />Markdown</button>
-                  <button className="btn ghost xs" onClick={() => exportDoc(docOf(cur)!, 'copy')}><Icon name="copy" />Copiar</button>
-                </div>
-              )}
               {cur.id === 'empresa' && <EmpresaView emp={emp} md={cur.md} extra={tabs.filter((t) => t.id === 'foda' || t.id === 'interp').map((t) => t.md).join('\n')} />}
               {cur.id !== 'empresa' && cur.ficha && <Ficha e={emp} />}
               {cur.id !== 'empresa' && cur.md && (cur.id === 'pest' ? <PestelView md={cur.md} /> : cur.id === 'competitivo' ? <CompetitiveView md={cur.md} /> : cur.id === 'porter' ? <PorterView md={cur.md} /> : cur.id === 'bcg' ? <BcgView md={cur.md} /> : cur.id === 'kpi' ? <KpiView md={cur.md} /> : cur.id === 'tec' ? <TecnologiaView md={cur.md} /> : cur.id === 'fuentes' ? <ReferencesView md={cur.md} /> : cur.id === 'interp' ? <InterpretView md={cur.md} extra={tabs.find((t) => t.id === 'foda')?.md} /> : isDoc ? <PlanView md={cur.md} /> : <div className="md"><ReportBody md={cur.md} /></div>)}
@@ -292,6 +300,7 @@ export function Workspace() {
   const sub = [emp.ruc && `RUC ${emp.ruc}`, run && toolsLabel(run)].filter(Boolean).join(' · ');
   const md = report ? moveReferencesToEnd(report.text) : '';
   const copy = async () => { try { await navigator.clipboard.writeText(md); toast('Informe copiado.'); } catch { toast('No se pudo copiar.', true); } };
+  const json = () => download(`${slug(run?.nombre || title)}.json`, JSON.stringify({ empresa: { razon_social: emp.razon_social || run?.nombre, ruc: emp.ruc || run?.ruc, ...emp }, estructura: report?.meta?.estructura }, null, 2));
   const pdf = () => {
     const other = foreignRuc(md, run);
     if (other) return toast(`Este informe nombra otro RUC (${other}). No se exporta para no mezclar empresas; vuelve a generarlo.`, true, 7000);
@@ -306,11 +315,7 @@ export function Workspace() {
         <div className="ws-actions">
           {report && !working && (
             <>
-              <button className="btn solid xs" onClick={pdf} title="Descargar PDF" aria-label="Descargar PDF"><Icon name="file-text" /><span className="lbl">PDF</span></button>
-              <button className="btn ghost xs" onClick={() => download(`${slug(run?.nombre || title)}.md`, md)} title="Descargar Markdown" aria-label="Descargar Markdown"><Icon name="download" /><span className="lbl">Markdown</span></button>
-              <button className="btn ghost xs" onClick={copy} title="Copiar informe" aria-label="Copiar informe"><Icon name="copy" /><span className="lbl">Copiar</span></button>
-              {report.meta?.estructura && <button className="btn ghost xs" onClick={() => download(`${slug(run?.nombre || title)}.json`, JSON.stringify({ empresa: { razon_social: emp.razon_social || run?.nombre, ruc: emp.ruc || run?.ruc, ...emp }, estructura: report.meta!.estructura }, null, 2))} title="Descargar JSON" aria-label="Descargar JSON"><Icon name="download" /><span className="lbl">JSON</span></button>}
-              {run && <button className="btn ghost xs" onClick={() => regenerate(chat.id, report.id)} title="Regenerar informe" aria-label="Regenerar informe"><Icon name="refresh" /><span className="lbl">Regenerar</span></button>}
+              {run && <button className="btn ghost xs" onClick={() => regenerate(chat.id, report.id)} title="Volver a generar el informe" aria-label="Regenerar informe"><Icon name="refresh" /><span className="lbl">Regenerar</span></button>}
             </>
           )}
           <button className="btn ghost sm ws-chat-btn" onClick={() => setState({ chatPane: true, chatUnread: false })} aria-label="Mostrar el chat" title="Mostrar el chat"><Icon name="message" /><span className="lbl">Chat</span>{unread && <i className="unread" />}</button>
@@ -318,7 +323,7 @@ export function Workspace() {
       </header>
       <div className="ws-body">
         {working ? <WorkView work={working} emp={emp} />
-          : report ? <ReportPane key={report.id} chatId={chat.id} msg={report} emp={emp} animate={reveal === report.id} />
+          : report ? <ReportPane key={report.id} chatId={chat.id} msg={report} emp={emp} animate={reveal === report.id} all={{ pdf, md: () => download(`${slug(run?.nombre || title)}.md`, md), copy, json: report.meta?.estructura ? json : undefined }} />
           : <div className="idle"><Ficha e={emp} /><p>El análisis aún no tiene resultados. Cuando termine la investigación verás aquí el informe en pestañas.</p></div>}
       </div>
     </section>
