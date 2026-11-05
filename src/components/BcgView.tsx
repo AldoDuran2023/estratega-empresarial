@@ -30,6 +30,7 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
   const [focus, setFocus] = useState<BcgQuad | ''>('');
   const [view, setView] = useState<'list' | 'matrix'>('matrix');
   const [sel, setSel] = useState('');
+  const [tab, setTab] = useState<'map' | 'data' | 'dict'>('map');
   const [moved, setMoved] = useState<Record<string, BcgQuad>>({});
   /* Cuadrante efectivo: el del análisis, o el que el usuario prueba en el simulador. */
   const eq = (r: BcgRow): BcgQuad | '' => moved[r.name] ?? r.q;
@@ -50,18 +51,18 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
     const c = Q[q], us = of(q), on = focus === q, off = !!focus && !on;
     return (
       <div key={q} role="button" tabIndex={0} aria-pressed={on} aria-label={`Cuadrante ${c.title}: ${us.length} unidades`} onClick={() => setFocus(on ? '' : q)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setFocus(on ? '' : q))}
-        className={`bcg-in group cursor-pointer rounded-lg bg-[var(--panel)]/95 p-4 outline-none backdrop-blur-sm transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[#0096C7] sm:p-5 ${on ? 'z-10 scale-[1.02] shadow-xl' : off ? 'scale-[.98] opacity-40' : dim ? 'opacity-90 hover:opacity-100 hover:shadow-md' : 'shadow-sm hover:shadow-md'}`} style={{ borderTop: `3px solid ${c.color}`, animationDelay: `${i * 90}ms` }}>
+        className={`bcg-in group cursor-pointer rounded-lg bg-[var(--panel)]/95 p-3 outline-none backdrop-blur-sm transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[#0096C7] ${on ? 'z-10 scale-[1.02] shadow-xl' : off ? 'scale-[.98] opacity-40' : dim ? 'opacity-90 hover:opacity-100 hover:shadow-md' : 'shadow-sm hover:shadow-md'}`} style={{ borderTop: `3px solid ${c.color}`, animationDelay: `${i * 90}ms` }}>
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="grid size-9 flex-none place-items-center rounded-lg text-white " style={{ background: c.color }}><Ico d={c.icon} size={18} c="#fff" /></span>
-          <b className="flex-1 whitespace-nowrap font-[family-name:var(--display)] text-base">{c.title}</b>
+          <span className="grid size-8 flex-none place-items-center rounded-lg text-white " style={{ background: c.color }}><Ico d={c.icon} size={16} c="#fff" /></span>
+          <b className="flex-1 whitespace-nowrap font-[family-name:var(--display)] text-[15px]">{c.title} <span className="font-semibold text-stone-500">· {us.length}</span></b>
           <span className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider" style={{ background: c.tint, color: c.ink }}>{c.act}</span>
         </div>
-        <p className="m-0 mt-2.5 text-[13px] leading-snug text-stone-600">{c.def}</p>
-        <div className="mt-3 border-t-2 border-dashed border-stone-200 pt-3">
-          {us.length ? <ul className="m-0 grid list-none gap-1.5 p-0">{us.map((u) => (
+        <p className="m-0 mt-1.5 text-xs leading-snug text-stone-600" title={c.def}>{on ? c.def : c.def.length > 52 ? `${c.def.slice(0, 50)}…` : c.def}</p>
+        <div className="mt-2 border-t-2 border-dashed border-stone-200 pt-2">
+          {us.length ? <ul className="m-0 grid list-none gap-1 p-0">{us.map((u) => (
             <li key={`${u.name}-${q}`} className="bcg-pop">
               <button onClick={(e) => { e.stopPropagation(); setSel(sel === u.name ? '' : u.name); }} onMouseEnter={() => setHot(u.name)} onMouseLeave={() => setHot('')} aria-pressed={sel === u.name}
-                className={`flex w-full cursor-pointer items-center gap-2 rounded-lg bg-[var(--panel-2)] px-3 py-2 text-left text-sm ${sel === u.name || hot === u.name ? 'ring-2' : ''}`} style={{ ['--tw-ring-color' as string]: c.color }}>
+                className={`flex w-full cursor-pointer items-center gap-2 rounded-lg bg-[var(--panel-2)] px-2.5 py-1.5 text-left text-[13px] ${sel === u.name || hot === u.name ? 'ring-2' : ''}`} style={{ ['--tw-ring-color' as string]: c.color }}>
                 <i className="size-2.5 flex-none rounded-full" style={{ background: c.color }} /><b className="font-[family-name:var(--display)]">{u.name}</b>
                 {moved[u.name] && <span className="rounded-full bg-[#F59E0B]/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#B45309]">simulado</span>}
                 <span className="ml-auto text-xs font-semibold text-stone-500">{strat(u) || c.act}</span>
@@ -99,34 +100,31 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
   };
 
   return (
-    <section className="tw-iso @container my-4 space-y-5 text-[var(--text)]" aria-label="Matriz BCG">
-      <header className="space-y-3">
-        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-stone-500"><i className="size-2 rounded-full bg-[#0096C7]" />Portafolio estratégico · Boston Consulting Group Matrix</div>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="min-w-0 flex-[1_1_24rem]">
-            <h2 className="font-[family-name:var(--display)] text-2xl font-bold tracking-tight sm:text-3xl">Matriz BCG: clasificación y balance del portafolio</h2>
-            <p className="mt-1 max-w-3xl text-sm text-stone-600">Evaluación de las unidades estratégicas de negocio (UEN) según la tasa de crecimiento del mercado y su cuota relativa frente al mayor competidor.</p>
-          </div>
-          <button onClick={exportMd} className="flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--solid-bg)] px-4 py-2.5 font-[family-name:var(--display)] text-[13px] font-semibold text-[var(--solid-ink)] hover:bg-[var(--solid-hover)] active:scale-[.98]"><Ico d={I.dl} size={16} />Exportar</button>
+    <section className="tw-iso @container my-2 space-y-3 text-[var(--text)]" aria-label="Matriz BCG">
+      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-[1_1_20rem]">
+          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]">Portafolio estratégico · Matriz BCG</span>
+          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Clasificación y balance del portafolio</h2>
+          <p className="m-0 text-[13px] text-stone-600">Crecimiento del mercado frente a la cuota relativa de cada unidad estratégica (UEN).</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+          <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{rows.length} {rows.length === 1 ? 'UEN' : 'UENs'} · cobertura {Math.round((classified / rows.length) * 100)}%</span>
+          {star && <span className="rounded-full px-2.5 py-1 font-bold" style={{ background: Q.E.tint, color: Q.E.ink }}>★ Estrella: {star.name}</span>}
+          {quest && <span className="rounded-full px-2.5 py-1 font-bold" style={{ background: Q.I.tint, color: Q.I.ink }}>? Interrogación: {quest.name}</span>}
+          <button onClick={exportMd} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d={I.dl} size={14} />Exportar</button>
         </div>
       </header>
 
-      <div className="grid gap-4 @3xl:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)] @3xl:items-start">
-      <div className="grid grid-cols-1 content-start gap-3">
-        {([['E', star], ['I', quest]] as const).map(([q, u]) => { const c = Q[q]; return (
-          <div key={q} className={`${card} overflow-hidden`}>
-            <div className="h-1" style={{ background: c.color }} />
-            <div className="p-4"><div className="flex items-center justify-between gap-2"><span className={lbl}>Unidad {c.short.toLowerCase()}</span><span style={{ color: c.color }}><Ico d={c.icon} size={20} /></span></div>
-              <b className="mt-1 block font-[family-name:var(--display)] text-2xl">{u?.name ?? '—'}</b>
-              {u ? <><span className="mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider" style={{ background: c.tint, color: c.ink }}>{c.act}</span><p className="m-0 mt-1.5 text-xs text-stone-600">Cuota {u.cuota.replace(/\[Supuesto[^\]]*\]/i, '').trim().toLowerCase() || '—'} · {q === 'E' ? 'alto crecimiento' : 'potencial a definir'}</p></> : <p className="m-0 mt-1.5 text-xs text-stone-500">Sin unidad en este cuadrante.</p>}
-            </div>
-          </div>); })}
-        <div className={`${card} overflow-hidden`}><div className="h-1 bg-[#4edea3]" /><div className="p-4"><div className="flex items-center justify-between gap-2"><span className={lbl}>Balance de cartera</span><span className="text-[#10B981]"><Ico d={I.pie} size={20} /></span></div><b className="mt-1 block font-[family-name:var(--display)] text-2xl">{rows.length} {rows.length === 1 ? 'UEN' : 'UENs'}</b><p className="m-0 mt-1.5 text-xs text-stone-600">Cobertura {Math.round((classified / rows.length) * 100)}%{star ? ` · foco: ${star.name}` : ''}</p></div></div>
+      <div className="inline-flex gap-0.5 rounded-xl bg-[var(--panel-3)] p-0.5" role="tablist" aria-label="Vistas de la matriz BCG">
+        {([['map', 'Matriz'], ['data', 'Datos de las unidades'], ['dict', 'Dictamen por unidad']] as const).map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`cursor-pointer rounded-lg px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold transition-all ${tab === k ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500 hover:text-[var(--text)]'}`}>{l}</button>
+        ))}
       </div>
 
-      <div className={`${card} p-3 sm:p-4`}>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="m-0 font-[family-name:var(--display)] text-base font-bold">Clasificación de unidades</h3>
+      {tab === 'map' && (
+      <div className={`${card} p-3`}>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">Clasificación de unidades</h3>
           <div className="inline-flex gap-1 rounded-lg bg-[var(--panel-3)] p-1" role="group" aria-label="Forma de visualización">{([['list', 'Lista'], ['matrix', 'Matriz 2×2']] as const).map(([k, l]) => <button key={k} onClick={() => setView(k)} aria-pressed={view === k} className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold ${view === k ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500'}`}>{l}</button>)}</div>
         </div>
         {view === 'list' ? <div className="grid gap-3">{(['E', 'I', 'V', 'P'] as BcgQuad[]).map((q, i) => renderRow(q, i))}</div> : (
@@ -159,36 +157,37 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
           </div>
         )}
       </div>
+      )}
 
-      </div>
-
+      {tab === 'data' && (
       <div className={`${card} overflow-hidden`}>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[44rem] border-collapse text-sm">
+        <div>
+          <table className="w-full table-fixed border-collapse text-[13px]">
             <thead><tr className="bg-[var(--panel-2)] text-left">{['Unidad', '% de ingresos (APA)', 'Crecimiento del mercado (%) (APA)', 'Cuota relativa', 'Cuadrante', 'Estrategia sugerida'].map((h) => <th key={h} className="px-3 py-2.5 text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">{h}</th>)}</tr></thead>
             <tbody>{rows.map((r) => { const c = eq(r) ? Q[eq(r) as BcgQuad] : null; return (
               <tr key={r.name} onClick={() => setSel(sel === r.name ? '' : r.name)} onMouseEnter={() => setHot(r.name)} onMouseLeave={() => setHot('')} className={`cursor-pointer border-t border-stone-200 transition-colors ${hot === r.name || sel === r.name ? 'bg-[var(--panel-2)]' : ''}`}>
-                <td className="px-3 py-3 font-semibold"><span className="flex items-center gap-2"><i className="size-2.5 flex-none rounded-full" style={{ background: c?.color ?? '#94a3b8' }} />{r.name}</span></td>
-                <td className="whitespace-nowrap px-3 py-3 text-stone-600"><Cell t={r.ingresos} /></td>
-                <td className="whitespace-nowrap px-3 py-3 text-stone-600"><Cell t={r.crecimiento} /></td>
-                <td className="whitespace-nowrap px-3 py-3"><Cell t={r.cuota} /></td>
-                <td className="whitespace-nowrap px-3 py-3 font-semibold"><span className="inline-flex items-center gap-1.5">{c && <span style={{ color: c.color }}><Ico d={c.icon} size={15} /></span>}<Cell t={r.cuadrante} /></span></td>
-                <td className="px-3 py-3"><span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold" style={{ background: c?.tint ?? 'var(--panel-3)', color: c?.ink ?? 'var(--muted)' }}><Ico d={eq(r) === 'E' ? I.trend : I.tune} size={13} />{strat(r) || '—'}</span></td>
+                <td className="px-3 py-2 font-semibold"><span className="flex items-center gap-2"><i className="size-2.5 flex-none rounded-full" style={{ background: c?.color ?? '#94a3b8' }} />{r.name}</span></td>
+                <td className="px-3 py-2 text-stone-600"><Cell t={r.ingresos} /></td>
+                <td className="px-3 py-2 text-stone-600"><Cell t={r.crecimiento} /></td>
+                <td className="px-3 py-2"><Cell t={r.cuota} /></td>
+                <td className="px-3 py-2 font-semibold"><span className="inline-flex items-center gap-1.5">{c && <span style={{ color: c.color }}><Ico d={c.icon} size={15} /></span>}<Cell t={r.cuadrante} /></span></td>
+                <td className="px-3 py-2"><span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold" style={{ background: c?.tint ?? 'var(--panel-3)', color: c?.ink ?? 'var(--muted)' }}><Ico d={eq(r) === 'E' ? I.trend : I.tune} size={13} />{strat(r) || '—'}</span></td>
               </tr>); })}</tbody>
           </table>
         </div>
       </div>
+      )}
 
-      {b.note && <div className="flex items-start gap-2.5 rounded-xl bg-[var(--panel-2)] p-3.5 text-sm leading-snug text-stone-600"><span className="mt-0.5 flex-none"><Ico d={I.info} size={18} /></span><span>{b.note}</span></div>}
+      {tab === 'data' && b.note && <div className="flex items-start gap-2.5 rounded-xl bg-[var(--panel-2)] p-3.5 text-sm leading-snug text-stone-600"><span className="mt-0.5 flex-none"><Ico d={I.info} size={18} /></span><span>{b.note}</span></div>}
 
-      {rows.some((r) => eq(r)) && (
+      {tab === 'dict' && rows.some((r) => eq(r)) && (
         <div className="grid gap-3 @2xl:grid-cols-2">
           {rows.filter((r) => eq(r)).map((r) => { const q = eq(r) as BcgQuad, c = Q[q], sy = moved[r.name] ? '' : say(r); return (
-            <article key={r.name} onMouseEnter={() => setHot(r.name)} onMouseLeave={() => setHot('')} className={`${card} bcg-pop p-4 transition-all ${hot === r.name || sel === r.name ? 'shadow-md' : ''}`} style={{ borderLeft: `4px solid ${c.color}` }}>
+            <article key={r.name} onMouseEnter={() => setHot(r.name)} onMouseLeave={() => setHot('')} className={`${card} bcg-pop p-3 transition-all ${hot === r.name || sel === r.name ? 'shadow-md' : ''}`} style={{ borderLeft: `4px solid ${c.color}` }}>
               <div className="flex flex-wrap items-center gap-2"><span className="rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider" style={{ background: c.tint, color: c.ink }}>Cuadrante {c.short.toLowerCase()}</span><span className="ml-auto" style={{ color: c.color }}><Ico d={q === 'E' ? I.verified : I.info} size={20} /></span></div>
-              <h3 className="m-0 mt-2 font-[family-name:var(--display)] text-lg font-bold">UEN {r.name}</h3>
-              <p className="m-0 mt-1.5 text-sm leading-snug text-stone-600">{sy || c.def}</p>
-              <div className="mt-3 rounded-lg bg-[var(--panel-2)] p-3"><span className={lbl}>Acción clave</span><p className="m-0 mt-1 flex items-start gap-2 text-sm leading-snug"><span className="mt-0.5 flex-none" style={{ color: c.color }}><Ico d={I.check} size={16} /></span><span><b>{strat(r) || c.act}</b>{q === 'E' ? ': priorizar la inversión para sostener el crecimiento y el liderazgo.' : q === 'I' ? ': evaluar la viabilidad antes de decidir entre expandir o desinvertir.' : q === 'V' ? ': mantener la posición y aprovechar los fondos que genera.' : ': revisar la permanencia de la unidad y evaluar su salida.'}</span></p></div>
+              <h3 className="m-0 mt-1.5 font-[family-name:var(--display)] text-base font-bold">UEN {r.name}</h3>
+              <p className="m-0 mt-1 text-[13px] leading-snug text-stone-600">{sy || c.def}</p>
+              <div className="mt-2 rounded-lg bg-[var(--panel-2)] px-3 py-2"><span className={lbl}>Acción clave</span><p className="m-0 mt-1 flex items-start gap-2 text-sm leading-snug"><span className="mt-0.5 flex-none" style={{ color: c.color }}><Ico d={I.check} size={16} /></span><span><b>{strat(r) || c.act}</b>{q === 'E' ? ': priorizar la inversión para sostener el crecimiento y el liderazgo.' : q === 'I' ? ': evaluar la viabilidad antes de decidir entre expandir o desinvertir.' : q === 'V' ? ': mantener la posición y aprovechar los fondos que genera.' : ': revisar la permanencia de la unidad y evaluar su salida.'}</span></p></div>
             </article>); })}
         </div>
       )}
