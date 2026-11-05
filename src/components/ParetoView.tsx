@@ -48,6 +48,7 @@ const initials = (r: string) => (r.match(/\b[A-ZÁÉÍÓÚ]{2,5}\b/)?.[0] ?? r.s
 export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; plan: PlanRow[]; catalog: { id: string; tipo: string; estrategia: string }[] }) {
   const [hit, setHit] = useState('FO2');
   const [sel, setSel] = useState('');
+  const [tab, setTab] = useState<'chart' | 'plan'>('chart');
   const rows = useMemo(() => {
     const sum = pareto.reduce((s, r) => s + (r.score || 0), 0);
     const r = [...pareto].sort((x, y) => x.rank - y.rank).map((x) => ({ ...x, pct: isNaN(x.pct) ? (sum ? (x.score / sum) * 100 : 0) : x.pct }));
@@ -107,29 +108,33 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
   const refs = selRow?.p ? [...new Set((selRow.p.dependencia.toUpperCase().match(/\b(FO|FA|DO|DA)\s*-?\s*\d\b/g) ?? []).map((x) => x.replace(/[\s-]/g, '')))].filter((x) => x !== selRow.v.id) : [];
 
   return (
-    <section id="sec-pareto" className="tw-iso my-6 scroll-mt-4 space-y-5 text-[var(--text)]" aria-label="Análisis de Pareto 80/20">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-[1_1_30rem]">
-          <div className="mb-2 flex flex-wrap gap-2">
-            {[`Metodología Pareto 80/20`, `${nv} ${nv === 1 ? 'estrategia vital' : 'estrategias vitales'}`, `Cobertura ${cover}%`, years && `Horizonte ${years}`].filter(Boolean).map((c, i) => (
-              <span key={i} className={`rounded-full border px-2.5 py-0.5 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] ${i === 2 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700' : i === 0 ? 'border-[#0096C7]/30 bg-[#00B4D8]/10 text-[#0096C7]' : 'border-stone-300 text-stone-600'}`}>{c}</span>
-            ))}
-          </div>
-          <h2 className="font-[family-name:var(--display)] text-2xl font-bold tracking-tight sm:text-3xl">Análisis de Pareto 80/20</h2>
-          <p className="mt-1 max-w-3xl text-sm text-stone-600">{nv} de {r.length} estrategias ({r.length ? Math.round((nv / r.length) * 100) : 0}% del catálogo) concentran el {cover}% del puntaje: son las vitales y las que se calendarizan.</p>
+    <section id="sec-pareto" className="tw-iso my-2 scroll-mt-4 space-y-3 text-[var(--text)]" aria-label="Análisis de Pareto 80/20">
+      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0">
+          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]">Pareto 80/20{years ? ` · Horizonte ${years}` : ''}</span>
+          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Estrategias vitales</h2>
+          <p className="m-0 text-[13px] text-stone-600">{nv} de {r.length} estrategias ({r.length ? Math.round((nv / r.length) * 100) : 0}%) concentran el {cover}% del puntaje: son las que se calendarizan.</p>
         </div>
-        <button onClick={exportMd} className="flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--solid-bg)] px-4 py-2.5 font-[family-name:var(--display)] text-[13px] font-semibold text-[var(--solid-ink)] hover:bg-[var(--solid-hover)] active:scale-[.98]"><Ico d={I.dl} size={16} />Exportar hoja de ruta</button>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-700">{cover}% concentrado</span>
+          <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">Puntaje vital {vitalScore} de {sum}</span>
+          <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{r.length - nv} triviales · {Math.max(0, 100 - cover).toFixed(1).replace(/\.0$/, '')}%</span>
+          <span className="rounded-full bg-[var(--solid-bg)] px-2.5 py-1 text-[var(--solid-ink)]">{lever.toFixed(1)}x vs. reparto uniforme</span>
+          <button onClick={exportMd} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d={I.dl} size={14} />Exportar</button>
+        </div>
       </header>
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <div className={`${card} p-4`}><span className={lbl}>Concentración</span><div className="mt-1 flex items-center gap-1.5"><b className="font-[family-name:var(--display)] text-2xl text-[#0096C7]">{cover}%</b><span className="text-[#F59E0B]"><Ico d={I.bolt} size={18} /></span></div><p className="m-0 mt-0.5 text-xs text-stone-600">en {nv} estrategias</p></div>
-          <div className={`${card} p-4`}><span className={lbl}>Puntaje vital</span><b className="font-[family-name:var(--display)] text-2xl">{vitalScore}</b><span className="text-xs font-semibold text-stone-500"> de {sum}</span><span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-[var(--panel-3)]"><span className="block h-full rounded-full bg-[#10B981]" style={{ width: `${sum ? (vitalScore / sum) * 100 : 0}%` }} /></span></div>
-          <div className={`${card} p-4`}><span className={lbl}>Triviales</span><b className="font-[family-name:var(--display)] text-2xl">{r.length - nv}</b><p className="m-0 mt-0.5 text-xs text-stone-600">aportan {Math.max(0, 100 - cover).toFixed(1).replace(/\.0$/, '')}%</p></div>
-          <div className="rounded-2xl bg-[#131b2e] p-4 text-white shadow-lg"><span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[#7c839b]">Eficiencia</span><b className="font-[family-name:var(--display)] text-2xl text-white">{lever.toFixed(1)}x</b><p className="m-0 mt-0.5 text-xs text-white/70">vs. reparto uniforme</p></div>
+      {plan.length > 0 && (
+        <div className="inline-flex gap-0.5 rounded-xl bg-[var(--panel-3)] p-0.5" role="tablist" aria-label="Vistas de Pareto">
+          {([['chart', 'Diagrama de Pareto'], ['plan', 'Cronograma de vitales']] as const).map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`cursor-pointer rounded-lg px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold transition-all ${tab === k ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500 hover:text-[var(--text)]'}`}>{l}</button>
+          ))}
         </div>
+      )}
 
-        <div className={`${card} p-4 sm:p-5`}>
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+      {(tab === 'chart' || !plan.length) && (
+        <div className={`${card} p-3 sm:p-4`}>
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2"><h3 className="font-[family-name:var(--display)] text-base font-bold">Diagrama de Pareto</h3><span className="rounded-full bg-[#0096C7]/10 px-2 py-0.5 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-wider text-[#0096C7]">Vitales vs. triviales</span></div>
             <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-stone-600">
               <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-[#0096C7]" />Individual %</span>
@@ -137,7 +142,7 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
               <span className="flex items-center gap-1.5"><i className="w-3.5 border-t-2 border-dashed border-[#EF4444]" />80%</span>
             </div>
           </div>
-          <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full stroke-none" role="img" aria-label={`Pareto: ${nv} estrategias vitales concentran ${cover}% del impacto`}>
+          <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block h-auto max-h-72 w-full stroke-none" role="img" aria-label={`Pareto: ${nv} estrategias vitales concentran ${cover}% del impacto`}>
             <defs><linearGradient id="vb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0096C7" /><stop offset="1" stopColor="#0369a1" /></linearGradient></defs>
             {[0, 25, 50, 75, 100].map((g) => <g key={g}><line x1={L} x2={W - R} y1={yR(g)} y2={yR(g)} style={{ stroke: 'var(--line)' }} strokeWidth="1" /><text x={W - R + 8} y={yR(g) + 4} fontSize="12" style={{ fill: 'var(--faint)' }}>{g}%</text><text x={L - 8} y={yL((g / 100) * maxP) + 4} fontSize="12" textAnchor="end" style={{ fill: 'var(--faint)' }}>{Math.round((g / 100) * maxP)}%</text></g>)}
             <rect x={L} y={T} width={bw * nv} height={H - T - B} fill="#0096C7" opacity=".08" />
@@ -150,9 +155,10 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
           </svg>
                   <p className="m-0 mt-1 text-xs text-stone-500">Pasa el cursor sobre una barra para ver su puntaje y % acumulado.</p>
         </div>
+      )}
 
 
-      {plan.length > 0 && selRow && (
+      {plan.length > 0 && selRow && tab === 'plan' && (
         <div id="cronograma" className={`${card} scroll-mt-4 overflow-hidden`}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-3 sm:px-5">
             <div className="flex items-center gap-2"><h3 className="font-[family-name:var(--display)] text-lg font-bold">Cronograma de estrategias vitales</h3>{years && <span className="rounded-full bg-[#0096C7]/10 px-2.5 py-0.5 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-wider text-[#0096C7]">{years}</span>}</div>
@@ -235,7 +241,7 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#131b2e] px-5 py-4 text-white shadow-lg">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#131b2e] px-4 py-2.5 text-white shadow-md">
         <div className="min-w-0 flex-[1_1_22rem]"><span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[#7c839b]">Dictamen de despliegue</span><p className="m-0 mt-0.5 text-sm leading-snug text-white">{nv} {nv === 1 ? 'estrategia vital' : 'estrategias vitales'} ({vitals.map((v) => fmtId(v.id)).join(', ')}) concentran el {cover}% del impacto; el resto queda en seguimiento.</p></div>
       </div>
     </section>

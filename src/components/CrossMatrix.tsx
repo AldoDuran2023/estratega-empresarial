@@ -49,45 +49,47 @@ function parseSwot(raw = ''): SwotItem[] {
 }
 const impactColor = (v?: string) => (/cr[ií]tico/i.test(v ?? '') ? '#DC2626' : /alto/i.test(v ?? '') ? '#F97316' : '#10B981');
 
-function Medal({ l, c }: { l: string; c: string }) {
-  return <span className="grid size-9 flex-none place-items-center rounded-full font-[family-name:var(--display)] text-base font-bold text-white" style={{ background: c }}>{l}</span>;
-}
-
 /** Encabezado de eje: solo identifica la fila o columna; el detalle de cada factor está en la matriz FODA. */
 function AxisHead({ axis, count, hot }: { axis: 'O' | 'A' | 'F' | 'D'; count: number; hot: string }) {
   const a = AX[axis], on = hot.startsWith(axis);
   return (
-    <div className={`flex h-full items-center gap-3 rounded-2xl border border-stone-200 border-l-4 bg-[var(--panel)] px-4 py-3 shadow-sm transition-all ${on ? 'scale-[1.02] shadow-md ring-2' : ''}`} style={{ borderLeftColor: a.color, ['--tw-ring-color' as string]: a.color }}>
-      <Medal l={axis} c={a.color} />
-      <h4 className="m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-lg font-bold" style={{ color: a.color }}>{a.name}</h4>
-      {count > 0 && <span className="rounded-full bg-[var(--panel-2)] px-2 py-0.5 text-xs font-bold text-stone-500" title={`${count} factores en la matriz FODA`}>{count}</span>}
+    <div className={`flex items-center gap-2 rounded-xl border border-stone-200 border-l-4 bg-[var(--panel)] px-3 py-1.5 transition-all ${on ? 'shadow-md ring-2' : ''}`} style={{ borderLeftColor: a.color, ['--tw-ring-color' as string]: a.color }}>
+      <span className="grid size-6 flex-none place-items-center rounded-full text-xs font-bold text-white" style={{ background: a.color }}>{axis}</span>
+      <h4 className="m-0 min-w-0 flex-1 truncate font-[family-name:var(--display)] text-sm font-bold" style={{ color: a.color }}>{a.name}</h4>
+      {count > 0 && <span className="rounded-full bg-[var(--panel-2)] px-1.5 text-xs font-bold text-stone-500" title={`${count} factores en la matriz FODA`}>{count}</span>}
     </div>
   );
 }
 
 function Initiative({ it, color, lookup, onHot }: { it: Item; color: string; lookup: Record<string, string>; onHot: (r: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const found = it.refs.filter((r) => lookup[r]);
+  const more = !!it.body || found.length > 0;
   const internal = it.refs.filter((r) => /^[FD]/.test(r)), external = it.refs.filter((r) => /^[OA]/.test(r));
   const chip = (r: string, i: number) => (
     <span key={i} tabIndex={0} title={lookup[r] ? `${r}: ${lookup[r]}` : r} onMouseEnter={() => onHot(r)} onMouseLeave={() => onHot('')} onFocus={() => onHot(r)} onBlur={() => onHot('')}
-      className="cursor-help rounded-full border border-stone-300 bg-[var(--panel)] px-2.5 py-0.5 text-xs font-bold text-stone-700 hover:border-[#0096C7] hover:text-[#0096C7]">{r}</span>
+      className="cursor-help rounded-full border border-stone-300 bg-[var(--panel)] px-1.5 text-[11px] font-bold text-stone-700 hover:border-[#0096C7] hover:text-[#0096C7]">{r}</span>
   );
   return (
-    <article className="rounded-xl bg-[var(--panel-2)] p-4 transition-colors hover:bg-[var(--panel-3)] sm:p-5">
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex-none rounded-md px-2 py-1 font-mono text-xs font-bold text-white" style={{ background: color }}>{it.id}</span>
-        <h5 className="m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-base font-bold leading-snug sm:text-[17px]">{it.title}</h5>
+    <article className="rounded-lg bg-[var(--panel-2)] px-3 py-2 transition-colors hover:bg-[var(--panel-3)]">
+      <button type="button" aria-expanded={open} disabled={!more} onClick={() => setOpen((o) => !o)} className="flex w-full enabled:cursor-pointer items-start gap-2.5 border-0 bg-transparent p-0 text-left text-inherit">
+        <span className="mt-0.5 flex-none rounded px-1.5 py-px font-mono text-[11px] font-bold text-white" style={{ background: color }}>{it.id}</span>
+        <h5 className={`m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-[13.5px] font-bold leading-snug ${open ? '' : 'line-clamp-2'}`}>{it.title}</h5>
+        {more && <span className="flex-none text-xs text-stone-500" aria-hidden="true">{open ? '▴' : '▾'}</span>}
+      </button>
+      <div className="mt-1 flex flex-wrap items-center gap-1 pl-9 text-[11px] text-stone-500">
+        {internal.map(chip)}{internal.length > 0 && external.length > 0 && <span className="font-bold">×</span>}{external.map(chip)}
+        {it.impact && <span className="ml-1 flex items-center gap-1 font-bold text-stone-600"><i className="size-2 rounded-full" style={{ background: impactColor(it.impact) }} />{it.impact.toLowerCase()}</span>}
+        {it.horizon && <span className="font-bold text-stone-600">{it.horizon}</span>}
       </div>
-      {it.body && <div className="mt-2.5 text-[15px] leading-relaxed text-stone-700 [&_p]:m-0"><Markdown text={it.body} /></div>}
-      {it.refs.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-stone-500">
-          <span className="font-semibold">Combina</span>
-          {internal.map(chip)}{internal.length > 0 && external.length > 0 && <span className="font-bold">×</span>}{external.map(chip)}
-        </div>
-      )}
-      {(it.impact || it.horizon) && (
-        <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-stone-200 pt-2.5 text-xs font-bold text-stone-600">
-          {it.impact && <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-full" style={{ background: impactColor(it.impact) }} />Impacto {it.impact.toLowerCase()}</span>}
-          {it.horizon && <span>Horizonte {it.horizon}</span>}
+      {open && more && (
+        <div className="mt-1.5 grid gap-1.5 pl-9 text-[13px] leading-snug text-stone-700">
+          {it.body && <div className="[&_p]:m-0"><Markdown text={it.body} /></div>}
+          {found.length > 0 && (
+            <ul className="m-0 grid list-none gap-1 p-0">
+              {found.map((r) => <li key={r} className="flex gap-2"><b className="flex-none rounded border border-stone-300 bg-[var(--panel)] px-1.5 text-[11px] leading-5">{r}</b><span>{lookup[r]}</span></li>)}
+            </ul>
+          )}
         </div>
       )}
     </article>
@@ -108,18 +110,16 @@ export function CrossMatrix({ cells, swot, active }: { cells: Record<string, str
   const quad = (k: K) => {
     const q = Q[k], on = flt === k, dim = !!flt && !on;
     return (
-      <section key={k} className={`flex min-w-0 flex-col rounded-2xl border border-stone-200 border-t-[3px] bg-[var(--panel)] p-4 shadow-sm transition-all duration-300 sm:p-5 ${on ? 'scale-[1.01] ring-2 ring-[#0096C7]' : dim ? 'scale-[.99] opacity-35' : ''}`} style={{ borderTopColor: q.color }}>
-        <header className="mb-3 flex flex-wrap items-center gap-2.5">
-          <span className="grid size-10 flex-none place-items-center rounded-full" style={{ background: q.tint, color: q.color }}><Ico d={q.icon} size={20} /></span>
+      <section key={k} className={`flex min-w-0 flex-col rounded-xl border border-stone-200 border-t-[3px] bg-[var(--panel)] p-3 shadow-sm transition-all duration-300 ${on ? 'ring-2 ring-[#0096C7]' : dim ? 'opacity-35' : ''}`} style={{ borderTopColor: q.color }}>
+        <header className="mb-2 flex flex-wrap items-center gap-2">
+          <span className="grid size-8 flex-none place-items-center rounded-full" style={{ background: q.tint, color: q.color }}><Ico d={q.icon} size={18} /></span>
           <div className="min-w-0 flex-1">
-            <h4 className="m-0 font-[family-name:var(--display)] text-lg font-bold">{k} · {q.name}</h4>
-            <small className="text-xs font-semibold text-stone-500">Estrategias {q.kind.toLowerCase()}</small>
+            <h4 className="m-0 font-[family-name:var(--display)] text-[15px] font-bold leading-tight">{k} · {q.name}</h4>
+            <small className="text-[11px] font-semibold text-stone-500">{q.kind} · {q.vector}</small>
           </div>
-          <span className="rounded-full px-2.5 py-0.5 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-wider" style={{ background: q.tint, color: q.ink }}>{q.badge}</span>
-          {act === k && <span className="rounded-full bg-[var(--solid-bg)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--solid-ink)]">Posición de la empresa</span>}
+                    {act === k && <span className="rounded-full bg-[var(--solid-bg)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--solid-ink)]">Posición de la empresa</span>}
         </header>
-        <div className="grid flex-1 content-start gap-3">{data[k].map((it, i) => <Initiative key={i} it={it} color={q.color} lookup={lookup} onHot={setHot} />)}</div>
-        <footer className="mt-3 text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Vector rector · <span style={{ color: q.ink }}>{q.vector}</span></footer>
+        <div className="grid flex-1 content-start gap-1.5">{data[k].map((it, i) => <Initiative key={i} it={it} color={q.color} lookup={lookup} onHot={setHot} />)}</div>
       </section>
     );
   };
@@ -130,88 +130,44 @@ export function CrossMatrix({ cells, swot, active }: { cells: Record<string, str
   };
 
   return (
-    <section id="sec-cruzada" className="tw-iso my-6 scroll-mt-4 space-y-6 text-[var(--text)]" aria-label="Matriz cruzada FODA">
-      <header className="flex flex-wrap items-start justify-between gap-5">
-        <div className="min-w-0 flex-1" style={{ minWidth: 260 }}>
-          <div className="flex flex-wrap gap-2">
-            <span className="rounded-full border border-[#0096C7]/30 bg-[#00B4D8]/10 px-3 py-1 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]">TOWS Strategic Matrix</span>
-            <span className="rounded-full border border-stone-300 px-3 py-1 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-600">Intersección ortogonal 2×2</span>
-            <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-emerald-700"><i className="size-2 animate-pulse rounded-full bg-emerald-500" />{total} iniciativas activas</span>
-          </div>
-          <h2 className="mt-3 font-[family-name:var(--display)] text-3xl font-bold tracking-tight sm:text-4xl">Matriz cruzada FODA</h2>
-          <p className="mt-1 max-w-2xl text-sm text-stone-600">Cada estrategia cruza un factor interno (fortaleza o debilidad) con uno externo (oportunidad o amenaza) para definir la respuesta ofensiva, defensiva, adaptativa o de supervivencia.</p>
+    <section id="sec-cruzada" className="tw-iso my-2 scroll-mt-4 space-y-3 text-[var(--text)]" aria-label="Matriz cruzada FODA">
+      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0">
+          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]">TOWS · cada estrategia cruza un factor interno con uno externo</span>
+          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Matriz cruzada FODA</h2>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="rounded-2xl border border-stone-200 bg-[var(--panel)] px-4 py-2.5 shadow-sm"><small className="block text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Cuadrante rector</small><b className="font-[family-name:var(--display)] text-lg" style={{ color: Q[lead].color }}>{lead} · {Q[lead].name}</b></div>
-          <button onClick={exportTows} className="flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--solid-bg)] px-4 py-2.5 font-[family-name:var(--display)] text-[13px] font-semibold text-[var(--solid-ink)] hover:bg-[var(--solid-hover)] active:scale-[.98]"><Ico d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" size={16} />Exportar TOWS</button>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+          <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{total} estrategias</span>
+          <span className="rounded-full px-2.5 py-1 font-bold" style={{ background: Q[lead].tint, color: Q[lead].ink }}>Rector: {lead} · {Q[lead].name}</span>
+          <div className="inline-flex gap-0.5 rounded-full bg-[var(--panel-3)] p-0.5" role="group" aria-label="Filtro de estrategias">
+            {(['', 'FO', 'FA', 'DO', 'DA'] as const).map((k) => (
+              <button key={k || 'all'} onClick={() => setFlt(k)} aria-pressed={flt === k} className={`cursor-pointer rounded-full px-2.5 py-0.5 font-bold transition-all ${flt === k ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500 hover:text-[var(--text)]'}`} style={flt === k && k ? { color: Q[k].color } : undefined}>{k || 'Todos'}</button>
+            ))}
+          </div>
+          <button onClick={exportTows} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" size={14} />Exportar</button>
         </div>
       </header>
 
-      <div className="sticky top-[var(--step-h,0px)] z-20 -mx-1 flex flex-wrap items-center gap-3 bg-[var(--bg)]/90 px-1 py-2 backdrop-blur"><div className="inline-flex flex-wrap gap-1 rounded-xl bg-[var(--panel-3)] p-1" role="group" aria-label="Filtro de estrategias">
-        {(['', 'FO', 'FA', 'DO', 'DA'] as const).map((k) => (
-          <button key={k || 'all'} onClick={() => setFlt(k)} aria-pressed={flt === k}
-            className={`cursor-pointer rounded-lg px-4 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold transition-all ${flt === k ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500 hover:text-[var(--text)]'}`}
-            style={flt === k && k ? { color: Q[k].color } : undefined}>{k || 'Todos'}</button>
-        ))}
-      </div><span className="text-xs text-stone-500">Pasa el cursor sobre F1, O2… para ver y resaltar el factor.</span></div>
+      <div className="grid gap-2 lg:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="hidden lg:block" />
+        <AxisHead axis="O" count={sw.O.length} hot={hot} />
+        <AxisHead axis="A" count={sw.A.length} hot={hot} />
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">
-        {(['F', 'D', 'O', 'A'] as const).map((a) => (
-          <div key={a} className="flex items-center gap-3 rounded-2xl border border-stone-200 bg-[var(--panel)] p-4 shadow-sm">
-            <Medal l={a} c={AX[a].color} />
-            <div><small className="block text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">{AX[a].name}</small><b className="font-[family-name:var(--display)] text-xl">{sw[a].length || '—'}</b></div>
-          </div>
-        ))}
-        <div className="col-span-2 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#0F172A] to-[#0369a1] p-4 text-white shadow-md md:col-span-4 lg:col-span-1">
-          <div><small className="block text-[11px] font-bold uppercase tracking-[.1em] text-white/70">Estatus general</small><b className="font-[family-name:var(--display)] text-lg text-white">{Q[lead].kind}</b></div>
-        </div>
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-[minmax(220px,260px)_minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="hidden flex-col justify-center rounded-2xl border border-dashed border-stone-300 p-4 lg:flex">
-          <small className="block text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Eje X · Externo</small>
-          <b className="mb-3 block font-[family-name:var(--display)] text-base">Oportunidades · Amenazas</b>
-          <small className="block text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Eje Y · Interno</small>
-          <b className="block font-[family-name:var(--display)] text-base">Fortalezas · Debilidades</b>
-        </div>
-        <div><AxisHead axis="O" count={sw.O.length} hot={hot} /></div>
-        <div><AxisHead axis="A" count={sw.A.length} hot={hot} /></div>
-
-        <div><AxisHead axis="F" count={sw.F.length} hot={hot} /></div>
+        <div className="hidden lg:block"><AxisHead axis="F" count={sw.F.length} hot={hot} /></div>
         {quad('FO')}
         {quad('FA')}
 
-        <div><AxisHead axis="D" count={sw.D.length} hot={hot} /></div>
+        <div className="hidden lg:block"><AxisHead axis="D" count={sw.D.length} hot={hot} /></div>
         {quad('DO')}
         {quad('DA')}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-4 rounded-2xl border border-stone-200 bg-[var(--panel)] p-5 shadow-sm lg:col-span-8">
-          <h3 className="m-0 font-[family-name:var(--display)] text-lg font-bold">Balance de iniciativas TOWS</h3>
-          <div className="flex h-4 overflow-hidden rounded-full bg-[var(--panel-3)]" role="img" aria-label="Distribución de iniciativas por tipo de estrategia">
-            {(Object.keys(Q) as K[]).map((k) => <span key={k} className="h-full transition-all duration-500" style={{ width: `${pct(k)}%`, background: Q[k].color }} title={`${k} ${pct(k)}%`} />)}
-          </div>
-          <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] font-semibold text-stone-600">
-            {(Object.keys(Q) as K[]).map((k) => <span key={k} className="flex items-center gap-1.5"><i className="size-2.5 rounded-full" style={{ background: Q[k].color }} />{Q[k].kind} {pct(k)}%</span>)}
-          </div>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {([['Iniciativas', total], ['Ofensivas FO', data.FO.length], ['Defensivas FA', data.FA.length], ['Adaptativas + supervivencia', data.DO.length + data.DA.length]] as [string, number][]).map(([l, v]) => (
-              <div key={l} className="rounded-xl bg-[var(--panel-2)] p-3"><small className="block text-[11px] font-bold uppercase tracking-[.08em] text-stone-500">{l}</small><b className="font-[family-name:var(--display)] text-2xl">{v}</b></div>
-            ))}
-          </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-stone-200 bg-[var(--panel)] px-3 py-2 text-xs font-semibold text-stone-600">
+        <div className="flex h-2.5 min-w-40 flex-[1_1_12rem] overflow-hidden rounded-full bg-[var(--panel-3)]" role="img" aria-label="Distribución de estrategias por tipo">
+          {(Object.keys(Q) as K[]).map((k) => <span key={k} className="h-full" style={{ width: `${pct(k)}%`, background: Q[k].color }} title={`${k} ${pct(k)}%`} />)}
         </div>
-        <aside className="rounded-2xl bg-[#131b2e] p-5 text-white shadow-lg lg:col-span-4">
-          <small className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[#7c839b]">Dictamen ejecutivo</small>
-          <h3 className="mb-2 mt-1 font-[family-name:var(--display)] text-xl font-bold text-white">{act ? `Posición ${act} · ${Q[act].name}` : `Prioridad ${lead} · ${Q[lead].name}`}</h3>
-          <p className="m-0 text-sm leading-relaxed text-white/80">{act ? `La empresa se ubica en el cuadrante de estrategias ${Q[act].kind.toLowerCase()}.` : `El cuadrante con más iniciativas es el de estrategias ${Q[lead].kind.toLowerCase()}.`}</p>
-          {data[lead][0] && (
-            <div className="mt-4 rounded-xl bg-white/10 p-3">
-              <small className="block text-[11px] font-bold uppercase tracking-[.1em] text-[#5dcafd]">Iniciativa prioritaria</small>
-              <b className="text-sm text-white"><span className="font-mono">{data[lead][0].id}</span> · {data[lead][0].title}</b>
-            </div>
-          )}
-        </aside>
+        {(Object.keys(Q) as K[]).map((k) => <span key={k} className="flex items-center gap-1.5"><i className="size-2 rounded-full" style={{ background: Q[k].color }} />{Q[k].kind} {data[k].length}</span>)}
+        {data[lead][0] && <span className="ml-auto min-w-0 truncate text-stone-700"><b>Prioritaria:</b> <span className="font-mono">{data[lead][0].id}</span> · {data[lead][0].title}</span>}
       </div>
     </section>
   );

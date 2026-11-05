@@ -43,18 +43,18 @@ export function SectionStepper({ panels }: { panels: StepPanel[] }) {
 
   return (
     <div ref={top} className="scroll-mt-2">
-      <div className="step-mini mb-1 flex items-center gap-3 rounded-xl border border-stone-200 bg-[var(--panel)] px-3 py-2 text-[13px]">
+      <div className="step-mini mb-1 flex items-center gap-3 rounded-xl border border-stone-200 bg-[var(--panel)] px-3 py-1.5 text-[13px]">
         <span className="font-bold text-stone-500">Paso {shown + 1} de {n}</span>
         <span className="flex min-w-0 flex-1 items-center gap-1" aria-hidden="true">{panels.map((p, i) => <i key={p.key} className="h-1.5 flex-1 rounded-full transition-colors" style={{ background: i <= shown ? cur.color : 'var(--panel-3)' }} />)}</span>
         <b className="hidden truncate sm:block" style={{ color: cur.color }}>{cur.title}</b>
       </div>
 
-      <div key={cur.key} className={`${anim} pt-2`} role="tabpanel" aria-label={cur.title}>{cur.node}</div>
+      <div key={cur.key} className={`${anim} pt-1`} role="tabpanel" aria-label={cur.title}>{cur.node}</div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
-        {prev ? <button onClick={() => go(shown - 1)} className="flex cursor-pointer items-center gap-2 rounded-lg border border-stone-300 px-4 py-2.5 font-[family-name:var(--display)] text-[13px] font-semibold hover:bg-[var(--panel-2)]"><span className="rotate-180"><Ico d="M5 12h14m0 0-6-6m6 6-6 6" size={16} /></span>{prev.title}</button> : <span />}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-3">
+        {prev ? <button onClick={() => go(shown - 1)} className="flex cursor-pointer items-center gap-2 rounded-lg border border-stone-300 px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold hover:bg-[var(--panel-2)]"><span className="rotate-180"><Ico d="M5 12h14m0 0-6-6m6 6-6 6" size={16} /></span>{prev.title}</button> : <span />}
         <span className="text-xs font-semibold text-stone-500">{shown + 1} de {n}</span>
-        {next ? <button onClick={() => go(shown + 1)} className="flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2.5 font-[family-name:var(--display)] text-[13px] font-semibold text-white transition-all hover:brightness-110 active:scale-[.98]" style={{ background: next.color }}>Siguiente: {next.title}<Ico d="M5 12h14m0 0-6-6m6 6-6 6" size={16} c="#fff" /></button> : <span />}
+        {next ? <button onClick={() => go(shown + 1)} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold text-white transition-all hover:brightness-110 active:scale-[.98]" style={{ background: next.color }}>Siguiente: {next.title}<Ico d="M5 12h14m0 0-6-6m6 6-6 6" size={16} c="#fff" /></button> : <span />}
       </div>
     </div>
   );
