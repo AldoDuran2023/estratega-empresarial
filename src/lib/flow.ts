@@ -97,6 +97,24 @@ const URL_RE = /\bhttps?:\/\/[^\s,;]+|\bwww\.[^\s,;]+/i;
 const normUrl = (u: string) => { const t = u.trim().replace(/[).,;]+$/, ''); return /^https?:\/\//i.test(t) ? t : t ? `https://${t}` : ''; };
 const validUrl = (u: string) => { try { return /\.[a-z]{2,}$/i.test(new URL(normUrl(u)).hostname); } catch { return false; } };
 
+/** Quita órdenes de relleno ("analiza esta empresa X") para que al buscador llegue solo el nombre. */
+const cleanName = (t: string) => t
+  .replace(/^\s*(por favor[, ]*)?(quiero\s+|necesito\s+|puedes\s+|podr[ií]as\s+)?(analiza(r|me)?|estudia(r)?|investiga(r)?|busca(r)?|haz(me)? (un )?an[aá]lisis (de|a))\s+((a|de|sobre)\s+)?((la|el|esta|este)\s+)?(empresa|compa[nñ][ií]a|instituci[oó]n|organizaci[oó]n)?\s*(llamada\s+|de nombre\s+)?/i, '')
+  .replace(/\s+/g, ' ').trim();
+
+/** Inicio desde el formulario: nombre y sitio explícitos, sin interpretar texto libre. */
+export async function startFromForm(nombreRaw: string, sitioRaw: string, buscar = false) {
+  if (getState().sending) return;
+  const nombre = cleanName(nombreRaw);
+  const sitio = sitioRaw.trim() ? normUrl(sitioRaw) : '';
+  if (!buscar && (nombre.length < 2 || !validUrl(sitio))) return toast('Indica el nombre de la empresa y la URL de su sitio web.', true);
+  if (buscar && nombre.length < 2 && !validUrl(sitio)) return toast('Escribe al menos el nombre de la empresa o la URL de su sitio.', true);
+  const c = ensureChat();
+  patchChat(c.id, { flow: { entrada: nombre, analysis: c.flow.analysis } });
+  addMsg(c.id, { role: 'user', text: [nombre, validUrl(sitio) ? sitio : ''].filter(Boolean).join(' · ') });
+  await identifyCompany(c.id, nombre, validUrl(sitio) ? sitio : '', []);
+}
+
 export async function submit() {
   const s = getState();
   if (s.sending) return;
@@ -126,7 +144,7 @@ export async function submit() {
   /* Sin documentos, el nombre y la URL del sitio son obligatorios. */
   const enTexto = text.match(URL_RE)?.[0] ?? '';
   const sitio = urls[0] ? normUrl(urls[0]) : enTexto ? normUrl(enTexto) : '';
-  const nombre = text.replace(URL_RE, '').replace(/\s+/g, ' ').trim();
+  const nombre = cleanName(text.replace(URL_RE, ''));
   const falta: AskMsg['data']['falta'] = [];
   if (nombre.length < 2) falta.push('nombre');
   if (!sitio || !validUrl(sitio)) falta.push('sitio');

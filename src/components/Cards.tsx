@@ -38,7 +38,7 @@ function CompanyCard({ chatId, m }: { chatId: string; m: CompanyMsg }) {
         );
       })}
       <div className="card-foot">
-        <button className="btn solid sm" disabled={done} onClick={() => onCardAct(chatId, m, 'more')}><Icon name="search" />{done && m.choice === -2 ? 'Buscando otras…' : 'No es, seguir buscando'}</button>
+        <button className="btn ghost sm" disabled={done} onClick={() => onCardAct(chatId, m, 'more')}><Icon name="search" />{done && m.choice === -2 ? 'Buscando otras…' : 'No es, seguir buscando'}</button>
         <button className="btn ghost sm" disabled={done} onClick={() => onCardAct(chatId, m, 'reject')}><Icon name="close" />{rejected ? 'Descartada' : 'Cancelar'}</button>
         <a className="link" href={d.verificar_url || SUNAT} target="_blank" rel="noopener noreferrer">Verificar en SUNAT <Icon name="external" /></a>
       </div>

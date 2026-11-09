@@ -48,7 +48,7 @@ export function MessageView({ chatId, m }: { chatId: string; m: Msg }) {
           <Icon name="check-circle" />
           <div>
             <b>Informe listo</b>
-            <small>{nSec} {nSec === 1 ? 'sección' : 'secciones'} en el panel de análisis. Puedes seguir preguntando aquí.</small>
+            <small>{nSec} {nSec === 1 ? 'sección' : 'secciones'} en el panel de análisis. Para analizar otra empresa, usa «Otra empresa».</small>
             <button className="btn ghost sm" onClick={() => setState({ chatPane: false })}>Ver informe</button>
           </div>
         </div>

@@ -54,7 +54,7 @@ export function Topbar({ dark }: { dark: boolean }) {
         <span className="dot-home" aria-hidden="true" />
         {has && <button className="btn ghost sm" onClick={newChat} title="Analizar otra empresa"><Icon name="plus" /><span className="lbl">Otra empresa</span></button>}
         {has && <button className="btn ghost sm" onClick={exportChat} title="Descargar la conversación en Markdown"><Icon name="download" /><span className="lbl">Conversación</span></button>}
-        {has && <button className="btn solid sm" onClick={exportPdfChat} title="Descargar el informe en PDF"><Icon name="file-text" /><span className="lbl">Informe PDF</span></button>}
+        {has && !!chat && companyReports(chat).length > 0 && <button className="btn solid sm" onClick={exportPdfChat} title="Descargar el informe en PDF"><Icon name="file-text" /><span className="lbl">Informe PDF</span></button>}
         <ThemeButton dark={dark} />
         <button className="icon-btn tb-close" onClick={() => setState({ chatPane: false })} aria-label="Ocultar el chat" title="Ocultar el chat"><Icon name="close" /></button>
       </div>

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Companion } from './components/Companion';
-import { Composer } from './components/Composer';
 import { ConfirmDeleteDialog, SettingsDialog, UrlDialog } from './components/Dialogs';
 import { DropZone, Toasts } from './components/Overlays';
 import { Sidebar } from './components/Sidebar';
@@ -54,7 +53,6 @@ export default function App() {
         <main className="main" id="main" tabIndex={-1}>
           <Topbar dark={dark} />
           <Thread />
-          <Composer />
         </main>
       </div>
       <UrlDialog />

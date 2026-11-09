@@ -1332,3 +1332,31 @@ button:active:not(:disabled) { transform: scale(.97); }
 .dot-home { width: 68px; height: 50px; flex: none; margin-right: 2px; }
 @media (max-width: 480px) { .dot-home { width: 54px; height: 40px; } }
 [role="tab"]:focus-visible { outline-offset: -2px; }
+
+.start-form { margin: 0 auto 18px; text-align: left; }
+
+/* =====================================================================
+   Ajuste a pantalla: sin scroll innecesario en inicio y progreso
+   ===================================================================== */
+.welcome { padding-top: clamp(12px, 4vh, 64px); padding-bottom: 16px; }
+.welcome .lead { margin-bottom: clamp(10px, 2vh, 22px); }
+.welcome .steps { margin-bottom: clamp(10px, 2.4vh, 20px); }
+.welcome .orb { margin-bottom: clamp(8px, 2vh, 18px); }
+.start-form { margin-bottom: 12px; }
+.start-form .card-foot { flex-wrap: wrap; }
+@media (max-height: 940px) { .welcome .orb { display: none; } }
+@media (max-height: 820px) { .welcome .steps { display: none; } .welcome h2 { font-size: clamp(22px, 3.4vw, 30px); } .welcome .card-box { padding: 16px 18px; gap: 10px; } }
+@media (max-height: 700px) { .welcome .recent { display: none; } }
+@media (max-width: 480px) { .welcome { padding-left: 14px; padding-right: 14px; } .welcome .lead { font-size: 14.5px; line-height: 1.5; } .start-form .card-foot .btn { flex: 1 1 100%; justify-content: center; } .card { padding: 12px 14px; } }
+
+/* progreso: el hueco de la mascota solo cabe en pantallas amplias; la actividad estimada se oculta en pantallas bajas */
+@media (max-width: 1280px) { .dot-slot { display: none; } }
+@media (max-height: 820px) { .wk-activity { display: none; } }
+@media (max-width: 480px), (max-height: 760px) { .start-form .card-sub { display: none; } .start-form .field input { padding: 8px 12px; } }
+@media (max-width: 480px) {
+  .start-form .card-foot { display: grid; grid-template-columns: 1fr 1fr; }
+  .start-form .card-foot .btn.solid { grid-column: 1 / -1; }
+  .start-form .card-foot .btn { flex: none; min-width: 0; font-size: 13px; padding-inline: 8px; }
+  .welcome h2 { font-size: 22px; }
+}
+@media (max-width: 480px) and (max-height: 820px) { .welcome .cards .card:first-child { display: none; } }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { stepStore } from '../lib/stepStore';
-import { regenerate } from '../lib/flow';
+import { regenerate, stopRequest } from '../lib/flow';
 import { exportPdf } from '../lib/pdf';
 import { moveReferencesToEnd } from '../lib/references';
 import { foreignRuc, missingParts, splitNotice, toolsLabel } from '../lib/report';
@@ -68,7 +68,7 @@ export function WorkView({ work, emp }: { work: Work; emp: Empresa }) {
       <section className="relative overflow-hidden rounded-2xl border border-stone-200 bg-[var(--panel)] p-5 shadow-sm sm:p-6">
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0096C7] via-[#5dcafd] to-[#10B981]" />
         <div className="flex flex-wrap items-center gap-5">
-          <div className="relative grid size-24 flex-none place-items-center" aria-hidden="true">
+          <div className="relative hidden size-24 flex-none place-items-center sm:grid" aria-hidden="true">
             {[0, 0.87, 1.74].map((d) => <i key={d} className="absolute inset-0 rounded-full border-2 border-[#0096C7] opacity-0 animate-[ping_2.6s_ease-out_infinite]" style={{ animationDelay: `${d}s` }} />)}
             <span className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-[#0096C7] to-[#10B981] text-white shadow-lg [&_svg]:size-7 [&_svg]:animate-[sweep_3s_ease-in-out_infinite] [&_svg]:stroke-white"><Icon name={research ? 'search' : 'chart'} /></span>
           </div>
@@ -78,9 +78,10 @@ export function WorkView({ work, emp }: { work: Work; emp: Empresa }) {
             <h3 className="m-0 mt-1.5 break-words font-[family-name:var(--display)] text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{research ? 'Investigando' : 'Analizando'} {name}</h3>
             <p className="m-0 mt-1 text-sm text-stone-600">{work.label || `${work.stages[idx].l}…`}</p>
           </div>
-          <div className="flex flex-none flex-col items-end">
+          <div className="flex flex-none flex-col items-end max-sm:w-full max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3">
             <b className="font-[family-name:var(--display)] text-4xl font-bold leading-none tracking-tight text-[#0096C7]">{pct}<span className="text-xl text-stone-400">%</span></b>
-            <span className="mt-1 text-xs font-semibold text-stone-500">{Math.floor(s)} s transcurridos</span>
+            <span className="mt-1 text-xs font-semibold text-stone-500">{Math.floor(s / 60)}:{String(Math.floor(s % 60)).padStart(2, '0')} · {research ? 'suele tardar ~1,5 min' : 'suele tardar ~4 min'}</span>
+            <button type="button" className="btn ghost xs mt-2 max-sm:ml-auto max-sm:mt-0" onClick={() => stopRequest()}><Icon name="close" />Cancelar</button>
           </div>
         </div>
         <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--panel-3)]" role="progressbar" aria-label="Avance estimado" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i className="block h-full rounded-full bg-gradient-to-r from-[#0096C7] via-[#5dcafd] to-[#10B981] transition-[width] duration-1000 ease-linear" style={{ width: `${pct}%` }} /></div>
@@ -98,7 +99,7 @@ export function WorkView({ work, emp }: { work: Work; emp: Empresa }) {
               </li>); })}
           </ol>
         </section>
-        <section className="min-w-0 rounded-2xl border border-stone-200 bg-[var(--panel)] p-4 shadow-sm sm:p-5">
+        <section className="wk-activity min-w-0 rounded-2xl border border-stone-200 bg-[var(--panel)] p-4 shadow-sm sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-2"><h4 className="m-0 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Actividad del agente</h4>{visible.length > 0 && <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-0.5 text-[11px] font-bold text-stone-600">{done} de {items.length} listas</span>}</div>
           <ul className="m-0 grid max-h-[min(52vh,520px)] list-none gap-2 overflow-y-auto p-0">
             {visible.length === 0 && <li className="text-sm text-stone-500">Preparando la búsqueda…</li>}
