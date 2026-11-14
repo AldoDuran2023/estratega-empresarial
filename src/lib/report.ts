@@ -36,6 +36,14 @@ const PARTS: Record<string, [string, RegExp[]]> = {
   ejecutivo: ['Informe ejecutivo', [/ejecutivo/i]],
 };
 
+/** Error del proveedor del modelo escrito como si fuera el contenido de una sección (p. ej. «Streaming is required…»). */
+const FAIL_JSON = /\{\s*"error"\s*:\s*"[^"]*"\s*\}/g;
+const FAIL_TEXT = /^\s*\{\s*"error"|streaming is required|anthropic-sdk-typescript|"type"\s*:\s*"(?:overloaded|rate_limit)/i;
+/** Una sección cuyo cuerpo (sin títulos) es un error de la API y casi nada más. */
+export const isFailed = (md: string) => { const body = md.replace(/^#{1,6}.*$/gm, '').trim(); return body.length < 700 && FAIL_TEXT.test(body); };
+/** Sustituye los errores de la API incrustados por un aviso legible, para que no viajen a la exportación. */
+export const cleanFailed = (md: string) => md.replace(FAIL_JSON, '> Sección no disponible: el analista no pudo generarla. Usa «Regenerar» para intentarlo de nuevo.');
+
 /** Partes pedidas que no aparecen como título en el informe (señal de que la respuesta se cortó). */
 export function missingParts(text: string, run?: Run): string[] {
   if (!run) return [];

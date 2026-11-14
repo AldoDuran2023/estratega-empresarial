@@ -77,7 +77,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
     <section id="sec-cuadrante" className="tw-iso @container my-2 scroll-mt-4 space-y-3 text-[var(--text)]" aria-label="Cuadrante estratégico">
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]">Eje interno (F − D) × eje externo (O − A)</span>
+          
           <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Cuadrante estratégico</h2>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">

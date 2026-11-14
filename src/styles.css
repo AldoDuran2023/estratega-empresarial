@@ -632,7 +632,7 @@ h1, h2, h3, h4 { text-wrap: balance; font-family: var(--display); letter-spacing
 
 /* ---------- pestañas del informe (una por análisis) ---------- */
 .tabs { display: flex; gap: 4px; padding: 10px 32px 0; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; background: var(--panel); }
-.tab { flex: 0 0 auto; appearance: none; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; padding: 10px 14px; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; border-radius: 8px 8px 0 0; white-space: nowrap; }
+.tab { flex: 0 0 auto; appearance: none; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; padding: 10px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; border-radius: 8px 8px 0 0; white-space: nowrap; }
 .tab:hover { color: var(--text); background: var(--panel-2); }
 .tab.on { color: var(--text); border-bottom-color: var(--accent); }
 .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

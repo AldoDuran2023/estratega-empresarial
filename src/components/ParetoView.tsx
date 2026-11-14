@@ -111,7 +111,7 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
     <section id="sec-pareto" className="tw-iso my-2 scroll-mt-4 space-y-3 text-[var(--text)]" aria-label="Análisis de Pareto 80/20">
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]">Pareto 80/20{years ? ` · Horizonte ${years}` : ''}</span>
+          
           <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Estrategias vitales</h2>
           <p className="m-0 text-[13px] text-stone-600">{nv} de {r.length} estrategias ({r.length ? Math.round((nv / r.length) * 100) : 0}%) concentran el {cover}% del puntaje: son las que se calendarizan.</p>
         </div>

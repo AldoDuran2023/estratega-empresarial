@@ -1,9 +1,10 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { stepStore } from '../lib/stepStore';
 import { regenerate, stopRequest } from '../lib/flow';
 import { exportPdf } from '../lib/pdf';
 import { moveReferencesToEnd } from '../lib/references';
-import { foreignRuc, missingParts, splitNotice, toolsLabel } from '../lib/report';
+import { cleanFailed, foreignRuc, missingParts, splitNotice, toolsLabel } from '../lib/report';
 import { activeChat, setState, toast, useStore } from '../lib/store';
 import type { AgentMsg, Empresa, Work } from '../lib/types';
 import { download, slug } from '../lib/utils';
@@ -24,14 +25,6 @@ import { EmptySection } from './EmptySection';
 import { InterpretView } from './InterpretView';
 import { ReferencesView } from './ReferencesView';
 import { isStepped, outline } from '../lib/quadrants';
-import type { IconName } from './Icon';
-
-/** Icono y color de cada pestaña (los colores de los análisis siguen la paleta del PESTEL). */
-const TAB_UI: Record<string, [IconName, string]> = {
-  empresa: ['building', '#334155'], plan: ['target', '#0096C7'], gestion: ['file-text', '#10B981'],
-  pest: ['globe', '#F59E0B'], porter: ['users', '#EF4444'], foda: ['grid', '#10B981'],
-  competitivo: ['flag', '#F97316'], bcg: ['layers', '#4F46E5'], kpi: ['chart', '#00B4D8'], tec: ['layers', '#0096C7'], fuentes: ['book', '#64748B'],
-};
 const GROUPS = ['Empresa', 'Documentos', 'Análisis', 'Referencias'];
 
 function Ficha({ e }: { e: Empresa }) {
@@ -125,9 +118,12 @@ export function WorkView({ work, emp }: { work: Work; emp: Empresa }) {
 
 /* ---------------------------------------------------------------- informe en pestañas */
 function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: AgentMsg; emp: Empresa; animate: boolean; all: { pdf: () => void; md: () => void; copy: () => void; json?: () => void } }) {
-  const { notice, body: text } = useMemo(() => splitNotice(moveReferencesToEnd(msg.text)), [msg.text]);
+  const { notice, body: text } = useMemo(() => splitNotice(cleanFailed(moveReferencesToEnd(msg.text))), [msg.text]);
   const tabs = useMemo(() => workspaceTabs(text, emp, msg.meta?.estructura), [text, emp, msg.meta?.estructura]);
   const [active, setActive] = useState('');
+  /* El botón Exportar vive en la cabecera del panel (junto a Regenerar), no en la fila de pestañas. */
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => { setSlot(document.getElementById('ws-export-slot')); }, []);
   const [ready, setReady] = useState(animate ? 1 : tabs.length);
   const count = useRef(1);
   const bar = useRef<HTMLDivElement>(null);
@@ -135,11 +131,11 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
   const panel = useRef<HTMLDivElement>(null);
   const run = msg.meta?.run;
   const other = foreignRuc(text, run);
-  const missing = missingParts(text, run);
+  const missing = useMemo(() => [...new Set([...missingParts(text, run), ...tabs.filter((t) => t.failed).map((t) => t.label)])], [text, run, tabs]);
   const title = emp.razon_social || emp.nombre || run?.nombre || '';
 
   /* Cada pestaña con contenido se exporta por separado: el Plan y el Informe de gestión como documentos y las demás como anexos. */
-  const docOf = (t: { id: string; label: string; md: string }) => (t.md?.trim() ? { id: t.id, md: t.md, label: t.id === 'plan' || t.id === 'gestion' ? t.label : `Anexo: ${t.label}` } : undefined);
+  const docOf = (t: { id: string; label: string; md: string; failed?: boolean }) => (t.md?.trim() && !t.failed ? { id: t.id, md: t.md, label: t.id === 'plan' || t.id === 'gestion' ? t.label : `Anexo: ${t.label}` } : undefined);
   const exportDoc = (d: { label: string; md: string }, kind: 'pdf' | 'md' | 'copy') => {
     const doc = moveReferencesToEnd(d.md);
     const other = foreignRuc(doc, run);
@@ -203,8 +199,22 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
     requestAnimationFrame(() => bar.current?.querySelector<HTMLElement>(`[data-tab="${t.id}"]`)?.focus());
   };
 
+  const exportMenu = <ExportMenu groups={[
+                { title: 'Esta sección', subtitle: docOf(cur)?.label, items: docOf(cur) ? [
+                  { icon: 'file-text', label: 'PDF', hint: 'Imprimir o guardar como PDF', run: () => exportDoc(docOf(cur)!, 'pdf') },
+                  { icon: 'download', label: 'Markdown', hint: 'Archivo .md', run: () => exportDoc(docOf(cur)!, 'md') },
+                  { icon: 'copy', label: 'Copiar', hint: 'Al portapapeles', run: () => exportDoc(docOf(cur)!, 'copy') },
+                ] : [] },
+                { title: 'Informe completo', items: [
+                  { icon: 'file-text', label: 'PDF', hint: 'Todas las secciones', run: all.pdf },
+                  { icon: 'download', label: 'Markdown', hint: 'Archivo .md', run: all.md },
+                  { icon: 'copy', label: 'Copiar', hint: 'Al portapapeles', run: all.copy },
+                  ...(all.json ? [{ icon: 'download' as const, label: 'JSON', hint: 'Datos estructurados', run: all.json }] : []),
+                ] },
+              ]} />;
   return (
     <div className="rep">
+      {slot && createPortal(exportMenu, slot)}
       {notice && <div className="report-warn" role="status"><Icon name="alert" />{notice}</div>}
       {other && <div className="report-warn" role="alert"><Icon name="alert" />Este informe menciona otro RUC ({other}), distinto al de {emp.razon_social || run?.nombre}. Revísalo o regenéralo antes de usarlo.</div>}
       {missing.length > 0 && (
@@ -214,28 +224,10 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
         </div>
       )}
       <div className="flex flex-none items-center gap-3 border-b border-stone-200/90 bg-[var(--bg)] px-[clamp(12px,2vw,28px)]">
-        <div className="order-2 flex flex-none items-center gap-2 text-[11px] font-semibold text-stone-500">
-          <span className="flex items-center gap-2">
-            <ExportMenu groups={[
-              { title: 'Esta sección', subtitle: docOf(cur)?.label, items: docOf(cur) ? [
-                { icon: 'file-text', label: 'PDF', hint: 'Imprimir o guardar como PDF', run: () => exportDoc(docOf(cur)!, 'pdf') },
-                { icon: 'download', label: 'Markdown', hint: 'Archivo .md', run: () => exportDoc(docOf(cur)!, 'md') },
-                { icon: 'copy', label: 'Copiar', hint: 'Al portapapeles', run: () => exportDoc(docOf(cur)!, 'copy') },
-              ] : [] },
-              { title: 'Informe completo', items: [
-                { icon: 'file-text', label: 'PDF', hint: 'Todas las secciones', run: all.pdf },
-                { icon: 'download', label: 'Markdown', hint: 'Archivo .md', run: all.md },
-                { icon: 'copy', label: 'Copiar', hint: 'Al portapapeles', run: all.copy },
-                ...(all.json ? [{ icon: 'download' as const, label: 'JSON', hint: 'Datos estructurados', run: all.json }] : []),
-              ] },
-            ]} />
-          <span className="hidden gap-1 sm:flex">
-            <button className="grid size-6 place-items-center rounded-lg border border-stone-200 bg-[var(--panel)] hover:bg-stone-100" onClick={() => go(idx - 1)} aria-label="Sección anterior" title="Anterior"><span className="[&_svg]:size-3.5 -rotate-90"><Icon name="arrow-up" /></span></button>
-            <button className="grid size-6 place-items-center rounded-lg border border-stone-200 bg-[var(--panel)] hover:bg-stone-100" onClick={() => go(idx + 1)} aria-label="Sección siguiente" title="Siguiente"><span className="[&_svg]:size-3.5 rotate-90"><Icon name="arrow-up" /></span></button>
-          </span>
-          </span>
-        </div>
-        <div className="relative order-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 py-2.5 [scrollbar-width:none]" style={{ maskImage: fade, WebkitMaskImage: fade }} onScroll={measureEdge} onWheel={(e) => { const b = bar.current; if (b && b.scrollWidth > b.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) b.scrollLeft += e.deltaY; }} role="tablist" aria-label="Secciones del informe" ref={bar}
+        <select aria-label="Sección del informe" value={cur.id} onChange={(e) => setActive(e.target.value)} className="order-1 min-w-0 flex-1 cursor-pointer rounded-xl border border-[var(--line-strong)] bg-[var(--panel)] px-3 py-2 text-[13px] font-semibold md:hidden">
+          {tabs.map((t, i) => <option key={t.id} value={t.id} disabled={i >= ready}>{t.label}</option>)}
+        </select>
+        <div className="relative order-1 hidden min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 py-2.5 md:flex [scrollbar-width:none]" style={{ maskImage: fade, WebkitMaskImage: fade }} onScroll={measureEdge} onWheel={(e) => { const b = bar.current; if (b && b.scrollWidth > b.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) b.scrollLeft += e.deltaY; }} role="tablist" aria-label="Secciones del informe" ref={bar}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); }
             else if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
@@ -243,15 +235,13 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
             else if (e.key === 'End') { e.preventDefault(); go(tabs.length - 1); }
           }}>
           {tabs.map((t, i) => {
-            const [ico] = TAB_UI[t.id] ?? ['file'];
             const on = i === idx, wait = i >= ready, newGroup = i > 0 && t.group !== tabs[i - 1].group;
             return (
               <div key={t.id} className="flex items-center gap-1.5">
                 {newGroup && <span className="mx-1 h-6 w-px bg-stone-300" aria-hidden="true" title={GROUPS[t.group ?? 2]} />}
                 <button role="tab" id={`tab-${t.id}`} aria-controls="panel-ws" data-tab={t.id} aria-selected={on} tabIndex={on ? 0 : -1} title={`${GROUPS[t.group ?? 2]} · ${t.label}`} onClick={() => setActive(t.id)}
                   className={`flex flex-none cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors duration-200 ${wait ? 'border-dashed border-stone-300 text-stone-400' : on ? 'border-transparent bg-[var(--solid-bg)] text-[var(--solid-ink)]' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:bg-[var(--panel-2)]'}${animate && i > 0 && i === ready - 1 ? ' animate-pulse' : ''}`}
-                  >
-                  <span className="[&_svg]:size-4 opacity-70"><Icon name={ico} /></span>{t.label}
+                  >{t.label}
                 </button>
               </div>
             );
@@ -266,7 +256,7 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
             <div className="sec">
               {cur.id === 'empresa' && <EmpresaView emp={emp} md={cur.md} refs={tabs.find((t) => t.id === 'fuentes')?.md ?? ''} />}
               {cur.id !== 'empresa' && cur.ficha && <Ficha e={emp} />}
-              {cur.id !== 'empresa' && cur.md && cur.empty && <EmptySection label={cur.label} />}
+              {cur.id !== 'empresa' && cur.md && cur.empty && <EmptySection label={cur.label} failed={cur.failed} onRetry={run ? () => regenerate(chatId, msg.id) : undefined} />}
               {cur.id !== 'empresa' && cur.md && !cur.empty && (cur.id === 'pest' ? <PestelView md={cur.md} /> : cur.id === 'competitivo' ? <CompetitiveView md={cur.md} /> : cur.id === 'porter' ? <PorterView md={cur.md} /> : cur.id === 'bcg' ? <BcgView md={cur.md} /> : cur.id === 'kpi' ? <KpiView md={cur.md} /> : cur.id === 'tec' ? <TecnologiaView md={cur.md} /> : cur.id === 'brechas' ? <BrechasView md={cur.md} data={msg.meta?.estructura?.brechas_pnt} /> : cur.id === 'fuentes' ? <ReferencesView md={cur.md} /> : cur.id === 'interp' ? <InterpretView md={cur.md} extra={tabs.find((t) => t.id === 'foda')?.md} /> : isDoc ? <PlanView md={cur.md} label={cur.label} empresa={title} ruc={emp.ruc || run?.ruc} ts={msg.ts} /> : <div className="md"><ReportBody md={cur.md} /></div>)}
             </div>
             {stepped && steps.metas.length > 1 && (
@@ -314,7 +304,7 @@ export function Workspace() {
   const run = report?.meta?.run;
   const title = emp.razon_social || emp.nombre || chat.title;
   const sub = [emp.ruc && `RUC ${emp.ruc}`, run && toolsLabel(run)].filter(Boolean).join(' · ');
-  const md = report ? moveReferencesToEnd(report.text) : '';
+  const md = report ? cleanFailed(moveReferencesToEnd(report.text)) : '';
   const copy = async () => { try { await navigator.clipboard.writeText(md); toast('Informe copiado.'); } catch { toast('No se pudo copiar.', true); } };
   const json = () => download(`${slug(run?.nombre || title)}.json`, JSON.stringify({ empresa: { razon_social: emp.razon_social || run?.nombre, ruc: emp.ruc || run?.ruc, ...emp }, estructura: report?.meta?.estructura }, null, 2));
   const pdf = () => {
@@ -330,6 +320,7 @@ export function Workspace() {
         <div className="ws-title"><h2 className="!text-lg !font-bold tracking-tight">{title}</h2><span>{sub}</span></div>
         <div className="ws-actions">
           <span className="dot-home" aria-hidden="true" />
+          <span id="ws-export-slot" className="contents" />
           {report && !working && (
             <>
               {run && <button className="btn ghost xs" onClick={() => regenerate(chat.id, report.id)} title="Volver a generar el informe" aria-label="Regenerar informe"><Icon name="refresh" /><span className="lbl">Regenerar</span></button>}

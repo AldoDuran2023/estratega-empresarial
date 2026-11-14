@@ -134,7 +134,7 @@ export function CrossMatrix({ cells, swot, active }: { cells: Record<string, str
     <section id="sec-cruzada" className="tw-iso my-2 scroll-mt-4 space-y-3 text-[var(--text)]" aria-label="Matriz cruzada FODA">
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]">TOWS · cada estrategia cruza un factor interno con uno externo</span>
+          
           <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Matriz cruzada FODA</h2>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">

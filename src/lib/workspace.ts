@@ -1,5 +1,6 @@
 /** Lógica del panel de análisis: informe en pestañas y listado de fuentes/actividad durante el trabajo. */
 import { extractBlock } from './documents';
+import { isFailed } from './report';
 import { splitReport } from './sections';
 import type { AgentMsg, Chat, Empresa, Estructura, FeedItem, Stage, Work } from './types';
 
@@ -21,7 +22,7 @@ export const empresaInfo = (c: Chat): Empresa => {
 
 /* ---------------------------------------------------------------- pestañas */
 /** `group` separa visualmente los bloques de pestañas: Empresa, los dos documentos, los análisis y las fuentes. */
-export interface Tab { id: string; label: string; md: string; ficha?: boolean; group?: number; /** El analista no devolvió contenido útil (sin tablas ni texto). */ empty?: boolean }
+export interface Tab { id: string; label: string; md: string; ficha?: boolean; group?: number; /** El analista no devolvió contenido útil (sin tablas ni texto). */ empty?: boolean; /** La sección es un error del proveedor del modelo, no contenido. */ failed?: boolean }
 
 /** Filas de la ficha de la empresa; el tercer valor marca las que son un estado (Activo/Habido…). */
 export function fichaRows(e: Empresa): [string, string][] {
@@ -84,7 +85,7 @@ function tabsFromEstructura(est: Estructura | undefined, emp: Empresa): Tab[] | 
   const extra = found.filter((f) => f.k < 0);
   /* Un análisis sin tablas y casi sin texto (p. ej. solo un encabezado) es una respuesta cortada: se avisa en vez de pintar una vista vacía. */
   const isEmpty = (md: string) => !/^\s*\|.*\|\s*$/m.test(md) && md.replace(/^#{1,6}.*$/gm, '').replace(/\s+/g, ' ').trim().length < 120;
-  const tab = (id: string, label: string, md: string, group: number): Tab => ({ id, label, md: `## ${label}\n\n${md}`, group, empty: isEmpty(md) });
+  const tab = (id: string, label: string, md: string, group: number): Tab => { const failed = isFailed(md); return { id, label, md: `## ${label}\n\n${md}`, group, empty: failed || isEmpty(md), failed }; };
   const mvv = known.find((f) => f.k === 0);
   const tabs: Tab[] = [];
   /* La misión, visión y valores van dentro de la pestaña Empresa, debajo de la ficha. */

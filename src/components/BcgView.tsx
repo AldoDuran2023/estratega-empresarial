@@ -103,7 +103,7 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
     <section className="tw-iso @container my-2 space-y-3 text-[var(--text)]" aria-label="Matriz BCG">
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0 flex-[1_1_20rem]">
-          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]">Portafolio estratégico · Matriz BCG</span>
+          
           <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Clasificación y balance del portafolio</h2>
           <p className="m-0 text-[13px] text-stone-600">Crecimiento del mercado frente a la cuota relativa de cada unidad estratégica (UEN).</p>
         </div>
@@ -183,7 +183,7 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
       {tab === 'dict' && rows.some((r) => eq(r)) && (
         <div className="grid gap-3 @2xl:grid-cols-2">
           {rows.filter((r) => eq(r)).map((r) => { const q = eq(r) as BcgQuad, c = Q[q], sy = moved[r.name] ? '' : say(r); return (
-            <article key={r.name} onMouseEnter={() => setHot(r.name)} onMouseLeave={() => setHot('')} className={`${card} bcg-pop p-3 transition-all ${hot === r.name || sel === r.name ? 'shadow-md' : ''}`} style={{ borderLeft: `4px solid ${c.color}` }}>
+            <article key={r.name} onMouseEnter={() => setHot(r.name)} onMouseLeave={() => setHot('')} className={`${card} bcg-pop p-3 transition-all ${hot === r.name || sel === r.name ? 'shadow-md' : ''}`}>
               <div className="flex flex-wrap items-center gap-2"><span className="rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider" style={{ background: c.tint, color: c.ink }}>Cuadrante {c.short.toLowerCase()}</span><span className="ml-auto" style={{ color: c.color }}><Ico d={q === 'E' ? I.verified : I.info} size={20} /></span></div>
               <h3 className="m-0 mt-1.5 font-[family-name:var(--display)] text-base font-bold">UEN {r.name}</h3>
               <p className="m-0 mt-1 text-[13px] leading-snug text-stone-600">{sy || c.def}</p>

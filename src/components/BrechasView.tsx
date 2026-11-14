@@ -173,7 +173,7 @@ export function BrechasView({ md, data }: { md: string; data?: BrechasPnt | null
             </ul>
             {noAplican.length > 0 && (
               <div className="mt-3">
-                <button type="button" className="btn sm" onClick={() => setShowNo((v) => !v)} aria-expanded={showNo}>{showNo ? 'Ocultar' : 'Ver'} los {noAplican.length} que no aplican</button>
+                <button type="button" className="btn ghost sm" onClick={() => setShowNo((v) => !v)} aria-expanded={showNo}>{showNo ? 'Ocultar' : 'Ver'} los {noAplican.length} que no aplican</button>
                 {showNo && <ul className="m-0 mt-2 grid list-none gap-1.5 p-0">{noAplican.map((l) => <li key={l.codigo} className="rounded-lg px-3 py-1.5 text-[12px] text-[var(--muted)]"><b className="mr-1.5">{l.codigo}</b>{l.nombre}</li>)}</ul>}
               </div>
             )}

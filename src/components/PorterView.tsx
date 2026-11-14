@@ -61,7 +61,7 @@ function Inner({ p }: { p: NonNullable<ReturnType<typeof parsePorter>> }) {
     <section className="tw-iso @container my-2 space-y-3 text-[var(--text)]" aria-label="Cinco fuerzas de Porter">
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]">Análisis de las 5 fuerzas · Diagnóstico competitivo</span>
+          
           <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Cinco fuerzas de Porter</h2>
           {(p.entity || p.industry) && <p className="m-0 text-[13px] text-stone-600">{p.entity && <b className="text-[var(--text)]">{p.entity}</b>}{p.entity && p.industry && ' · '}{p.industry}</p>}
         </div>

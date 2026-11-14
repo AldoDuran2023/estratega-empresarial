@@ -9,7 +9,11 @@ export interface SimModel { kind: 'ratio' | 'growth' | 'count'; inputs: SimInput
 
 const plain = (c = '') => c.replace(/<br\s*\/?>/gi, ' ').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
 /** Fórmulas: se conserva el «*» de la multiplicación (solo se quitan negritas dobles y saltos). */
-const rawf = (c = '') => c.replace(/<br\s*\/?>/gi, ' ').replace(/\*\*/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+/** Fórmula legible: sin marcas de LaTeX (\[ \], \( \), $…$), con \times, \div, \frac y \text convertidos a símbolos. */
+const unlatex = (c: string) => c
+  .replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1) ÷ ($2)').replace(/\\text\s*\{([^{}]*)\}/g, '$1')
+  .replace(/\\times|\\cdot/g, '×').replace(/\\div/g, '÷').replace(/\\left|\\right/g, '').replace(/\\[[\]()]/g, '').replace(/\$/g, '');
+const rawf = (c = '') => unlatex(c.replace(/<br\s*\/?>/gi, ' ')).replace(/\*\*/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
 const split = (l: string) => { let t = l.trim(); if (t.startsWith('|')) t = t.slice(1); if (t.endsWith('|')) t = t.slice(0, -1); return t.split(/(?<!\\)\|/).map((c) => c.trim()); };
 const isSep = (l = '') => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l) && l.includes('-');
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

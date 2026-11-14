@@ -90,7 +90,7 @@ export function EmpresaView({ emp, md, refs = '' }: { emp: Empresa; md: string; 
         <div className="flex flex-wrap items-center gap-3">
           <span className="grid size-12 flex-none place-items-center rounded-2xl bg-[var(--panel-3)] font-[family-name:var(--display)] text-2xl font-bold" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>
           <div className="min-w-0 flex-[1_1_18rem]">
-            <span className="text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Perfil de la empresa</span>
+            
             <h2 className="m-0 break-words font-[family-name:var(--display)] text-xl font-bold leading-tight tracking-tight sm:text-2xl">{name}</h2>
             {rows['Nombre comercial'] && rows['Nombre comercial'] !== name && <p className="m-0 mt-0.5 text-sm text-stone-600">Nombre comercial: <b className="text-[var(--text)]">{rows['Nombre comercial']}</b></p>}
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
