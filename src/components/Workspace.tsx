@@ -15,6 +15,7 @@ import { ReportBody } from './ReportBody';
 import { PlanView } from './PlanView';
 import { PestelView } from './PestelView';
 import { EmpresaView } from './EmpresaView';
+import { ResumenView } from './ResumenView';
 import { CompetitiveView } from './CompetitiveView';
 import { PorterView } from './PorterView';
 import { BcgView } from './BcgView';
@@ -240,7 +241,7 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
                 {newGroup && <span className="mx-1 h-6 w-px bg-stone-300" aria-hidden="true" title={GROUPS[t.group ?? 2]} />}
                 <button role="tab" id={`tab-${t.id}`} aria-controls="panel-ws" data-tab={t.id} aria-selected={on} tabIndex={on ? 0 : -1} title={`${GROUPS[t.group ?? 2]} · ${t.label}`} onClick={() => setActive(t.id)}
                   className={`flex flex-none cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors duration-200 ${wait ? 'border-dashed border-stone-300 text-stone-400' : on ? 'border-transparent bg-[var(--solid-bg)] text-[var(--solid-ink)]' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:bg-[var(--panel-2)]'}${animate && i > 0 && i === ready - 1 ? ' animate-pulse' : ''}`}
-                  >{t.label}
+                  >{t.short ?? t.label}
                 </button>
               </div>
             );
@@ -253,6 +254,7 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
         ) : (
           <div className={`sec-wrap${items.length > 1 || stepped ? ' has-idx' : ''}${isDoc ? ' is-doc' : ''}`} key={cur.id}>
             <div className="sec">
+              {cur.id === 'overview' && <ResumenView name={title} tabs={tabs} onOpen={setActive} />}
               {cur.id === 'empresa' && <EmpresaView emp={emp} md={cur.md} refs={tabs.find((t) => t.id === 'fuentes')?.md ?? ''} />}
               {cur.id !== 'empresa' && cur.ficha && <Ficha e={emp} />}
               {cur.id !== 'empresa' && cur.md && cur.empty && <EmptySection label={cur.label} failed={cur.failed} onRetry={run ? () => regenerate(chatId, msg.id) : undefined} />}

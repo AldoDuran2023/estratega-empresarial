@@ -22,7 +22,7 @@ export const empresaInfo = (c: Chat): Empresa => {
 
 /* ---------------------------------------------------------------- pestañas */
 /** `group` separa visualmente los bloques de pestañas: Empresa, los dos documentos, los análisis y las fuentes. */
-export interface Tab { id: string; label: string; md: string; ficha?: boolean; group?: number; /** El analista no devolvió contenido útil (sin tablas ni texto). */ empty?: boolean; /** La sección es un error del proveedor del modelo, no contenido. */ failed?: boolean }
+export interface Tab { id: string; label: string; /** Etiqueta corta para la fila de pestañas. */ short?: string; md: string; ficha?: boolean; group?: number; /** El analista no devolvió contenido útil (sin tablas ni texto). */ empty?: boolean; /** La sección es un error del proveedor del modelo, no contenido. */ failed?: boolean }
 
 /** Filas de la ficha de la empresa; el tercer valor marca las que son un estado (Activo/Habido…). */
 export function fichaRows(e: Empresa): [string, string][] {
@@ -87,7 +87,7 @@ function tabsFromEstructura(est: Estructura | undefined, emp: Empresa): Tab[] | 
   const isEmpty = (md: string) => !/^\s*\|.*\|\s*$/m.test(md) && md.replace(/^#{1,6}.*$/gm, '').replace(/\s+/g, ' ').trim().length < 120;
   const tab = (id: string, label: string, md: string, group: number): Tab => { const failed = isFailed(md); return { id, label, md: `## ${label}\n\n${md}`, group, empty: failed || isEmpty(md), failed }; };
   const mvv = known.find((f) => f.k === 0);
-  const tabs: Tab[] = [];
+  const tabs: Tab[] = [{ id: 'overview', label: 'Resumen', md: '', group: 0 }];
   /* La misión, visión y valores van dentro de la pestaña Empresa, debajo de la ficha. */
   const hasFicha = fichaRows(emp).length > 0;
   if (hasFicha || mvv) tabs.push({ id: 'empresa', label: 'Empresa', md: mvv ? `## Misión, visión y valores\n\n${mvv.a.markdown}` : '', ficha: hasFicha, group: 0 });
@@ -106,9 +106,10 @@ function tabsFromEstructura(est: Estructura | undefined, emp: Empresa): Tab[] | 
  * Empresa primero (ficha con los datos de SUNAT + presentación del Plan), luego el resto de secciones.
  * Sin datos de la empresa ni presentación no hay pestaña Empresa. Los informes antiguos con sección «Perfil» siguen funcionando.
  */
+const SHORT: Record<string, string> = { plan: 'Plan', gestion: 'Gestión', kpi: 'KPI', tec: 'Tecnología', interp: 'Interpretación', brechas: 'Brechas PNTD', competitivo: 'Competitivo' };
 export function workspaceTabs(report: string, emp: Empresa, est?: Estructura): Tab[] {
   const byEstructura = tabsFromEstructura(est, emp);
-  if (byEstructura?.length) return byEstructura;
+  if (byEstructura?.length) return byEstructura.map((t) => ({ ...t, short: SHORT[t.id] }));
   const secs = splitReport(report);
   const hasFicha = fichaRows(emp).length > 0;
   if (!secs.length) return [{ id: 'empresa', label: 'Empresa', md: report, ficha: hasFicha }];
