@@ -100,7 +100,7 @@ function Inner({ cpm }: { cpm: NonNullable<ReturnType<typeof parseCpm>> }) {
           </div>); })}
         <div className="flex flex-col justify-center rounded-2xl bg-[var(--head-bg)] px-3 py-2 text-[var(--head-ink)] shadow-md">
           <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--head-ink)]/70">Balance de factores</span>
-          <div className="mt-1 flex items-center gap-3 text-sm">{(['ventaja', 'paridad', 'brecha'] as const).map((k) => <span key={k} className="flex items-baseline gap-1"><b className="font-[family-name:var(--display)] text-xl text-[var(--accent-ink)]">{count(k)}</b><span className="text-[11px] font-semibold text-[var(--accent-ink)]/70">{k === 'ventaja' ? 'ventajas' : k === 'paridad' ? 'paridades' : 'brechas'}</span></span>)}</div>
+          <div className="mt-1 flex items-center gap-3 text-sm">{(['ventaja', 'paridad', 'brecha'] as const).map((k) => <span key={k} className="flex items-baseline gap-1"><b className="font-[family-name:var(--display)] text-xl text-[var(--head-ink)]">{count(k)}</b><span className="text-[11px] font-semibold text-[var(--head-ink)]/70">{k === 'ventaja' ? 'ventajas' : k === 'paridad' ? 'paridades' : 'brechas'}</span></span>)}</div>
         </div>
       </div>
 
@@ -146,8 +146,8 @@ function Inner({ cpm }: { cpm: NonNullable<ReturnType<typeof parseCpm>> }) {
                   {entities.map((_, j) => <td key={j} className="px-2 py-2" style={{ background: j === 0 ? 'color-mix(in srgb, var(--accent) 8%, transparent)' : undefined }}><b className="font-[family-name:var(--display)]">{rate(f, j, i)}</b><span className="ml-1 text-xs text-stone-500">/ {f2(j === 0 && sim.includes(i) ? f.weight * max : f.scores[j])}</span></td>)}
                   <td className="px-2 py-2"><span className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: `color-mix(in srgb, ${stCol[status[i]]} 12%, transparent)`, color: stCol[status[i]] }}><i className={`size-1.5 rounded-full ${status[i] === 'brecha' ? 'animate-pulse' : ''}`} style={{ background: stCol[status[i]] }} />{stTxt[status[i]]}</span></td>
                 </tr>))}</tbody>
-              <tfoot><tr className="bg-[var(--head-bg)] text-[var(--head-ink)]"><td className="px-3 py-3 font-bold text-[var(--accent-ink)]">Total</td><td className="px-2 py-3 font-bold text-[var(--accent-ink)]">{Math.round(factors.reduce((s, f) => s + f.weight, 0) * 100)}%</td>
-                {entities.map((e, j) => <td key={e} className="px-2 py-3 font-[family-name:var(--display)] text-base font-bold text-[var(--accent-ink)]" style={j === 0 ? { background: 'var(--accent)' } : undefined}>{f2(totals[j])}</td>)}
+              <tfoot><tr className="bg-[var(--head-bg)] text-[var(--head-ink)]"><td className="px-3 py-3 font-bold text-[var(--head-ink)]">Total</td><td className="px-2 py-3 font-bold text-[var(--head-ink)]">{Math.round(factors.reduce((s, f) => s + f.weight, 0) * 100)}%</td>
+                {entities.map((e, j) => <td key={e} className="px-2 py-3 font-[family-name:var(--display)] text-base font-bold text-[var(--head-ink)]" style={j === 0 ? { background: 'var(--accent)' } : undefined}>{f2(totals[j])}</td>)}
                 <td className="px-2 py-3"><span className="whitespace-nowrap rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-bold text-[var(--head-ink)]">{entities[best]} {best === 0 ? 'gana' : 'lidera'}</span></td></tr></tfoot>
             </table>
           </div>
@@ -168,8 +168,8 @@ function Inner({ cpm }: { cpm: NonNullable<ReturnType<typeof parseCpm>> }) {
         </div>
         <div className="rounded-2xl bg-[var(--head-bg)] p-3 text-[var(--head-ink)] shadow-md">
           <span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[var(--head-ink)]/70">Escenario objetivo</span>
-          <b className="mt-1 block font-[family-name:var(--display)] text-3xl text-[var(--accent-ink)]">{f2(target)} <span className="text-base text-[var(--accent-ink)]/60">/ {f2(max)}</span></b>
-          <p className="m-0 mt-1 text-sm text-[var(--accent-ink)]/80">{gaps.length ? `Cerrando ${gaps.length === 1 ? 'la brecha' : `las ${gaps.length} brechas`}, ${entities[0]} pasaría de ${f2(base)} a ${f2(target)}.` : `${entities[0]} ya no tiene brechas frente a los rivales.`}</p>
+          <b className="mt-1 block font-[family-name:var(--display)] text-3xl text-[var(--head-ink)]">{f2(target)} <span className="text-base text-[var(--head-ink)]/60">/ {f2(max)}</span></b>
+          <p className="m-0 mt-1 text-sm text-[var(--head-ink)]/80">{gaps.length ? `Cerrando ${gaps.length === 1 ? 'la brecha' : `las ${gaps.length} brechas`}, ${entities[0]} pasaría de ${f2(base)} a ${f2(target)}.` : `${entities[0]} ya no tiene brechas frente a los rivales.`}</p>
           {gaps.length > 0 && <ul className="m-0 mt-3 grid list-none gap-1.5 p-0">{gaps.map((g) => <li key={g.i} className="flex items-center justify-between gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm"><span className="min-w-0 flex-1">{g.f.name}</span><b className="text-[var(--accent)]">+{f2(g.pot)}</b></li>)}</ul>}
           {gaps.length > 0 && <button onClick={() => { setSim(gaps.map((g) => g.i)); setSimOpen(true); }} className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold text-[var(--head-bg)] hover:bg-[var(--accent)]"><Ico d={I.up} size={16} />Simular este escenario</button>}
         </div>

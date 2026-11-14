@@ -61,7 +61,7 @@ export function ReportBody({ md }: { md: string }) {
   const eaten = new Set<number>();
   segs.forEach((x, i) => { if (x.type === 'quad' && x.kind === 'cross' && x.pos && segs[i + 1]?.type === 'md') eaten.add(i + 1); });
   /* Los rótulos «FASE n» y «(a) …» que anteceden a un cuadro rediseñado ya van en el título del propio cuadro. */
-  const LABEL = /^\s*(?:#{2,5}\s*|\*\*\s*)?(?:fase\s*\d+\b|\(?[a-z]\)\s)[^\n]{0,90}$/i;
+  const LABEL = /^\s*(?:#{2,5}\s*|\*\*\s*)?(?:fase\s*\d+\b|suma del puntaje total\b|\(?[a-z]\)\s)[^\n]{0,90}$/i;
   const tidy = (text: string, i: number) => (segs[i + 1] && segs[i + 1].type !== 'md' ? text.split('\n').filter((l) => !LABEL.test(l)).join('\n').trim() : text);
   /* Cálculo de los ejes que precede al cuadro del cuadrante (por índice del segmento): va dentro de PositionView, no como texto suelto encima. */
   const calcBy: Record<number, string> = {};

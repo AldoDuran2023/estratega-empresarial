@@ -161,6 +161,7 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
             className="block w-full rounded-lg border border-stone-300 bg-[var(--panel)] py-1.5 pl-8 pr-8 text-sm outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/15" />
           {q && <button onClick={() => setQ('')} aria-label="Borrar búsqueda" className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-stone-400 hover:text-[var(--text)]"><Ico d={I.x} size={15} /></button>}
         </div>
+        {view === 'catalog' && <div className="inline-flex gap-0.5 rounded-lg bg-[var(--panel-3)] p-0.5" role="group" aria-label="Forma de visualización">               {([['cards', 'Tarjetas'], ['table', 'Tabla']] as const).map(([m, l]) => <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`cursor-pointer rounded-md px-2.5 py-0.5 text-xs font-semibold ${mode === m ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500'}`}>{l}</button>)}             </div>}
         {filtered && <button onClick={clear} className="cursor-pointer text-xs font-semibold text-[var(--accent)] underline">Limpiar ({shown} de {view === 'catalog' ? catalog.length : ranking.length})</button>}
       </div>
 
@@ -173,19 +174,13 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
         </div>
       ) : view === 'catalog' ? (
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-xs text-stone-600">Toca una estrategia para ver su detalle.</span>
-            <div className="inline-flex gap-0.5 rounded-lg bg-[var(--panel-3)] p-0.5" role="group" aria-label="Forma de visualización">
-              {([['cards', 'Tarjetas'], ['table', 'Tabla']] as const).map(([m, l]) => <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`cursor-pointer rounded-md px-2.5 py-0.5 text-xs font-semibold ${mode === m ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500'}`}>{l}</button>)}
-            </div>
-          </div>
           {mode === 'cards' ? (
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               {KS.filter((k) => cat.some((c) => quadOf(c.id) === k)).map((k) => (
                 <div key={k} className="min-w-0">
                   <div className="mb-1.5 flex items-center gap-2">
-                    <span className="h-5 w-1 rounded-full" style={{ background: Q[k].color }} />
-                    <h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">{k} · {Q[k].kind}</h3>
+                    <span className="grid size-6 place-items-center rounded-md font-mono text-[11px] font-bold" style={{ background: Q[k].tint, color: Q[k].color }}>{k}</span>
+                    <h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">{Q[k].kind}</h3>
                     <span className="rounded-full px-1.5 text-xs font-bold" style={{ background: Q[k].tint, color: Q[k].color }}>{cat.filter((c) => quadOf(c.id) === k).length}</span>
                   </div>
                   <div className="grid gap-2">

@@ -58,7 +58,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
   const key = inQuad(k);
   const bar = (a: number | null, b: number | null) => { const t = (a ?? 0) + (b ?? 0); return t ? Math.round(((a ?? 0) / t) * 1000) / 10 : 50; };
   const card = 'rounded-2xl border border-stone-200 bg-[var(--panel)] shadow-sm';
-  const lbl = 'block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-500';
+  const lbl = 'block font-[family-name:var(--display)] text-xs font-bold text-[var(--muted)]';
 
   const exportMd = () => download('cuadrante-estrategico.md', `## Cuadrante estratégico\n\nPosición: ${q.mm} (${k}) · ${q.kind}\n\n${hasAxes ? `- Eje interno (F − D): ${sgn(ix as number)}\n- Eje externo (O − A): ${sgn(ex as number)}\n\n` : ''}${text}\n`);
 
@@ -95,15 +95,14 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
             <div className="flex items-center gap-2"><Ico d={I.grid} size={18} /><h3 className="font-[family-name:var(--display)] text-base font-bold">Plano cartesiano</h3></div>
             <button onClick={() => setPulse((p) => !p)} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold hover:bg-[var(--panel-2)]"><Ico d={I.target} size={14} />{pulse ? 'Detener pulso' : 'Resaltar punto'}</button>
           </div>
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[var(--panel-2)]" style={{ backgroundImage: 'linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px)', backgroundSize: '16.666% 16.666%' }}>
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[var(--panel-2)]" style={{ backgroundImage: 'linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px)', backgroundSize: '16.666% 16.666%' }}>
             <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-1.5 p-6">
               {(['DO', 'FO', 'DA', 'FA'] as K[]).map((kk) => { const c = Q[kk], on = kk === k; return (
-                <div key={kk} className={`relative flex min-w-0 flex-col justify-start overflow-hidden rounded-xl p-2.5 transition-all sm:p-3 ${on ? 'bg-[var(--panel)] shadow-xl' : 'opacity-55'}`} style={{ border: on ? undefined : `1px dashed color-mix(in srgb, ${c.color} 33%, transparent)` }}>
-                  {on && <span className="absolute inset-x-0 top-0 h-1" style={{ background: c.color }} />}
+                <div key={kk} className={`relative flex min-w-0 flex-col justify-start overflow-hidden rounded-xl p-2.5 transition-all sm:p-3 ${on ? 'shadow-xl' : 'opacity-55'}`} style={on ? { background: `color-mix(in srgb, ${c.color} 14%, var(--panel))` } : { border: `1px dashed color-mix(in srgb, ${c.color} 33%, transparent)` }}>
                   <div className="flex flex-wrap items-center gap-1.5"><span className="grid size-6 flex-none place-items-center rounded-full text-[11px] font-bold text-[var(--accent-ink)]" style={{ background: c.color }}>{kk}</span><b className="font-[family-name:var(--display)] text-[11px] leading-tight sm:text-xs" style={{ color: c.color }}>{c.mm}</b></div>
                   <span className="mt-1 text-[11px] font-semibold text-stone-600 sm:text-xs">{c.kind}</span>
                   {on && lines(cells[kk])[1] && <span className="mt-0.5 hidden text-[11px] leading-snug text-stone-500 @5xl:block">{lines(cells[kk])[1]}</span>}
-                  {on && <span className="mt-1 w-fit rounded-full bg-[var(--solid-bg)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--solid-ink)]">Posición actual</span>}
+                  {on && <span className="mt-1 w-fit rounded-full bg-[var(--solid-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--solid-ink)]">Posición actual</span>}
                 </div>); })}
             </div>
             <div className="pointer-events-none absolute inset-y-4 left-1/2 w-0.5 -translate-x-1/2 bg-stone-400/70" /><div className="pointer-events-none absolute inset-x-4 top-1/2 h-0.5 -translate-y-1/2 bg-stone-400/70" />
@@ -121,7 +120,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
         </div>
 
         <div className={`${card} space-y-2 p-3 @3xl:col-span-5`}>
-          <div className="flex items-center justify-between gap-2"><h3 className="font-[family-name:var(--display)] text-base font-bold">Auditoría de ejes</h3><span className="rounded-full bg-[var(--panel-3)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-stone-600">Suma de pesos</span></div>
+          <div className="flex items-center justify-between gap-2"><h3 className="font-[family-name:var(--display)] text-base font-bold">Auditoría de ejes</h3><span className="rounded-full bg-[var(--panel-3)] px-2.5 py-0.5 text-[11px] font-bold text-stone-600">Suma de pesos</span></div>
           <Axis title="Eje X · Interno (F − D)" a={w.F} b={w.D} la="Fortalezas" lb="Debilidades" res={ix} ca="var(--ok)" cb="var(--warn)" />
           <Axis title="Eje Y · Externo (O − A)" a={w.O} b={w.A} la="Oportunidades" lb="Amenazas" res={ex} ca="var(--accent)" cb="var(--danger)" />
           {calc.trim() && (

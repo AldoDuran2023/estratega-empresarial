@@ -75,7 +75,7 @@ function Initiative({ it, color, lookup, onHot }: { it: Item; color: string; loo
     <article className="rounded-lg bg-[var(--panel-2)] px-3 py-2 transition-colors hover:bg-[var(--panel-3)]">
       <button type="button" aria-expanded={open} disabled={!more} onClick={() => setOpen((o) => !o)} className="flex w-full enabled:cursor-pointer items-start gap-2.5 border-0 bg-transparent p-0 text-left text-inherit">
         <span className="mt-0.5 flex-none rounded px-1.5 py-px font-mono text-[11px] font-bold text-[var(--accent-ink)]" style={{ background: color }}>{it.id}</span>
-        <h5 className={`m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-[13.5px] font-bold leading-snug ${open ? '' : 'line-clamp-2'}`}>{it.title}</h5>
+        <h5 className={`m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-[13.5px] font-bold leading-snug ${open ? '' : 'line-clamp-3'}`}>{it.title}</h5>
         {more && <span className="flex-none text-xs text-stone-500" aria-hidden="true">{open ? '▴' : '▾'}</span>}
       </button>
       <div className="mt-1 flex flex-wrap items-center gap-1 pl-9 text-[11px] text-stone-500">
@@ -118,7 +118,7 @@ export function CrossMatrix({ cells, swot, active }: { cells: Record<string, str
             <h4 className="m-0 font-[family-name:var(--display)] text-[15px] font-bold leading-tight">{k} · {q.name}</h4>
             <small className="text-[11px] font-semibold text-stone-500">{q.kind} · {q.vector}</small>
           </div>
-                    {act === k && <span className="rounded-full bg-[var(--solid-bg)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--solid-ink)]">Posición de la empresa</span>}
+                    {act === k && <span className="rounded-full bg-[var(--solid-bg)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--solid-ink)]">Posición de la empresa</span>}
         </header>
         <div className="grid flex-1 content-start gap-1.5">{data[k].map((it, i) => <Initiative key={i} it={it} color={q.color} lookup={lookup} onHot={setHot} />)}</div>
       </section>

@@ -127,7 +127,7 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
               <div key={t} className="flex flex-col justify-between gap-2 rounded-xl bg-[var(--panel-2)] p-3.5"><b className="font-[family-name:var(--display)] text-sm">{t}</b>
                 {r != null && <span className="font-[family-name:var(--display)] text-2xl font-bold" style={{ color: r >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{sg(r)} <span className="text-sm">{r >= 0 ? 'Favorable' : 'Desfavorable'}</span></span>}
                 {a != null && b != null && <p className="m-0 text-sm text-stone-600">{la} {a} − {lb} {b} = <b className="text-[var(--text)]">{a - b}</b></p>}</div>))}
-            {p.ix != null && p.ex != null && <div className="flex flex-col justify-between gap-2 rounded-xl bg-[var(--head-bg)] p-4 text-[var(--head-ink)]"><span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[var(--head-ink)]/70">Coordenadas vectoriales finales</span><b className="font-mono text-lg text-[var(--accent-ink)]">(X: {sg(p.ix)}, Y: {sg(p.ex)})</b><span className="text-sm text-[var(--accent-ink)]/80">Cuadrante {Q[qOf(p.ix, p.ex)].mm}</span></div>}
+            {p.ix != null && p.ex != null && <div className="flex flex-col justify-between gap-2 rounded-xl bg-[var(--head-bg)] p-4 text-[var(--head-ink)]"><span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[var(--head-ink)]/70">Coordenadas vectoriales finales</span><b className="font-mono text-lg text-[var(--head-ink)]">(X: {sg(p.ix)}, Y: {sg(p.ex)})</b><span className="text-sm text-[var(--head-ink)]/80">Cuadrante {Q[qOf(p.ix, p.ex)].mm}</span></div>}
           </div>
         </div>
       )}
