@@ -8,14 +8,14 @@ type Item = { id: string; title: string; body: string; refs: string[]; impact?: 
 type SwotItem = { id: string; text: string };
 
 const Q: Record<K, { name: string; kind: string; badge: string; color: string; ink: string; tint: string; vector: string; icon: string }> = {
-  FO: { name: 'Maxi-Maxi', kind: 'Ofensivas', badge: 'Crecimiento', color: '#059669', ink: '#047857', tint: 'rgba(16,185,129,.1)', vector: 'Fortalezas × Oportunidades', icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
-  FA: { name: 'Maxi-Mini', kind: 'Defensivas', badge: 'Protección', color: '#0096C7', ink: '#0369a1', tint: 'rgba(0,180,216,.1)', vector: 'Fortalezas × Amenazas', icon: 'M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z' },
-  DO: { name: 'Mini-Maxi', kind: 'Adaptativas', badge: 'Reorientación', color: '#D97706', ink: '#b45309', tint: 'rgba(245,158,11,.12)', vector: 'Debilidades × Oportunidades', icon: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6' },
-  DA: { name: 'Mini-Mini', kind: 'Supervivencia', badge: 'Mitigación de crisis', color: '#DC2626', ink: '#b91c1c', tint: 'rgba(239,68,68,.1)', vector: 'Debilidades × Amenazas', icon: 'M12 9v4M12 17h.01M10.3 4.5 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0Z' },
+  FO: { name: 'Maxi-Maxi', kind: 'Ofensivas', badge: 'Crecimiento', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', vector: 'Fortalezas × Oportunidades', icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
+  FA: { name: 'Maxi-Mini', kind: 'Defensivas', badge: 'Protección', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', vector: 'Fortalezas × Amenazas', icon: 'M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z' },
+  DO: { name: 'Mini-Maxi', kind: 'Adaptativas', badge: 'Reorientación', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)', vector: 'Debilidades × Oportunidades', icon: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6' },
+  DA: { name: 'Mini-Mini', kind: 'Supervivencia', badge: 'Mitigación de crisis', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', vector: 'Debilidades × Amenazas', icon: 'M12 9v4M12 17h.01M10.3 4.5 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0Z' },
 };
 const AX = {
-  O: { name: 'Oportunidades', color: '#0369a1', tint: '#f0f9ff' }, A: { name: 'Amenazas', color: '#dc2626', tint: '#fef2f2' },
-  F: { name: 'Fortalezas', color: '#4d7c0f', tint: '#f7fee7' }, D: { name: 'Debilidades', color: '#ea580c', tint: '#fff7ed' },
+  O: { name: 'Oportunidades', color: 'var(--accent)', tint: 'var(--accent)' }, A: { name: 'Amenazas', color: 'var(--accent)', tint: 'var(--accent)' },
+  F: { name: 'Fortalezas', color: 'var(--accent)', tint: 'var(--accent)' }, D: { name: 'Debilidades', color: 'var(--accent)', tint: 'var(--accent)' },
 };
 
 const lines = (raw: string) => raw.split(/<br\s*\/?>/i).map((l) => l.replace(/^\s*([-*•]|\d+[.)])\s+/, '').trim()).filter(Boolean);
@@ -48,7 +48,7 @@ function parseItems(raw: string, k: K): Item[] {
 function parseSwot(raw = ''): SwotItem[] {
   return lines(raw).map((l) => { const t = plain(l); const m = t.match(/^\s*([FDOA]\d)\s*[:.)–—-]?\s*/); return { id: m?.[1] ?? '', text: m ? t.slice(m[0].length) : t }; });
 }
-const impactColor = (v?: string) => (/cr[ií]tico/i.test(v ?? '') ? '#DC2626' : /alto/i.test(v ?? '') ? '#F97316' : '#10B981');
+const impactColor = (v?: string) => (/cr[ií]tico/i.test(v ?? '') ? 'var(--danger)' : /alto/i.test(v ?? '') ? 'var(--warn)' : 'var(--ok)');
 
 /** Encabezado de eje: solo identifica la fila o columna; el detalle de cada factor está en la matriz FODA. */
 function AxisHead({ axis, count, hot }: { axis: 'O' | 'A' | 'F' | 'D'; count: number; hot: string }) {
@@ -69,7 +69,7 @@ function Initiative({ it, color, lookup, onHot }: { it: Item; color: string; loo
   const internal = it.refs.filter((r) => /^[FD]/.test(r)), external = it.refs.filter((r) => /^[OA]/.test(r));
   const chip = (r: string, i: number) => (
     <span key={i} tabIndex={0} title={lookup[r] ? `${r}: ${lookup[r]}` : r} onMouseEnter={() => onHot(r)} onMouseLeave={() => onHot('')} onFocus={() => onHot(r)} onBlur={() => onHot('')}
-      className="cursor-help rounded-full border border-stone-300 bg-[var(--panel)] px-1.5 text-[11px] font-bold text-stone-700 hover:border-[#0096C7] hover:text-[#0096C7]">{r}</span>
+      className="cursor-help rounded-full border border-stone-300 bg-[var(--panel)] px-1.5 text-[11px] font-bold text-stone-700 hover:border-[var(--accent)] hover:text-[var(--accent)]">{r}</span>
   );
   return (
     <article className="rounded-lg bg-[var(--panel-2)] px-3 py-2 transition-colors hover:bg-[var(--panel-3)]">
@@ -111,7 +111,7 @@ export function CrossMatrix({ cells, swot, active }: { cells: Record<string, str
   const quad = (k: K) => {
     const q = Q[k], on = flt === k, dim = !!flt && !on;
     return (
-      <section key={k} className={`flex min-w-0 flex-col rounded-xl border border-stone-200 bg-[var(--panel)] p-3 shadow-sm transition-all duration-300 ${on ? 'ring-2 ring-[#0096C7]' : dim ? 'opacity-35' : ''}`}>
+      <section key={k} className={`flex min-w-0 flex-col rounded-xl border border-stone-200 bg-[var(--panel)] p-3 shadow-sm transition-all duration-300 ${on ? 'ring-2 ring-[var(--accent)]' : dim ? 'opacity-35' : ''}`}>
         <header className="mb-2 flex flex-wrap items-center gap-2">
           <span className="grid size-8 flex-none place-items-center rounded-full" style={{ background: q.tint, color: q.color }}><Ico d={q.icon} size={18} /></span>
           <div className="min-w-0 flex-1">

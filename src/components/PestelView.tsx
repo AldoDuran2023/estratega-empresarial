@@ -6,12 +6,12 @@ type Factor = { id: string; dim: string; factor: string; dato: string; oa: strin
 type Dim = { key: string; label: string; short: string; color: string; light: string; dark: string; icon: string };
 
 const DIMS: Dim[] = [
-  { key: 'pol', label: 'Político', short: 'POLÍTICO', color: '#4F46E5', light: 'rgba(79,70,229,.1)', dark: '#4338CA', icon: 'M4 21h16M5 21V10l7-5 7 5v11M9 21v-6h6v6' },
-  { key: 'eco', label: 'Económico', short: 'ECONÓMICO', color: '#00B4D8', light: 'rgba(0,180,216,.1)', dark: '#0096C7', icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
-  { key: 'soc', label: 'Social', short: 'SOCIAL', color: '#F59E0B', light: 'rgba(245,158,11,.1)', dark: '#D97706', icon: 'M16 20v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M10 10a3 3 0 100-6 3 3 0 000 6M20 20v-2a3 3 0 00-2-2.8M16 4.2a3 3 0 010 5.6' },
-  { key: 'tec', label: 'Tecnológico', short: 'TECNOLÓGICO', color: '#F97316', light: 'rgba(249,115,22,.1)', dark: '#EA580C', icon: 'M9 3v2M15 3v2M9 19v2M15 19v2M3 9h2M3 15h2M19 9h2M19 15h2M7 5h10v14H7zM10 9h4v6h-4z' },
-  { key: 'eclg', label: 'Ecológico', short: 'ECOLÓGICO', color: '#10B981', light: 'rgba(16,185,129,.1)', dark: '#059669', icon: 'M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7' },
-  { key: 'leg', label: 'Legal', short: 'LEGAL', color: '#EF4444', light: 'rgba(239,68,68,.1)', dark: '#DC2626', icon: 'M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0zM8 21h8' },
+  { key: 'pol', label: 'Político', short: 'POLÍTICO', color: 'var(--accent)', light: 'color-mix(in srgb, var(--accent) 10%, transparent)', dark: 'var(--accent)', icon: 'M4 21h16M5 21V10l7-5 7 5v11M9 21v-6h6v6' },
+  { key: 'eco', label: 'Económico', short: 'ECONÓMICO', color: 'var(--accent)', light: 'color-mix(in srgb, var(--accent) 10%, transparent)', dark: 'var(--accent)', icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
+  { key: 'soc', label: 'Social', short: 'SOCIAL', color: 'var(--accent)', light: 'color-mix(in srgb, var(--accent) 10%, transparent)', dark: 'var(--accent)', icon: 'M16 20v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M10 10a3 3 0 100-6 3 3 0 000 6M20 20v-2a3 3 0 00-2-2.8M16 4.2a3 3 0 010 5.6' },
+  { key: 'tec', label: 'Tecnológico', short: 'TECNOLÓGICO', color: 'var(--accent)', light: 'color-mix(in srgb, var(--accent) 10%, transparent)', dark: 'var(--accent)', icon: 'M9 3v2M15 3v2M9 19v2M15 19v2M3 9h2M3 15h2M19 9h2M19 15h2M7 5h10v14H7zM10 9h4v6h-4z' },
+  { key: 'eclg', label: 'Ecológico', short: 'ECOLÓGICO', color: 'var(--accent)', light: 'color-mix(in srgb, var(--accent) 10%, transparent)', dark: 'var(--accent)', icon: 'M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7' },
+  { key: 'leg', label: 'Legal', short: 'LEGAL', color: 'var(--accent)', light: 'color-mix(in srgb, var(--accent) 10%, transparent)', dark: 'var(--accent)', icon: 'M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0zM8 21h8' },
 ];
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -79,8 +79,8 @@ export function PestelView({ md }: { md: string }) {
   const totHigh = factors.filter((f) => magN(f) === 3).length;
 
   const card = 'rounded-xl border border-stone-200/90 bg-[var(--panel)]';
-  const chip = (o: boolean) => `rounded-full px-2 py-0.5 text-[11px] font-bold ${o ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
-  const senCls = { opp: 'bg-emerald-100 text-emerald-700', thr: 'bg-rose-100 text-rose-700', mix: 'bg-amber-100 text-amber-700' }[sen.cls];
+  const chip = (o: boolean) => `rounded-full px-2 py-0.5 text-[11px] font-bold ${o ? 'bg-[var(--ok)]/15 text-[var(--ok)]' : 'bg-[var(--danger)]/15 text-[var(--danger)]'}`;
+  const senCls = { opp: 'bg-[var(--ok)]/15 text-[var(--ok)]', thr: 'bg-[var(--danger)]/15 text-[var(--danger)]', mix: 'bg-[var(--warn)]/15 text-[var(--warn)]' }[sen.cls];
   const pick = (f: Factor) => { setSel(f.dim); setMore(f.id); };
 
   return (
@@ -92,9 +92,9 @@ export function PestelView({ md }: { md: string }) {
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{factors.length} factores</span>
-          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-700">↗ {totO} oportunidades</span>
-          <span className="rounded-full bg-rose-100 px-2.5 py-1 text-rose-700">↘ {factors.length - totO} amenazas</span>
-          {totHigh > 0 && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-700">{totHigh} de impacto alto</span>}
+          <span className="rounded-full bg-[var(--ok)]/15 px-2.5 py-1 text-[var(--ok)]">↗ {totO} oportunidades</span>
+          <span className="rounded-full bg-[var(--danger)]/15 px-2.5 py-1 text-[var(--danger)]">↘ {factors.length - totO} amenazas</span>
+          {totHigh > 0 && <span className="rounded-full bg-[var(--warn)]/15 px-2.5 py-1 text-[var(--warn)]">{totHigh} de impacto alto</span>}
           <button className="cursor-pointer rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]" onClick={() => setOpen(true)}>Ver matriz completa</button>
         </div>
       </header>
@@ -148,9 +148,9 @@ export function PestelView({ md }: { md: string }) {
                   style={{ transformOrigin: '300px 300px' }}
                   onClick={() => setSel(d.key)} onMouseEnter={() => setHover(d.key)} onMouseLeave={() => setHover('')} tabIndex={0} role="button" aria-label={`${d.label}: ${factors.filter((f) => f.dim === d.key).length} factores`}
                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSel(d.key)}>
-                  <path d={arc(a0, a1)} fill={d.color} style={{ stroke: on ? '#ffffff' : 'var(--panel)' }} strokeWidth={on ? 4 : 3} />
-                  <g transform={`translate(${cx - 14} ${cy - 14}) scale(1.1667)`} fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d.icon} /></g>
-                  <text x={tx} y={ty + 5} transform={`rotate(${flip ? deg + 180 : deg} ${tx} ${ty})`} textAnchor="middle" fill="#ffffff" fontWeight="800" fontSize="18" letterSpacing="1.5">{d.short}</text>
+                  <path d={arc(a0, a1)} fill={d.color} style={{ stroke: on ? 'var(--accent-ink)' : 'var(--panel)' }} strokeWidth={on ? 4 : 3} />
+                  <g transform={`translate(${cx - 14} ${cy - 14}) scale(1.1667)`} fill="none" stroke="var(--accent-ink)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d.icon} /></g>
+                  <text x={tx} y={ty + 5} transform={`rotate(${flip ? deg + 180 : deg} ${tx} ${ty})`} textAnchor="middle" fill="var(--accent-ink)" fontWeight="800" fontSize="18" letterSpacing="1.5">{d.short}</text>
                 </g>
               );
             })}
@@ -161,7 +161,7 @@ export function PestelView({ md }: { md: string }) {
 
         <section key={dim.key} aria-label={`Dimensión ${dim.label}`} className={`${card} min-w-0 p-4 shadow-sm animate-[fadeInSlide_.3s_ease_both]`}>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="grid size-10 flex-none place-items-center rounded-xl bg-[var(--pc)]"><Ico d={dim.icon} size={22} c="#fff" /></span>
+            <span className="grid size-10 flex-none place-items-center rounded-xl bg-[var(--pc)]"><Ico d={dim.icon} size={22} c="var(--accent-ink)" /></span>
             <h3 className="m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-lg font-bold text-stone-900">{dim.label} <span className="text-sm font-semibold text-stone-500">· {fs.length} {fs.length === 1 ? 'factor' : 'factores'}</span></h3>
             <span className={`rounded-lg px-2.5 py-1 text-xs font-bold ${senCls}`}>{sen.arrow} {sen.t}</span>
             {plazos.length > 0 && <span className="rounded-lg bg-[var(--panel-3)] px-2.5 py-1 text-xs font-semibold text-stone-700">Plazo: {plazos.join(' · ')}</span>}

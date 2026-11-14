@@ -69,7 +69,7 @@ export function ReportBody({ md }: { md: string }) {
 
   /* Pestaña con varios cuadros (FODA): una sección a la vez. El texto suelto previo a un cuadro viaja con él. */
   if (segs.filter((x) => x.type !== 'md').length >= 3) {
-    const META: Record<string, [string, string]> = { swot: ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', '#10B981'], cross: ['m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5', '#0096C7'], strat: ['M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', '#F59E0B'], pareto: ['M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', '#F97316'], pos: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM15.5 8.5l-2 5-5 2 2-5 5-2Z', '#4F46E5'], bcg: ['M4 4h7v7H4zM13 13h7v7h-7z', '#EF4444'] };
+    const META: Record<string, [string, string]> = { swot: ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 'var(--ok)'], cross: ['m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5', 'var(--accent)'], strat: ['M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', 'var(--warn)'], pareto: ['M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', 'var(--warn)'], pos: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM15.5 8.5l-2 5-5 2 2-5 5-2Z', 'var(--accent)'], bcg: ['M4 4h7v7H4zM13 13h7v7h-7z', 'var(--danger)'] };
     /* Cada texto suelto se reparte según la fase («FASE n») bajo la que aparece, no según su vecino: así las notas de una fase
        no se cuelan en la sección de al lado. Sin rótulos de fase, el texto acompaña al cuadro que le sigue. */
     const PH: Record<string, number[]> = { swot: [1], cross: [2], strat: [3, 4], pareto: [5, 6], pos: [7] };

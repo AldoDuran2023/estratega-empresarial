@@ -83,7 +83,7 @@ export function moveReferencesToEnd(md: string): string {
   if (!items.length) return md;
   const seen = new Set<string>();
   const merged = items.join('\n\n').split('\n').filter((l) => {
-    const k = l.trim();
+    const k = l.trim().replace(/^(?:[-*+]|\d+[.)])\s+/, '').replace(/[\s*_`]+/g, ' ').replace(/[.\s]+$/, '').toLowerCase();
     if (!k) return true;
     if (seen.has(k)) return false;
     seen.add(k);

@@ -16,7 +16,7 @@ export function DialogBox({ label, onClose, width = '42rem', children }: { label
   }, []);
   return createPortal(
     <dialog ref={ref} aria-label={label} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className="tw-iso m-auto max-h-[92vh] outline-none w-[94vw] overflow-visible rounded-2xl border-0 bg-transparent p-0 text-[var(--text)] shadow-none backdrop:bg-[#0F172A]/45 backdrop:backdrop-blur-sm"
+      className="tw-iso m-auto max-h-[92vh] outline-none w-[94vw] overflow-visible rounded-2xl border-0 bg-transparent p-0 text-[var(--text)] shadow-none backdrop:bg-[var(--text)]/45 backdrop:backdrop-blur-sm"
       style={{ maxWidth: width }}>{children}</dialog>,
     document.body,
   );

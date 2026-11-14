@@ -5,10 +5,10 @@ import { Ico } from './PestelView';
 
 type K = 'FO' | 'FA' | 'DO' | 'DA';
 const Q: Record<K, { mm: string; kind: string; posture: string; color: string; tint: string; x: 1 | -1; y: 1 | -1 }> = {
-  FO: { mm: 'MAXI-MAXI', kind: 'Ofensiva', posture: 'Crecer aprovechando fortalezas y oportunidades', color: '#059669', tint: 'rgba(16,185,129,.12)', x: 1, y: 1 },
-  FA: { mm: 'MAXI-MINI', kind: 'Defensiva', posture: 'Usar fortalezas para neutralizar amenazas', color: '#0096C7', tint: 'rgba(0,180,216,.12)', x: 1, y: -1 },
-  DO: { mm: 'MINI-MAXI', kind: 'Reorientación', posture: 'Corregir debilidades para aprovechar oportunidades', color: '#D97706', tint: 'rgba(245,158,11,.14)', x: -1, y: 1 },
-  DA: { mm: 'MINI-MINI', kind: 'Supervivencia', posture: 'Reducir debilidades y evitar amenazas', color: '#DC2626', tint: 'rgba(239,68,68,.1)', x: -1, y: -1 },
+  FO: { mm: 'MAXI-MAXI', kind: 'Ofensiva', posture: 'Crecer aprovechando fortalezas y oportunidades', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)', x: 1, y: 1 },
+  FA: { mm: 'MAXI-MINI', kind: 'Defensiva', posture: 'Usar fortalezas para neutralizar amenazas', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)', x: 1, y: -1 },
+  DO: { mm: 'MINI-MAXI', kind: 'Reorientación', posture: 'Corregir debilidades para aprovechar oportunidades', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 14%, transparent)', x: -1, y: 1 },
+  DA: { mm: 'MINI-MINI', kind: 'Supervivencia', posture: 'Reducir debilidades y evitar amenazas', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', x: -1, y: -1 },
 };
 const I = {
   dl: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14', target: 'M12 12h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', gavel: 'M14 4l6 6M9 9l6 6M3 21l7-7M11 5l4-3 7 7-3 4-8-8Z',
@@ -64,7 +64,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
 
   const Axis = ({ title, a, b, la, lb, res, ca, cb }: { title: string; a: number | null; b: number | null; la: string; lb: string; res: number | null; ca: string; cb: string }) => (
     <div className="rounded-xl bg-[var(--panel-2)] p-3">
-      <div className="mb-1.5 flex items-baseline justify-between gap-2"><b className="font-[family-name:var(--display)] text-sm">{title}</b>{res != null && <span className="font-[family-name:var(--display)] text-lg font-bold" style={{ color: res >= 0 ? '#059669' : '#DC2626' }}>{sgn(res)} pts</span>}</div>
+      <div className="mb-1.5 flex items-baseline justify-between gap-2"><b className="font-[family-name:var(--display)] text-sm">{title}</b>{res != null && <span className="font-[family-name:var(--display)] text-lg font-bold" style={{ color: res >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{sgn(res)} pts</span>}</div>
       {a != null && b != null ? (<>
         <div className="mb-1.5 flex justify-between text-xs font-semibold"><span style={{ color: ca }}>{la}: {a} pts</span><span style={{ color: cb }}>{lb}: {b} pts</span></div>
         <div className="flex h-2.5 overflow-hidden rounded-full bg-[var(--panel-3)]" role="img" aria-label={`${la} ${a} frente a ${lb} ${b}`}><span style={{ width: `${bar(a, b)}%`, background: ca }} /><span style={{ width: `${100 - bar(a, b)}%`, background: cb }} /></div>
@@ -82,8 +82,8 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           <span className="rounded-full px-3 py-1 text-[13px] font-bold" style={{ background: q.tint, color: q.color }}>{q.mm} ({k}) · {q.kind}</span>
-          {ix != null && <span className="rounded-full px-2.5 py-1" style={{ background: `${ix < 0 ? '#DC2626' : '#059669'}1f`, color: ix < 0 ? '#DC2626' : '#059669' }}>Interno {sgn(ix)} · {ix > 0 ? 'favorable' : ix < 0 ? 'desfavorable' : 'neutro'}</span>}
-          {ex != null && <span className="rounded-full px-2.5 py-1" style={{ background: `${ex < 0 ? '#DC2626' : '#059669'}1f`, color: ex < 0 ? '#DC2626' : '#059669' }}>Externo {sgn(ex)} · {ex > 0 ? 'propicio' : ex < 0 ? 'adverso' : 'neutro'}</span>}
+          {ix != null && <span className="rounded-full px-2.5 py-1" style={{ background: `${ix < 0 ? 'var(--danger)' : 'var(--ok)'}1f`, color: ix < 0 ? 'var(--danger)' : 'var(--ok)' }}>Interno {sgn(ix)} · {ix > 0 ? 'favorable' : ix < 0 ? 'desfavorable' : 'neutro'}</span>}
+          {ex != null && <span className="rounded-full px-2.5 py-1" style={{ background: `${ex < 0 ? 'var(--danger)' : 'var(--ok)'}1f`, color: ex < 0 ? 'var(--danger)' : 'var(--ok)' }}>Externo {sgn(ex)} · {ex > 0 ? 'propicio' : ex < 0 ? 'adverso' : 'neutro'}</span>}
           <button onClick={exportMd} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d={I.dl} size={14} />Exportar</button>
         </div>
       </header>
@@ -103,7 +103,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
                   <div className="flex flex-wrap items-center gap-1.5"><span className="grid size-6 flex-none place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: c.color }}>{kk}</span><b className="font-[family-name:var(--display)] text-[11px] leading-tight sm:text-xs" style={{ color: c.color }}>{c.mm}</b></div>
                   <span className="mt-1 text-[11px] font-semibold text-stone-600 sm:text-xs">{c.kind}</span>
                   {on && lines(cells[kk])[1] && <span className="mt-0.5 hidden text-[11px] leading-snug text-stone-500 @5xl:block">{lines(cells[kk])[1]}</span>}
-                  {on && <span className="mt-1 w-fit rounded-full bg-[var(--solid-bg)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--solid-ink)]">Posición actual</span>}
+                  {on && <span className="mt-1 w-fit rounded-full bg-[var(--solid-bg)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--solid-ink)]">Posición actual</span>}
                 </div>); })}
             </div>
             <div className="pointer-events-none absolute inset-y-4 left-1/2 w-0.5 -translate-x-1/2 bg-stone-400/70" /><div className="pointer-events-none absolute inset-x-4 top-1/2 h-0.5 -translate-y-1/2 bg-stone-400/70" />
@@ -113,8 +113,8 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
             <span className="absolute right-1 top-1/2 -translate-y-1/2 rounded bg-[var(--panel)] px-1 text-[11px] font-bold text-stone-600 [writing-mode:vertical-rl]">+ X · Fortalezas</span>
             <div className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: `${left}%`, top: `${top}%` }} role="img" aria-label={`Posición ${hasAxes ? `X ${sgn(ix as number)}, Y ${sgn(ex as number)}` : q.mm}`}>
               {pulse && <span className="absolute inset-0 animate-ping rounded-full opacity-60" style={{ background: q.color }} />}
-              <span className="relative grid size-8 place-items-center rounded-full border-2 border-white bg-[#0F172A] text-white shadow-lg"><Ico d={I.target} size={16} c="#fff" /></span>
-              <span className="absolute left-1/2 top-9 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#0F172A] px-2 py-0.5 font-mono text-[11px] font-bold text-white">{hasAxes ? `(${sgn(ix as number)}, ${sgn(ex as number)})` : q.mm}</span>
+              <span className="relative grid size-8 place-items-center rounded-full border-2 border-white bg-[var(--text)] text-white shadow-lg"><Ico d={I.target} size={16} c="var(--accent-ink)" /></span>
+              <span className="absolute left-1/2 top-9 -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--text)] px-2 py-0.5 font-mono text-[11px] font-bold text-white">{hasAxes ? `(${sgn(ix as number)}, ${sgn(ex as number)})` : q.mm}</span>
             </div>
           </div>
           <p className="m-0 mt-1.5 text-[11px] text-stone-500">X = fortalezas − debilidades · Y = oportunidades − amenazas. Origen (0, 0) en el centro; el punto se ubica en proporción a los valores de ambos ejes.</p>
@@ -122,8 +122,8 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
 
         <div className={`${card} space-y-2 p-3 @3xl:col-span-5`}>
           <div className="flex items-center justify-between gap-2"><h3 className="font-[family-name:var(--display)] text-base font-bold">Auditoría de ejes</h3><span className="rounded-full bg-[var(--panel-3)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-stone-600">Suma de pesos</span></div>
-          <Axis title="Eje X · Interno (F − D)" a={w.F} b={w.D} la="Fortalezas" lb="Debilidades" res={ix} ca="#4d7c0f" cb="#ea580c" />
-          <Axis title="Eje Y · Externo (O − A)" a={w.O} b={w.A} la="Oportunidades" lb="Amenazas" res={ex} ca="#0369a1" cb="#dc2626" />
+          <Axis title="Eje X · Interno (F − D)" a={w.F} b={w.D} la="Fortalezas" lb="Debilidades" res={ix} ca="var(--ok)" cb="var(--warn)" />
+          <Axis title="Eje Y · Externo (O − A)" a={w.O} b={w.A} la="Oportunidades" lb="Amenazas" res={ex} ca="var(--accent)" cb="var(--danger)" />
           {calc.trim() && (
             <details className="rounded-xl bg-[var(--panel-2)] p-3 [&_summary]:cursor-pointer [&_summary]:font-[family-name:var(--display)] [&_summary]:text-sm [&_summary]:font-bold">
               <summary>Cálculo detallado de los ejes</summary>
@@ -139,7 +139,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
 
       <div className={`${card} p-3`}>
         <div className="mb-2 flex flex-wrap items-center gap-2.5">
-          <span className="grid size-8 flex-none place-items-center rounded-full bg-[#0F172A] text-white"><Ico d={I.gavel} size={16} c="#fff" /></span>
+          <span className="grid size-8 flex-none place-items-center rounded-full bg-[var(--text)] text-white"><Ico d={I.gavel} size={16} c="var(--accent-ink)" /></span>
           <h3 className="m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-base font-bold">Dictamen estratégico</h3>
           <span className="flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold" style={{ background: q.tint, color: q.color }}><i className="size-2 animate-pulse rounded-full" style={{ background: q.color }} />Cuadrante: {q.mm} — {q.kind}</span>
         </div>
@@ -149,7 +149,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
               <Markdown text={text} />
               {!full && text.length > 330 && <span className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[var(--panel-2)] to-transparent" />}
             </div>
-            {text.length > 330 && <button className="mt-1 cursor-pointer text-xs font-bold text-[#0096C7] hover:underline" aria-expanded={full} onClick={() => setFull((f) => !f)}>{full ? 'Ver menos' : 'Leer dictamen completo'}</button>}
+            {text.length > 330 && <button className="mt-1 cursor-pointer text-xs font-bold text-[var(--accent)] hover:underline" aria-expanded={full} onClick={() => setFull((f) => !f)}>{full ? 'Ver menos' : 'Leer dictamen completo'}</button>}
           </div>
         )}
         <div className={text.trim() ? 'mt-3' : ''}>

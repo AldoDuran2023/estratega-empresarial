@@ -5,17 +5,17 @@ import { Ico } from './PestelView';
 import { ReportBody } from './ReportBody';
 
 const Q: Record<BcgQuad, { title: string; short: string; def: string; act: string; color: string; ink: string; tint: string; icon: string }> = {
-  E: { title: 'Estrella', short: 'Estrella', def: 'Alta inversión y alta participación (rentabilidad)', act: 'Invertir', color: '#0096C7', ink: '#0369a1', tint: 'rgba(0,180,216,.12)', icon: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.2 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3Z' },
-  I: { title: 'Interrogación', short: 'Interrogante', def: 'Requieren mucha inversión y su participación es baja', act: 'Seleccionar y decidir', color: '#334155', ink: '#334155', tint: 'rgba(51,65,85,.1)', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01' },
-  V: { title: 'Vaca', short: 'Vaca', def: 'Generan fondos y utilidades estables', act: 'Mantener y cosechar', color: '#10B981', ink: '#047857', tint: 'rgba(16,185,129,.12)', icon: 'M12 3v18M16 7.5c-.8-1.2-2.2-1.8-4-1.8-2.2 0-3.8 1-3.8 2.7 0 4 8 1.8 8 6 0 1.8-1.7 2.8-4.2 2.8-1.9 0-3.4-.7-4.2-2' },
-  P: { title: 'Perros', short: 'Perro', def: 'Baja participación y generan pocos fondos', act: 'Desinvertir', color: '#EF4444', ink: '#B91C1C', tint: 'rgba(239,68,68,.1)', icon: 'M6 6l12 12M18 6 6 18' },
+  E: { title: 'Estrella', short: 'Estrella', def: 'Alta inversión y alta participación (rentabilidad)', act: 'Invertir', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)', icon: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.2 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3Z' },
+  I: { title: 'Interrogación', short: 'Interrogante', def: 'Requieren mucha inversión y su participación es baja', act: 'Seleccionar y decidir', color: 'var(--muted)', ink: 'var(--muted)', tint: 'color-mix(in srgb, var(--muted) 10%, transparent)', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01' },
+  V: { title: 'Vaca', short: 'Vaca', def: 'Generan fondos y utilidades estables', act: 'Mantener y cosechar', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)', icon: 'M12 3v18M16 7.5c-.8-1.2-2.2-1.8-4-1.8-2.2 0-3.8 1-3.8 2.7 0 4 8 1.8 8 6 0 1.8-1.7 2.8-4.2 2.8-1.9 0-3.4-.7-4.2-2' },
+  P: { title: 'Perros', short: 'Perro', def: 'Baja participación y generan pocos fondos', act: 'Desinvertir', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', icon: 'M6 6l12 12M18 6 6 18' },
 };
 const I = { dl: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5M12 8h.01', up: 'M5 12l5 5L20 7', pie: 'M12 3a9 9 0 1 0 9 9h-9V3Z', arrowU: 'M12 19V5m0 0-6 6m6-6 6 6', arrowD: 'M12 5v14m0 0-6-6m6 6 6-6', arrowL: 'M19 12H5m0 0 6-6m-6 6 6 6', arrowR: 'M5 12h14m0 0-6-6m6 6-6 6', check: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.5 12.5l2.5 2.5 4.5-5', swap: 'M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3', verified: 'M12 3l2.4 2 3.1-.3.9 3 2.7 1.6-1 2.9 1 2.9-2.7 1.6-.9 3-3.1-.3L12 21l-2.4-2-3.1.3-.9-3L3.9 14.7l1-2.9-1-2.9 2.7-1.6.9-3 3.1.3L12 3Zm-3 9 2.2 2.2L15.5 10', tune: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6', trend: 'M3 17l6-6 4 4 8-8M15 7h6v6' };
 
 /** Etiqueta «[Supuesto…]» del analista como chip, sin perder el resto del texto. */
 function Cell({ t }: { t: string }) {
   const parts = t.split(/(\[Supuesto[^\]]*\])/i).filter(Boolean);
-  return <>{parts.map((x, i) => (/^\[Supuesto/i.test(x) ? <span key={i} title={x.slice(1, -1)} className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-[#F59E0B]/20 px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-[#B45309]">Supuesto</span> : <span key={i}>{x}</span>))}</>;
+  return <>{parts.map((x, i) => (/^\[Supuesto/i.test(x) ? <span key={i} title={x.slice(1, -1)} className="ml-1.5 inline-block whitespace-nowrap rounded-full bg-[var(--warn)]/20 px-1.5 py-0.5 align-middle text-[11px] font-bold uppercase tracking-wide text-[var(--warn)]">Supuesto</span> : <span key={i}>{x}</span>))}</>;
 }
 
 export function BcgView({ md }: { md: string }) {
@@ -51,9 +51,9 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
     const c = Q[q], us = of(q), on = focus === q, off = !!focus && !on;
     return (
       <div key={q} role="button" tabIndex={0} aria-pressed={on} aria-label={`Cuadrante ${c.title}: ${us.length} unidades`} onClick={() => setFocus(on ? '' : q)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setFocus(on ? '' : q))}
-        className={`bcg-in group cursor-pointer rounded-lg bg-[var(--panel)]/95 p-3 outline-none backdrop-blur-sm transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[#0096C7] ${on ? 'z-10 scale-[1.02] shadow-xl' : off ? 'scale-[.98] opacity-40' : dim ? 'opacity-90 hover:opacity-100 hover:shadow-md' : 'shadow-sm hover:shadow-md'}`} style={{ animationDelay: `${i * 90}ms` }}>
+        className={`bcg-in group cursor-pointer rounded-lg bg-[var(--panel)]/95 p-3 outline-none backdrop-blur-sm transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${on ? 'z-10 scale-[1.02] shadow-xl' : off ? 'scale-[.98] opacity-40' : dim ? 'opacity-90 hover:opacity-100 hover:shadow-md' : 'shadow-sm hover:shadow-md'}`} style={{ animationDelay: `${i * 90}ms` }}>
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="grid size-8 flex-none place-items-center rounded-lg text-white " style={{ background: c.color }}><Ico d={c.icon} size={16} c="#fff" /></span>
+          <span className="grid size-8 flex-none place-items-center rounded-lg text-white " style={{ background: c.color }}><Ico d={c.icon} size={16} c="var(--accent-ink)" /></span>
           <b className="flex-1 whitespace-nowrap font-[family-name:var(--display)] text-[15px]">{c.title} <span className="font-semibold text-stone-500">· {us.length}</span></b>
           <span className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider" style={{ background: c.tint, color: c.ink }}>{c.act}</span>
         </div>
@@ -64,10 +64,10 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
               <button onClick={(e) => { e.stopPropagation(); setSel(sel === u.name ? '' : u.name); }} onMouseEnter={() => setHot(u.name)} onMouseLeave={() => setHot('')} aria-pressed={sel === u.name}
                 className={`flex w-full cursor-pointer items-center gap-2 rounded-lg bg-[var(--panel-2)] px-2.5 py-1.5 text-left text-[13px] ${sel === u.name || hot === u.name ? 'ring-2' : ''}`} style={{ ['--tw-ring-color' as string]: c.color }}>
                 <i className="size-2.5 flex-none rounded-full" style={{ background: c.color }} /><b className="font-[family-name:var(--display)]">{u.name}</b>
-                {moved[u.name] && <span className="rounded-full bg-[#F59E0B]/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#B45309]">simulado</span>}
+                {moved[u.name] && <span className="rounded-full bg-[var(--warn)]/20 px-1.5 py-0.5 text-[11px] font-bold uppercase text-[var(--warn)]">simulado</span>}
                 <span className="ml-auto text-xs font-semibold text-stone-500">{strat(u) || c.act}</span>
               </button>
-              {on && <div className="bcg-pop mt-1.5 grid grid-cols-3 gap-1.5 text-center text-[11px]">{([['Ingresos', u.ingresos], ['Crecim.', u.crecimiento], ['Cuota', u.cuota]] as const).map(([l, v]) => <span key={l} className="rounded-md bg-[var(--panel-3)] px-1.5 py-1"><b className="block text-[10px] uppercase tracking-wide text-stone-500">{l}</b>{v.replace(/\[Supuesto[^\]]*\]/i, '').trim() || '—'}</span>)}</div>}
+              {on && <div className="bcg-pop mt-1.5 grid grid-cols-3 gap-1.5 text-center text-[11px]">{([['Ingresos', u.ingresos], ['Crecim.', u.crecimiento], ['Cuota', u.cuota]] as const).map(([l, v]) => <span key={l} className="rounded-md bg-[var(--panel-3)] px-1.5 py-1"><b className="block text-[11px] uppercase tracking-wide text-stone-500">{l}</b>{v.replace(/\[Supuesto[^\]]*\]/i, '').trim() || '—'}</span>)}</div>}
             </li>))}</ul> : <p className="m-0 text-sm italic text-stone-400">Ninguna unidad —</p>}
         </div>
       </div>
@@ -80,7 +80,7 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
     return (
       <div key={q} className="bcg-in grid overflow-hidden rounded-xl border border-stone-200 @md:grid-cols-[minmax(13rem,17rem)_1fr]" style={{ animationDelay: `${i * 70}ms` }}>
         <div className="p-4 text-white" style={{ background: `linear-gradient(135deg, ${c.color}, ${c.ink})` }}>
-          <div className="flex items-center gap-2.5"><span className="grid size-9 flex-none place-items-center rounded-lg bg-white/20"><Ico d={c.icon} size={18} c="#fff" /></span><b className="min-w-0 flex-1 font-[family-name:var(--display)] text-base text-white">{c.title}</b></div>
+          <div className="flex items-center gap-2.5"><span className="grid size-9 flex-none place-items-center rounded-lg bg-white/20"><Ico d={c.icon} size={18} c="var(--accent-ink)" /></span><b className="min-w-0 flex-1 font-[family-name:var(--display)] text-base text-white">{c.title}</b></div>
           <span className="mt-2 inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">{c.act}</span>
           <p className="m-0 mt-2 text-[13px] leading-snug text-white/90">{c.def}</p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">{AX[q].map((t) => <span key={t} className="rounded-full bg-black/20 px-2 py-0.5 text-[11px] font-semibold">{t}</span>)}</div>
@@ -90,8 +90,8 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
             <li key={`${u.name}-${q}`} className="bcg-pop">
               <button onClick={() => setSel(sel === u.name ? '' : u.name)} onMouseEnter={() => setHot(u.name)} onMouseLeave={() => setHot('')} aria-pressed={sel === u.name}
                 className={`w-full cursor-pointer rounded-lg bg-[var(--panel)] p-3 text-left shadow-sm ${sel === u.name || hot === u.name ? 'ring-2' : ''}`} style={{ ['--tw-ring-color' as string]: c.color }}>
-                <span className="flex flex-wrap items-center gap-2"><i className="size-2.5 flex-none rounded-full" style={{ background: c.color }} /><b className="font-[family-name:var(--display)] text-[15px]">{u.name}</b>{moved[u.name] && <span className="rounded-full bg-[#F59E0B]/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#B45309]">simulado</span>}<span className="ml-auto text-xs font-semibold" style={{ color: c.ink }}>{strat(u) || c.act}</span></span>
-                <span className="mt-2 grid grid-cols-3 gap-1.5 text-center text-[11px]">{([['Ingresos', u.ingresos], ['Crecim.', u.crecimiento], ['Cuota', u.cuota]] as const).map(([l, v]) => <span key={l} className="rounded-md bg-[var(--panel-2)] px-1.5 py-1"><b className="block text-[10px] uppercase tracking-wide text-stone-500">{l}</b>{v.replace(/\[Supuesto[^\]]*\]/i, '').trim() || '—'}</span>)}</span>
+                <span className="flex flex-wrap items-center gap-2"><i className="size-2.5 flex-none rounded-full" style={{ background: c.color }} /><b className="font-[family-name:var(--display)] text-[15px]">{u.name}</b>{moved[u.name] && <span className="rounded-full bg-[var(--warn)]/20 px-1.5 py-0.5 text-[11px] font-bold uppercase text-[var(--warn)]">simulado</span>}<span className="ml-auto text-xs font-semibold" style={{ color: c.ink }}>{strat(u) || c.act}</span></span>
+                <span className="mt-2 grid grid-cols-3 gap-1.5 text-center text-[11px]">{([['Ingresos', u.ingresos], ['Crecim.', u.crecimiento], ['Cuota', u.cuota]] as const).map(([l, v]) => <span key={l} className="rounded-md bg-[var(--panel-2)] px-1.5 py-1"><b className="block text-[11px] uppercase tracking-wide text-stone-500">{l}</b>{v.replace(/\[Supuesto[^\]]*\]/i, '').trim() || '—'}</span>)}</span>
               </button>
             </li>))}</ul> : <p className="m-0 flex h-full min-h-10 items-center text-sm italic text-stone-400">Ninguna unidad —</p>}
         </div>
@@ -130,16 +130,16 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
         {view === 'list' ? <div className="grid gap-3">{(['E', 'I', 'V', 'P'] as BcgQuad[]).map((q, i) => renderRow(q, i))}</div> : (
         <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-2">
           <div className="flex flex-col items-center justify-between py-1 text-[11px] font-bold uppercase tracking-wider text-stone-500">
-            <span className="flex flex-col items-center gap-0.5 text-[#0369a1]"><Ico d={I.arrowU} size={14} />Alto</span>
+            <span className="flex flex-col items-center gap-0.5 text-[var(--accent)]"><Ico d={I.arrowU} size={14} />Alto</span>
             <span className="hidden items-center gap-1 [writing-mode:vertical-rl] rotate-180 @md:flex"><Ico d={I.swap} size={14} />Crecimiento del mercado</span>
             <span className="flex flex-col items-center gap-0.5"><Ico d={I.arrowD} size={14} />Bajo</span>
           </div>
-          <div className="grid grid-cols-1 gap-3 rounded-xl bg-[#c2e8ff]/40 p-3 @md:grid-cols-2" style={{ background: 'color-mix(in srgb, #0096C7 10%, var(--panel-2))' }}>
+          <div className="grid grid-cols-1 gap-3 rounded-xl bg-[var(--accent)]/40 p-3 @md:grid-cols-2" style={{ background: 'color-mix(in srgb, var(--accent) 10%, var(--panel-2))' }}>
             {renderQuad('E', false, 0)}{renderQuad('I', false, 1)}{renderQuad('V', true, 2)}{renderQuad('P', true, 3)}
           </div>
           <span />
           <div>
-            <div className="grid grid-cols-2 text-[11px] font-bold uppercase tracking-wider text-stone-500"><span className="flex items-center gap-1 text-[#0369a1]"><Ico d={I.arrowL} size={14} />Fuerte · &gt; 1</span><span className="flex items-center justify-end gap-1">Débil · &lt; 1<Ico d={I.arrowR} size={14} /></span></div>
+            <div className="grid grid-cols-2 text-[11px] font-bold uppercase tracking-wider text-stone-500"><span className="flex items-center gap-1 text-[var(--accent)]"><Ico d={I.arrowL} size={14} />Fuerte · &gt; 1</span><span className="flex items-center justify-end gap-1">Débil · &lt; 1<Ico d={I.arrowR} size={14} /></span></div>
             <p className="m-0 mt-1 text-center text-[11px] font-semibold text-stone-500">Participación relativa de la empresa en el mercado</p>
           </div>
         </div>
@@ -166,7 +166,7 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
             <thead><tr className="bg-[var(--panel-2)] text-left">{['Unidad', '% de ingresos (APA)', 'Crecimiento del mercado (%) (APA)', 'Cuota relativa', 'Cuadrante', 'Estrategia sugerida'].map((h) => <th key={h} className="px-3 py-2.5 text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">{h}</th>)}</tr></thead>
             <tbody>{rows.map((r) => { const c = eq(r) ? Q[eq(r) as BcgQuad] : null; return (
               <tr key={r.name} onClick={() => setSel(sel === r.name ? '' : r.name)} onMouseEnter={() => setHot(r.name)} onMouseLeave={() => setHot('')} className={`cursor-pointer border-t border-stone-200 transition-colors ${hot === r.name || sel === r.name ? 'bg-[var(--panel-2)]' : ''}`}>
-                <td className="px-3 py-2 font-semibold"><span className="flex items-center gap-2"><i className="size-2.5 flex-none rounded-full" style={{ background: c?.color ?? '#94a3b8' }} />{r.name}</span></td>
+                <td className="px-3 py-2 font-semibold"><span className="flex items-center gap-2"><i className="size-2.5 flex-none rounded-full" style={{ background: c?.color ?? 'var(--faint)' }} />{r.name}</span></td>
                 <td className="px-3 py-2 text-stone-600"><Cell t={r.ingresos} /></td>
                 <td className="px-3 py-2 text-stone-600"><Cell t={r.crecimiento} /></td>
                 <td className="px-3 py-2"><Cell t={r.cuota} /></td>

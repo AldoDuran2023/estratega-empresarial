@@ -6,10 +6,10 @@ import { DialogBox } from './Portal';
 
 type K = 'FO' | 'FA' | 'DO' | 'DA';
 const Q: Record<K, { kind: string; label: string; color: string; tint: string }> = {
-  FO: { kind: 'Ofensivas', label: 'FO', color: '#059669', tint: 'rgba(16,185,129,.12)' },
-  FA: { kind: 'Defensivas', label: 'FA', color: '#0096C7', tint: 'rgba(0,180,216,.12)' },
-  DO: { kind: 'Adaptativas', label: 'DO', color: '#D97706', tint: 'rgba(245,158,11,.14)' },
-  DA: { kind: 'Supervivencia', label: 'DA', color: '#DC2626', tint: 'rgba(239,68,68,.1)' },
+  FO: { kind: 'Ofensivas', label: 'FO', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)' },
+  FA: { kind: 'Defensivas', label: 'FA', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)' },
+  DO: { kind: 'Adaptativas', label: 'DO', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 14%, transparent)' },
+  DA: { kind: 'Supervivencia', label: 'DA', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)' },
 };
 const KS = Object.keys(Q) as K[];
 const quadOf = (id: string) => id.slice(0, 2) as K;
@@ -24,9 +24,9 @@ const I = {
 /** Con nivel del backend (Alta/Media/Baja); en simulación se deriva del puntaje ponderado (escala 1–5). */
 const nivelOf = (sc: number) => (sc >= 3 ? 'Alta' : sc >= 1.6 ? 'Media' : 'Baja');
 const NIV: Record<string, { c: string; bg: string; pulse?: boolean }> = {
-  alta: { c: '#b91c1c', bg: 'rgba(239,68,68,.12)', pulse: true }, media: { c: '#b45309', bg: 'rgba(245,158,11,.15)' }, baja: { c: '#047857', bg: 'rgba(16,185,129,.12)' },
+  alta: { c: 'var(--danger)', bg: 'color-mix(in srgb, var(--danger) 12%, transparent)', pulse: true }, media: { c: 'var(--warn)', bg: 'color-mix(in srgb, var(--warn) 15%, transparent)' }, baja: { c: 'var(--ok)', bg: 'color-mix(in srgb, var(--ok) 12%, transparent)' },
 };
-const nivStyle = (n: string) => NIV[n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').slice(0, 5)] ?? NIV[n.toLowerCase().slice(0, 5)] ?? { c: '#475569', bg: 'rgba(100,116,139,.12)' };
+const nivStyle = (n: string) => NIV[n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').slice(0, 5)] ?? NIV[n.toLowerCase().slice(0, 5)] ?? { c: 'var(--muted)', bg: 'color-mix(in srgb, var(--faint) 12%, transparent)' };
 
 /** Separa «Título: descripción» (o «Título. Descripción») para dar jerarquía al texto de la estrategia. */
 function splitTitle(t: string): [string, string] {
@@ -37,7 +37,7 @@ function Hi({ text, q }: { text: string; q: string }) {
   const k = q.trim();
   if (!k) return <>{text}</>;
   const i = text.toLowerCase().indexOf(k.toLowerCase());
-  return i < 0 ? <>{text}</> : <>{text.slice(0, i)}<mark className="rounded bg-[#F59E0B]/30 px-0.5 text-inherit">{text.slice(i, i + k.length)}</mark>{text.slice(i + k.length)}</>;
+  return i < 0 ? <>{text}</> : <>{text.slice(0, i)}<mark className="rounded bg-[var(--warn)]/30 px-0.5 text-inherit">{text.slice(i, i + k.length)}</mark>{text.slice(i + k.length)}</>;
 }
 
 function Comps({ text }: { text: string }) {
@@ -47,10 +47,10 @@ function Comps({ text }: { text: string }) {
   const chip = (t: string) => <span key={t} className="rounded-full border border-stone-300 bg-[var(--panel)] px-2 py-0.5 text-xs font-bold text-stone-700">{t}</span>;
   return <span className="flex flex-wrap items-center gap-1.5">{int.map(chip)}{int.length > 0 && ext.length > 0 && <b className="text-stone-500">×</b>}{ext.map(chip)}</span>;
 }
-const IdBadge = ({ id }: { id: string }) => { const q = Q[quadOf(id)]; return <span className="inline-block rounded-md px-2 py-1 font-mono text-xs font-bold text-white" style={{ background: q?.color ?? '#475569' }}>{fmtId(id)}</span>; };
+const IdBadge = ({ id }: { id: string }) => { const q = Q[quadOf(id)]; return <span className="inline-block rounded-md px-2 py-1 font-mono text-xs font-bold text-white" style={{ background: q?.color ?? 'var(--muted)' }}>{fmtId(id)}</span>; };
 const Bar = ({ v, max, c }: { v: number; max: number; c: string }) => <span className="block h-1.5 w-full overflow-hidden rounded-full bg-[var(--panel-3)]"><span className="block h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (v / max) * 100)}%`, background: c }} /></span>;
 const Medal = ({ n }: { n: number }) => {
-  const c = n === 1 ? '#D4A017' : n === 2 ? '#94A3B8' : n === 3 ? '#B87333' : '';
+  const c = n === 1 ? 'var(--warn)' : n === 2 ? 'var(--faint)' : n === 3 ? 'var(--warn)' : '';
   return c ? <span className="grid size-8 place-items-center rounded-full font-[family-name:var(--display)] text-sm font-bold text-white shadow-sm" style={{ background: c }}>{n}</span> : <span className="grid size-8 place-items-center font-[family-name:var(--display)] text-sm font-bold text-stone-500">#{n}</span>;
 };
 
@@ -59,12 +59,12 @@ function StratCard({ c, r, q, onOpen }: { c: StratCat; r?: { pos: number; val: n
   const [title] = splitTitle(c.estrategia), n = r ? nivStyle(r.nivel) : null;
   return (
     <article tabIndex={0} role="button" onClick={onOpen} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())} title="Ver detalle"
-      className="group flex cursor-pointer flex-col gap-1.5 rounded-xl border border-stone-200 bg-[var(--panel)] px-3 py-2.5 shadow-sm outline-none transition-all hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#0096C7]">
+      className="group flex cursor-pointer flex-col gap-1.5 rounded-xl border border-stone-200 bg-[var(--panel)] px-3 py-2.5 shadow-sm outline-none transition-all hover:shadow-md focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
       <div className="flex items-center gap-2">
         <IdBadge id={c.id} />
         {r && n && <span className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-px text-[11px] font-bold" style={{ background: n.bg, color: n.c }}><i className={`size-1.5 rounded-full ${n.pulse ? 'animate-pulse' : ''}`} style={{ background: n.c }} />#{r.pos} · {r.nivel}</span>}
       </div>
-      <h4 className="m-0 line-clamp-3 font-[family-name:var(--display)] text-[13.5px] font-bold leading-snug group-hover:text-[#0096C7]"><Hi text={title} q={q} /></h4>
+      <h4 className="m-0 line-clamp-3 font-[family-name:var(--display)] text-[13.5px] font-bold leading-snug group-hover:text-[var(--accent)]"><Hi text={title} q={q} /></h4>
       <Comps text={c.comps} />
     </article>
   );
@@ -113,13 +113,13 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
     <section id="sec-estrategias" className="tw-iso my-2 scroll-mt-4 space-y-3 text-[var(--text)]" aria-label="Catálogo y ponderación de estrategias TOWS">
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]">Portafolio TOWS · priorizado por impacto (C1) y viabilidad (C2)</span>
+          <span className="text-[11px] font-bold uppercase tracking-[.1em] text-[var(--accent)]">Portafolio TOWS · priorizado por impacto (C1) y viabilidad (C2)</span>
           <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Catálogo y ponderación de estrategias</h2>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{total} estrategias</span>
           {KS.map((k) => <span key={k} className="rounded-full px-2 py-1 font-bold" style={{ background: Q[k].tint, color: Q[k].color }}>{count(k)} {k}</span>)}
-          {ranking.length > 0 && <span className="rounded-full bg-rose-100 px-2.5 py-1 text-rose-700">{high} de prioridad alta</span>}
+          {ranking.length > 0 && <span className="rounded-full bg-[var(--danger)]/15 px-2.5 py-1 text-[var(--danger)]">{high} de prioridad alta</span>}
           {ranking.length > 0 && <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">Promedio {avg.toFixed(1)} / {max}</span>}
           <button onClick={exportMd} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d={I.dl} size={14} />Exportar</button>
           {ranking.length > 0 && <button onClick={() => setDrawer((d) => !d)} aria-expanded={drawer} className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--solid-bg)] px-3 py-1 text-[var(--solid-ink)] hover:bg-[var(--solid-hover)]"><Ico d={I.tune} size={14} />Simulador</button>}
@@ -133,11 +133,11 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
             <button onClick={() => { setSim(false); setW1(60); }} disabled={!sim} className="cursor-pointer rounded-lg border border-stone-300 px-3 py-1.5 text-[13px] font-semibold hover:bg-[var(--panel-2)] disabled:cursor-default disabled:opacity-40">Volver al puntaje original</button>
           </div>
           <div className="grid items-center gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <label className="block text-sm font-semibold">C1 · Impacto estratégico <b className="ml-1 text-[#0096C7]">{w1}%</b>
-              <input type="range" min={10} max={90} step={5} value={w1} onChange={(e) => { setSim(true); setW1(+e.target.value); }} className="mt-2 w-full cursor-pointer accent-[#0096C7]" /></label>
-            <label className="block text-sm font-semibold">C2 · Viabilidad y esfuerzo <b className="ml-1 text-[#10B981]">{100 - w1}%</b>
-              <input type="range" min={10} max={90} step={5} value={100 - w1} onChange={(e) => { setSim(true); setW1(100 - +e.target.value); }} className="mt-2 w-full cursor-pointer accent-[#10B981]" /></label>
-            <div className="rounded-xl bg-[#131b2e] p-4 font-mono text-sm text-white"><span className="text-[#7c839b]">{sim ? 'Score' : 'Puntaje'} =</span><br />{sim ? `(C1 × ${(w1 / 100).toFixed(2)}) + (C2 × ${((100 - w1) / 100).toFixed(2)})` : 'C1 × C2'}</div>
+            <label className="block text-sm font-semibold">C1 · Impacto estratégico <b className="ml-1 text-[var(--accent)]">{w1}%</b>
+              <input type="range" min={10} max={90} step={5} value={w1} onChange={(e) => { setSim(true); setW1(+e.target.value); }} className="mt-2 w-full cursor-pointer accent-[var(--accent)]" /></label>
+            <label className="block text-sm font-semibold">C2 · Viabilidad y esfuerzo <b className="ml-1 text-[var(--accent)]">{100 - w1}%</b>
+              <input type="range" min={10} max={90} step={5} value={100 - w1} onChange={(e) => { setSim(true); setW1(100 - +e.target.value); }} className="mt-2 w-full cursor-pointer accent-[var(--ok)]" /></label>
+            <div className="rounded-xl bg-[var(--head-bg)] p-4 font-mono text-sm text-[var(--head-ink)]"><span className="text-[var(--head-ink)]/70">{sim ? 'Score' : 'Puntaje'} =</span><br />{sim ? `(C1 × ${(w1 / 100).toFixed(2)}) + (C2 × ${((100 - w1) / 100).toFixed(2)})` : 'C1 × C2'}</div>
           </div>
         </div>
       )}
@@ -154,15 +154,15 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
         {(['', ...KS] as const).map((k) => (
           <button key={k || 'all'} onClick={() => setQuad(k)} aria-pressed={quad === k}
             className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-bold transition-all ${quad === k ? 'border-transparent text-white shadow-md' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:-translate-y-px'}`}
-            style={quad === k ? { background: k ? Q[k].color : '#0F172A' } : undefined}>{k ? `${k} (${count(k)})` : 'Todos'}</button>
+            style={quad === k ? { background: k ? Q[k].color : 'var(--text)' } : undefined}>{k ? `${k} (${count(k)})` : 'Todos'}</button>
         ))}
         <div className="relative ml-auto min-w-[12rem] flex-[1_1_14rem] sm:max-w-xs">
           <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400"><Ico d={I.search} size={15} /></span>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar estrategia" aria-label="Buscar estrategias"
-            className="block w-full rounded-lg border border-stone-300 bg-[var(--panel)] py-1.5 pl-8 pr-8 text-sm outline-none focus:border-[#0096C7] focus:ring-4 focus:ring-[#00B4D8]/15" />
+            className="block w-full rounded-lg border border-stone-300 bg-[var(--panel)] py-1.5 pl-8 pr-8 text-sm outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/15" />
           {q && <button onClick={() => setQ('')} aria-label="Borrar búsqueda" className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-stone-400 hover:text-[var(--text)]"><Ico d={I.x} size={15} /></button>}
         </div>
-        {filtered && <button onClick={clear} className="cursor-pointer text-xs font-semibold text-[#0369a1] underline">Limpiar ({shown} de {view === 'catalog' ? catalog.length : ranking.length})</button>}
+        {filtered && <button onClick={clear} className="cursor-pointer text-xs font-semibold text-[var(--accent)] underline">Limpiar ({shown} de {view === 'catalog' ? catalog.length : ranking.length})</button>}
       </div>
 
       {shown === 0 ? (
@@ -204,7 +204,7 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
                   return (
                     <tr key={c.id} onClick={() => setPrev(c.id)} className="group cursor-pointer border-t border-stone-200 align-top transition-colors hover:bg-[var(--panel-2)]">
                       <td className="px-3 py-2"><IdBadge id={c.id} /><span className="mt-1.5 block text-xs font-semibold" style={{ color: Q[quadOf(c.id)]?.color }}>{c.tipo || Q[quadOf(c.id)]?.kind}</span></td>
-                      <td className="px-3 py-2"><b className="block font-[family-name:var(--display)] text-sm leading-snug group-hover:text-[#0096C7]"><Hi text={title} q={q} /></b>{desc && <span className="mt-1 block text-sm leading-relaxed text-stone-600"><Hi text={desc} q={q} /></span>}</td>
+                      <td className="px-3 py-2"><b className="block font-[family-name:var(--display)] text-sm leading-snug group-hover:text-[var(--accent)]"><Hi text={title} q={q} /></b>{desc && <span className="mt-1 block text-sm leading-relaxed text-stone-600"><Hi text={desc} q={q} /></span>}</td>
                       <td className="px-3 py-2"><Comps text={c.comps} /></td>
                       <td className="px-3 py-2 text-right"><span className="inline-grid size-9 place-items-center rounded-lg border border-stone-200 group-hover:bg-[var(--panel-3)]" title="Vista rápida"><Ico d={I.eye} size={18} /></span></td>
                     </tr>
@@ -219,14 +219,14 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
           <table className="w-full table-fixed border-collapse text-[13px]">
             <thead><tr className="bg-[var(--panel-2)] text-left">{['Rank', 'ID', 'Estrategia TOWS', 'C1 · Impacto', 'C2 · Viabilidad', sim ? 'Score' : 'Puntaje', 'Prioridad', ''].map((h) => <th key={h} className="px-3 py-2 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">{h}</th>)}</tr></thead>
             <tbody>{rk.map((r) => {
-              const n = nivStyle(r.nivel), c = Q[quadOf(r.id)]?.color ?? '#475569';
+              const n = nivStyle(r.nivel), c = Q[quadOf(r.id)]?.color ?? 'var(--muted)';
               return (
                 <tr key={r.id} className="border-t border-stone-200 transition-colors hover:bg-[var(--panel-2)]">
                   <td className="px-3 py-2"><Medal n={r.pos} /></td>
                   <td className="px-3 py-2"><IdBadge id={r.id} /></td>
                   <td className="px-3 py-2 text-[13px] font-semibold leading-snug">{r.estrategia || '—'}</td>
-                  <td className="px-3 py-2"><b className="font-[family-name:var(--display)]">{r.c1}</b><span className="text-xs text-stone-500"> / 5</span><Bar v={r.c1} max={5} c="#0096C7" /></td>
-                  <td className="px-3 py-2"><b className="font-[family-name:var(--display)]">{r.c2}</b><span className="text-xs text-stone-500"> / 5</span><Bar v={r.c2} max={5} c="#10B981" /></td>
+                  <td className="px-3 py-2"><b className="font-[family-name:var(--display)]">{r.c1}</b><span className="text-xs text-stone-500"> / 5</span><Bar v={r.c1} max={5} c="var(--accent)" /></td>
+                  <td className="px-3 py-2"><b className="font-[family-name:var(--display)]">{r.c2}</b><span className="text-xs text-stone-500"> / 5</span><Bar v={r.c2} max={5} c="var(--ok)" /></td>
                   <td className="px-3 py-2"><span className="inline-block rounded-lg px-2.5 py-1 font-mono text-sm font-bold text-white" style={{ background: c }}>{sim ? r.val.toFixed(2) : r.score}</span></td>
                   <td className="px-3 py-2"><span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold" style={{ background: n.bg, color: n.c }}><i className={`size-2 rounded-full ${n.pulse ? 'animate-pulse' : ''}`} style={{ background: n.c }} />{r.nivel || '—'}</span></td>
                   <td className="px-3 py-2 text-right"><button onClick={() => setPrev(r.id)} aria-label={`Vista rápida de ${fmtId(r.id)}`} title="Vista rápida" className="grid size-9 cursor-pointer place-items-center rounded-lg border border-stone-200 hover:bg-[var(--panel-3)]"><Ico d={I.eye} size={18} /></button></td>

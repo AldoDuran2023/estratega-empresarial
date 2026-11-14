@@ -20,9 +20,9 @@ const bad = (v: string) => /^(no habido|no hallado|baja|suspendido|inactivo)/i.t
 
 type Part = { key: 'vision' | 'mision' | 'valores'; title: string; color: string; tint: string; icon: string; md: string };
 const META = {
-  vision: { title: 'Visión', color: '#0096C7', tint: 'rgba(0,180,216,.1)', icon: IC.eye },
-  mision: { title: 'Misión', color: '#059669', tint: 'rgba(16,185,129,.1)', icon: IC.flag },
-  valores: { title: 'Valores', color: '#D97706', tint: 'rgba(245,158,11,.1)', icon: IC.heart },
+  vision: { title: 'Visión', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', icon: IC.eye },
+  mision: { title: 'Misión', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', icon: IC.flag },
+  valores: { title: 'Valores', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', icon: IC.heart },
 };
 
 /** Divide «Misión, visión y valores» en sus tres bloques; si el formato no se reconoce devuelve null y se muestra el Markdown tal cual. */
@@ -82,7 +82,7 @@ export function EmpresaView({ emp, md, refs = '' }: { emp: Empresa; md: string; 
   const site = sites[Math.min(pick, sites.length - 1)];
   const href = site?.url ?? '';
   const estado = rows['Estado'], cond = rows['Condición'];
-  const chip = (v: string) => `rounded-full px-2.5 py-0.5 text-[11px] font-bold ${good(v) ? 'bg-emerald-500/15 text-emerald-700' : bad(v) ? 'bg-rose-500/15 text-rose-700' : 'bg-[var(--panel-3)] text-stone-600'}`;
+  const chip = (v: string) => `rounded-full px-2.5 py-0.5 text-[11px] font-bold ${good(v) ? 'bg-[var(--ok)]/15 text-[var(--ok)]' : bad(v) ? 'bg-[var(--danger)]/15 text-[var(--danger)]' : 'bg-[var(--panel-3)] text-stone-600'}`;
 
   return (
     <div className="tw-iso space-y-3 text-[var(--text)]">
@@ -147,7 +147,6 @@ export function EmpresaView({ emp, md, refs = '' }: { emp: Empresa; md: string; 
                   </select>
                 ) : <span className="truncate">{href ? domainOf(href) : 'Sin sitio web registrado'}</span>}</span>
               {href && <button onClick={() => setLive((v) => !v)} aria-pressed={live} className="cursor-pointer rounded-md border border-stone-300 px-2 py-0.5 text-xs font-semibold hover:bg-[var(--panel-3)]">{live ? 'Ver captura' : 'Ver en vivo'}</button>}
-              {href && <a href={href} target="_blank" rel="noreferrer noopener" className="rounded-md bg-[var(--solid-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--solid-ink)] hover:bg-[var(--solid-hover)]">Abrir</a>}
             </div>
             <div className="relative min-h-[18rem] w-full flex-1 bg-[var(--panel-3)] lg:min-h-[26rem]">
               {href && live ? (

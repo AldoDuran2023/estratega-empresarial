@@ -8,11 +8,11 @@ import { ReportBody } from './ReportBody';
 
 type G = Ref['group'];
 const GM: Record<G, { letter: string; name: string; desc: string; color: string; pill: string }> = {
-  estado: { letter: 'A', name: 'Estado y entes reguladores', desc: 'Normas, estadísticas oficiales, registros y reportes de organismos públicos.', color: '#0096C7', pill: 'Estado y reguladores' },
-  organismos: { letter: 'B', name: 'Organismos y gremios', desc: 'Organismos internacionales, cámaras, asociaciones y gremios del sector.', color: '#10B981', pill: 'Organismos y gremios' },
-  academico: { letter: 'C', name: 'Fuentes académicas e institucionales', desc: 'Universidades, institutos, repositorios, revistas e investigaciones.', color: '#334155', pill: 'Académicas' },
-  prensa: { letter: 'D', name: 'Prensa y medios', desc: 'Medios de comunicación y prensa económica.', color: '#F59E0B', pill: 'Prensa y medios' },
-  otros: { letter: 'E', name: 'Empresa y otras fuentes', desc: 'Sitio y documentos de la propia empresa o institución, y otras fuentes.', color: '#64748B', pill: 'Empresa y otras' },
+  estado: { letter: 'A', name: 'Estado y entes reguladores', desc: 'Normas, estadísticas oficiales, registros y reportes de organismos públicos.', color: 'var(--accent)', pill: 'Estado y reguladores' },
+  organismos: { letter: 'B', name: 'Organismos y gremios', desc: 'Organismos internacionales, cámaras, asociaciones y gremios del sector.', color: 'var(--accent)', pill: 'Organismos y gremios' },
+  academico: { letter: 'C', name: 'Fuentes académicas e institucionales', desc: 'Universidades, institutos, repositorios, revistas e investigaciones.', color: 'var(--muted)', pill: 'Académicas' },
+  prensa: { letter: 'D', name: 'Prensa y medios', desc: 'Medios de comunicación y prensa económica.', color: 'var(--accent)', pill: 'Prensa y medios' },
+  otros: { letter: 'E', name: 'Empresa y otras fuentes', desc: 'Sitio y documentos de la propia empresa o institución, y otras fuentes.', color: 'var(--faint)', pill: 'Empresa y otras' },
 };
 const ORDER: G[] = ['estado', 'organismos', 'academico', 'prensa', 'otros'];
 const PILLS = ORDER.map((g) => GM[g].pill);
@@ -24,7 +24,7 @@ const I = {
 /** Texto APA 7 con títulos en cursiva y enlaces activos que abren en una pestaña nueva. */
 function RefText({ raw }: { raw: string }) {
   const parts = raw.split(/(\*[^*]+\*|https?:\/\/[^\s)]*[^\s).,;])/g).filter(Boolean);
-  return <>{parts.map((x, i) => (x.startsWith('*') && x.endsWith('*') && x.length > 2 ? <em key={i}>{x.slice(1, -1)}</em> : /^https?:\/\//.test(x) ? <a key={i} href={x} target="_blank" rel="noreferrer" className="font-medium text-[#0096C7] [overflow-wrap:anywhere] underline-offset-2 hover:underline">{x}</a> : <span key={i}>{x.replace(/\*/g, '')}</span>))}</>;
+  return <>{parts.map((x, i) => (x.startsWith('*') && x.endsWith('*') && x.length > 2 ? <em key={i}>{x.slice(1, -1)}</em> : /^https?:\/\//.test(x) ? <a key={i} href={x} target="_blank" rel="noreferrer" className="font-medium text-[var(--accent)] [overflow-wrap:anywhere] underline-offset-2 hover:underline">{x}</a> : <span key={i}>{x.replace(/\*/g, '')}</span>))}</>;
 }
 
 export function ReferencesView({ md }: { md: string }) {
@@ -66,7 +66,7 @@ function Inner({ items, notes }: { items: Ref[]; notes: string[] }) {
     <section className="tw-iso @container my-2 space-y-3 text-[var(--text)]" aria-label="Fuentes y referencias">
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0 flex-[1_1_20rem]">
-          <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.1em] text-[#0096C7]"><Ico d={I.verified} size={12} />Normas APA 7.ª edición · dossier estratégico</span>
+          <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.1em] text-[var(--accent)]"><Ico d={I.verified} size={12} />Normas APA 7.ª edición · dossier estratégico</span>
           <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Fuentes y referencias</h2>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
@@ -81,16 +81,16 @@ function Inner({ items, notes }: { items: Ref[]; notes: string[] }) {
         </div>
       </header>
 
-      {note && noteOpen && <div className="rounded-xl bg-[#131b2e] px-4 py-3 text-sm leading-snug text-white/90"><b className="mr-2 text-[11px] uppercase tracking-[.1em] text-[#7c839b]">Nota metodológica</b>{note}{cut && <span className="ml-2 inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold text-white">Corte: {cut}</span>}</div>}
+      {note && noteOpen && <div className="rounded-xl bg-[var(--head-bg)] px-4 py-3 text-sm leading-snug text-[var(--head-ink)]/90"><b className="mr-2 text-[11px] uppercase tracking-[.1em] text-[var(--head-ink)]/70">Nota metodológica</b>{note}{cut && <span className="ml-2 inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold text-white">Corte: {cut}</span>}</div>}
 
       <div className="flex flex-wrap items-center gap-1.5">
         {(['', ...PILLS] as const).filter((p) => !p || count(ORDER[PILLS.indexOf(p)])).map((p) => { const g = p ? ORDER[PILLS.indexOf(p)] : null; return (
           <button key={p || 'all'} onClick={() => setPill(p)} aria-pressed={pill === p} title={g ? GM[g].desc : undefined} className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition-all ${pill === p ? 'border-transparent bg-[var(--solid-bg)] text-[var(--solid-ink)] shadow-md' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:bg-[var(--panel-2)]'}`}>
             {g && <i className="size-2 rounded-full" style={{ background: GM[g].color }} />}{p || 'Todas'} <span className="opacity-70">{g ? count(g) : items.length}</span></button>); })}
-        <div className="relative ml-auto min-w-[12rem] flex-[1_1_14rem] @3xl:max-w-xs"><span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400"><Ico d={I.search} size={15} /></span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar autor, año o palabra" aria-label="Buscar referencias" className="block w-full rounded-lg border border-stone-300 bg-[var(--panel)] py-1.5 pl-8 pr-8 text-sm outline-none focus:border-[#0096C7] focus:ring-4 focus:ring-[#00B4D8]/15" />{q && <button onClick={() => setQ('')} aria-label="Borrar búsqueda" className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-stone-400 hover:text-[var(--text)]"><Ico d={I.x} size={14} /></button>}</div>
+        <div className="relative ml-auto min-w-[12rem] flex-[1_1_14rem] @3xl:max-w-xs"><span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400"><Ico d={I.search} size={15} /></span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar autor, año o palabra" aria-label="Buscar referencias" className="block w-full rounded-lg border border-stone-300 bg-[var(--panel)] py-1.5 pl-8 pr-8 text-sm outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/15" />{q && <button onClick={() => setQ('')} aria-label="Borrar búsqueda" className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-stone-400 hover:text-[var(--text)]"><Ico d={I.x} size={14} /></button>}</div>
       </div>
       {(pill || q) && <p className="m-0 text-xs font-semibold text-stone-500">{shown.length} de {items.length} referencias</p>}
-      {Object.keys(links).length > 0 && <p className="m-0 flex flex-wrap items-center gap-2 text-xs font-semibold"><span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-emerald-700">{okN} con respuesta</span>{failN > 0 && <span className="rounded-full bg-rose-500/10 px-2.5 py-0.5 text-rose-700">{failN} sin respuesta</span>}<span className="text-stone-500">Detecta si el sitio responde; no valida el contenido.</span></p>}
+      {Object.keys(links).length > 0 && <p className="m-0 flex flex-wrap items-center gap-2 text-xs font-semibold"><span className="rounded-full bg-[var(--ok)]/10 px-2.5 py-0.5 text-[var(--ok)]">{okN} con respuesta</span>{failN > 0 && <span className="rounded-full bg-[var(--danger)]/10 px-2.5 py-0.5 text-[var(--danger)]">{failN} sin respuesta</span>}<span className="text-stone-500">Detecta si el sitio responde; no valida el contenido.</span></p>}
 
       {shown.length === 0 ? (
         <div className="grid place-items-center rounded-2xl border border-dashed border-stone-300 p-10 text-center"><b className="font-[family-name:var(--display)] text-lg">Sin coincidencias</b><button onClick={() => { setQ(''); setPill(''); }} className="mt-3 cursor-pointer rounded-lg bg-[var(--solid-bg)] px-4 py-2 text-[13px] font-semibold text-[var(--solid-ink)]">Limpiar filtros</button></div>
@@ -100,14 +100,14 @@ function Inner({ items, notes }: { items: Ref[]; notes: string[] }) {
           <ul className="m-0 grid list-none gap-1.5 p-0 @3xl:grid-cols-2">{list.map((r, i) => (
             <li key={i} className="group flex items-start gap-2 rounded-lg bg-[var(--panel-2)]/70 px-3 py-2 transition-colors hover:bg-[var(--panel-2)]">
               <div className="min-w-0 flex-1">
-                {(r.tags.length > 0 || (r.url && links[r.url])) && <div className="mb-1 flex flex-wrap gap-1">{r.tags.map((t) => <span key={t} className={`rounded-full px-1.5 py-px text-[10.5px] font-bold uppercase tracking-wide ${t.startsWith('Nivel') ? 'bg-[#F59E0B]/20 text-[#B45309]' : 'bg-[var(--panel-3)] text-stone-600'}`}>{t}</span>)}{r.url && links[r.url] && <span className={`rounded-full px-1.5 py-px text-[10.5px] font-bold uppercase tracking-wide ${links[r.url] === 'ok' ? 'bg-emerald-500/15 text-emerald-700' : links[r.url] === 'fail' ? 'bg-rose-500/15 text-rose-700' : 'bg-[var(--panel-3)] text-stone-500'}`}>{links[r.url] === 'ok' ? 'Responde' : links[r.url] === 'fail' ? 'Sin respuesta' : 'Verificando'}</span>}</div>}
+                {(r.tags.length > 0 || (r.url && links[r.url])) && <div className="mb-1 flex flex-wrap gap-1">{r.tags.map((t) => <span key={t} className={`rounded-full px-1.5 py-px text-[11px] font-bold uppercase tracking-wide ${t.startsWith('Nivel') ? 'bg-[var(--warn)]/20 text-[var(--warn)]' : 'bg-[var(--panel-3)] text-stone-600'}`}>{t}</span>)}{r.url && links[r.url] && <span className={`rounded-full px-1.5 py-px text-[11px] font-bold uppercase tracking-wide ${links[r.url] === 'ok' ? 'bg-[var(--ok)]/15 text-[var(--ok)]' : links[r.url] === 'fail' ? 'bg-[var(--danger)]/15 text-[var(--danger)]' : 'bg-[var(--panel-3)] text-stone-500'}`}>{links[r.url] === 'ok' ? 'Responde' : links[r.url] === 'fail' ? 'Sin respuesta' : 'Verificando'}</span>}</div>}
                 <p className="m-0 pl-5 text-[13px] leading-snug [text-indent:-1.25rem]"><RefText raw={r.raw} /></p>
               </div>
-              <button onClick={() => copy(r.plain + (r.url ? ` ${r.url}` : ''), 'Cita copiada.')} aria-label="Copiar esta cita" title="Copiar cita" className="grid size-7 flex-none cursor-pointer place-items-center rounded-md border border-stone-200 bg-[var(--panel)] text-stone-500 hover:text-[#0096C7]"><Ico d={I.copy} size={14} /></button>
+              <button onClick={() => copy(r.plain + (r.url ? ` ${r.url}` : ''), 'Cita copiada.')} aria-label="Copiar esta cita" title="Copiar cita" className="grid size-7 flex-none cursor-pointer place-items-center rounded-md border border-stone-200 bg-[var(--panel)] text-stone-500 hover:text-[var(--accent)]"><Ico d={I.copy} size={14} /></button>
             </li>))}</ul>
         </div>); })}
 
-      {toast && <Portal><div role="status" className="fixed bottom-5 right-5 z-[120] rounded-xl bg-[#0F172A] px-4 py-3 text-sm font-semibold text-white shadow-2xl">{toast}</div></Portal>}
+      {toast && <Portal><div role="status" className="fixed bottom-5 right-5 z-[120] rounded-xl bg-[var(--text)] px-4 py-3 text-sm font-semibold text-white shadow-2xl">{toast}</div></Portal>}
     </section>
   );
 }

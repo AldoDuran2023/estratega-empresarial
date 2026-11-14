@@ -986,7 +986,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 .side-clear:hover { background: var(--panel-3); color: var(--text); }
 .side-clear svg { width: 14px; height: 14px; }
 .side-list .label { display: flex; align-items: center; gap: 8px; }
-.side-list .label em { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--panel-3); color: var(--muted); letter-spacing: 0; }
+.side-list .label em { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--panel-3); color: var(--muted); letter-spacing: 0; }
 .chat-item { position: relative; animation: ci-in .32s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(var(--i, 0) * 35ms); transition: background .15s; }
 .chat-item::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 0; border-radius: 3px; background: var(--accent); transform: translateY(-50%); transition: height .2s cubic-bezier(.22, 1, .36, 1); }
 .chat-item.active::before { height: 60%; }
@@ -1060,7 +1060,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 .send.stop svg { stroke: currentColor; }
 @keyframes send-pop { 0% { transform: scale(.8); } 100% { transform: scale(1); } }
 .hint { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
-.hint kbd { padding: 1px 5px; font-size: 10px; }
+.hint kbd { padding: 1px 5px; font-size: 11px; }
 .hint-more { font-size: 12px; color: var(--accent); font-weight: 600; padding: 2px 6px; border-radius: 6px; }
 .hint-more:hover { background: var(--panel-3); }
 .hint-detail { animation: rise .2s ease; margin-top: 2px; }
@@ -1075,7 +1075,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 :root[data-theme="dark"] .logo, :root[data-theme="dark"] .orb { background: linear-gradient(135deg, #0369a1, #0096C7 60%, #10B981); }
 
 .side-item.primary { padding: 10px 12px; gap: 8px; white-space: nowrap; }
-.side-item.primary kbd { font-size: 10px; padding: 3px 5px; }
+.side-item.primary kbd { font-size: 11px; padding: 3px 5px; }
 .hist-btns .side-item { white-space: nowrap; gap: 6px; }
 
 /* Bienvenida más compacta: el título y las acciones entran sin desplazarse. */
@@ -1209,7 +1209,7 @@ button:active:not(:disabled) { transform: scale(.97); }
   .tec-table, .tec-table tbody, .tec-table tr, .tec-table td { display: block; width: 100%; }
   .tec-table tr { border-top: 1px solid var(--line-strong); padding: 6px 0; }
   .tec-table td, .tec-table td + td { border: 0; padding: 4px 12px; text-align: left !important; width: 100% !important; background: transparent !important; }
-  .tec-table td::before { content: attr(data-label); display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .tec-table td::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .tec-table tr.sub td::before, .tec-table tr.grand td::before { content: none; }
 }
 @media print { .tec-tabs, .tec-step { display: none; } .tec-table tr { break-inside: avoid; } }
@@ -1358,3 +1358,11 @@ button:active:not(:disabled) { transform: scale(.97); }
   .welcome h2 { font-size: 22px; }
 }
 @media (max-width: 480px) and (max-height: 820px) { .welcome .cards .card:first-child { display: none; } }
+
+/* ---------- objetivos táctiles: 44px mínimo en pantallas táctiles ---------- */
+@media (pointer: coarse) {
+  .btn, .btn.sm, .btn.xs, .icon-btn, .tab, .chip button { min-height: 44px; }
+  .icon-btn, .chip button { min-width: 44px; }
+  .ws-body button, .ws-body select { min-height: 44px; }
+  .ws-body button:not(.btn):not(.icon-btn) { min-width: 44px; }
+}

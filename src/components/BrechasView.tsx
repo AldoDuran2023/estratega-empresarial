@@ -206,7 +206,7 @@ export function BrechasView({ md, data }: { md: string; data?: BrechasPnt | null
                       {b.vital && !/sin (vital|estrategia)/i.test(b.vital) && <span className="rounded-full bg-[var(--panel-3)] px-2 py-0.5 text-[11px] font-semibold">{/^(FO|FA|DO|DA)\d/i.test(b.vital) ? 'Vital' : 'Estrategia'} {b.vital}</span>}
                     </div>
                     <Clamp text={b.brecha} lines={3} className="text-[13px] leading-snug" />
-                    {b.accion && <div className="rounded-lg bg-[var(--panel-2)] px-3 py-2"><span className="block text-[10.5px] font-bold uppercase tracking-wide text-[var(--muted)]">Plan de cierre</span><Clamp text={b.accion} lines={2} className="mt-0.5 text-[12px] leading-snug" /></div>}
+                    {b.accion && <div className="rounded-lg bg-[var(--panel-2)] px-3 py-2"><span className="block text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">Plan de cierre</span><Clamp text={b.accion} lines={2} className="mt-0.5 text-[12px] leading-snug" /></div>}
                     {(b.std || b.plazo) && <p className="m-0 mt-auto text-[11.5px] text-[var(--muted)]">{[b.std && `S/TD: ${b.std}`, b.plazo && `Plazo: ${b.plazo}`].filter(Boolean).join(' · ')}</p>}
                   </article>
                 ))}

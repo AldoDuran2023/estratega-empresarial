@@ -61,25 +61,24 @@ export function WorkView({ work, emp }: { work: Work; emp: Empresa }) {
     <div className="tw-iso @container mx-auto w-full max-w-5xl animate-[rise_.3s_ease-out] space-y-5 px-[clamp(16px,3vw,40px)] py-7 text-[var(--text)]">
       <p className="sr-only" role="status" aria-live="polite">{`${research ? 'Investigando' : 'Analizando'} ${name}: ${work.stages[idx].l}`}</p>
       <section className="relative overflow-hidden rounded-2xl border border-stone-200 bg-[var(--panel)] p-5 shadow-sm sm:p-6">
-        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0096C7] via-[#5dcafd] to-[#10B981]" />
         <div className="flex flex-wrap items-center gap-5">
           <div className="relative hidden size-24 flex-none place-items-center sm:grid" aria-hidden="true">
-            {[0, 0.87, 1.74].map((d) => <i key={d} className="absolute inset-0 rounded-full border-2 border-[#0096C7] opacity-0 animate-[ping_2.6s_ease-out_infinite]" style={{ animationDelay: `${d}s` }} />)}
-            <span className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-[#0096C7] to-[#10B981] text-white shadow-lg [&_svg]:size-7 [&_svg]:animate-[sweep_3s_ease-in-out_infinite] [&_svg]:stroke-white"><Icon name={research ? 'search' : 'chart'} /></span>
+            {[0, 0.87, 1.74].map((d) => <i key={d} className="absolute inset-0 rounded-full border-2 border-[var(--accent)] opacity-0 animate-[ping_2.6s_ease-out_infinite]" style={{ animationDelay: `${d}s` }} />)}
+            <span className="grid size-14 place-items-center rounded-full bg-[var(--solid-bg)] text-[var(--solid-ink)] shadow-lg [&_svg]:size-7 [&_svg]:animate-[sweep_3s_ease-in-out_infinite] [&_svg]:stroke-[var(--solid-ink)]"><Icon name={research ? 'search' : 'chart'} /></span>
           </div>
           <div className="dot-slot" aria-hidden="true" />
           <div className="min-w-0 flex-[1_1_18rem]">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00B4D8]/10 px-2.5 py-0.5 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[#0369a1]"><i className="size-1.5 animate-pulse rounded-full bg-[#0096C7]" />{research ? 'Investigación en curso' : 'Análisis estratégico en curso'}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)]/10 px-2.5 py-0.5 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[var(--accent)]"><i className="size-1.5 animate-pulse rounded-full bg-[var(--accent)]" />{research ? 'Investigación en curso' : 'Análisis estratégico en curso'}</span>
             <h3 className="m-0 mt-1.5 break-words font-[family-name:var(--display)] text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{research ? 'Investigando' : 'Analizando'} {name}</h3>
             <p className="m-0 mt-1 text-sm text-stone-600">{work.label || `${work.stages[idx].l}…`}</p>
           </div>
           <div className="flex flex-none flex-col items-end max-sm:w-full max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3">
-            <b className="font-[family-name:var(--display)] text-4xl font-bold leading-none tracking-tight text-[#0096C7]">{pct}<span className="text-xl text-stone-400">%</span></b>
+            <b className="font-[family-name:var(--display)] text-4xl font-bold leading-none tracking-tight text-[var(--accent)]">{pct}<span className="text-xl text-stone-400">%</span></b>
             <span className="mt-1 text-xs font-semibold text-stone-500">{Math.floor(s / 60)}:{String(Math.floor(s % 60)).padStart(2, '0')} · {research ? 'suele tardar ~1,5 min' : 'suele tardar ~4 min'}</span>
             <button type="button" className="btn ghost xs mt-2 max-sm:ml-auto max-sm:mt-0" onClick={() => stopRequest()}><Icon name="close" />Cancelar</button>
           </div>
         </div>
-        <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--panel-3)]" role="progressbar" aria-label="Avance estimado" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i className="block h-full rounded-full bg-gradient-to-r from-[#0096C7] via-[#5dcafd] to-[#10B981] transition-[width] duration-1000 ease-linear" style={{ width: `${pct}%` }} /></div>
+        <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--panel-3)]" role="progressbar" aria-label="Avance estimado" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i className="block h-full rounded-full bg-gradient-to-r from-[var(--accent)] via-[var(--accent)] to-[var(--ok)] transition-[width] duration-1000 ease-linear" style={{ width: `${pct}%` }} /></div>
       </section>
 
       <div className="grid gap-4 @3xl:grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)] @3xl:items-start">
@@ -88,9 +87,9 @@ export function WorkView({ work, emp }: { work: Work; emp: Empresa }) {
           <ol className="m-0 grid list-none gap-3.5 p-0">
             {work.stages.map((st, i) => { const st0 = i < idx ? 'done' : i === idx ? 'now' : 'wait'; return (
               <li key={i} className="grid grid-cols-[1.75rem_1fr] items-start gap-x-3 gap-y-1.5">
-                <span className={`grid size-7 place-items-center rounded-full text-xs font-bold transition-colors ${st0 === 'done' ? 'bg-[#10B981] text-white' : st0 === 'now' ? 'animate-pulse bg-[#0096C7] text-white shadow-md' : 'border border-dashed border-stone-400 text-stone-500'}`}>{st0 === 'done' ? <span className="[&_svg]:size-3.5 [&_svg]:stroke-white [&_svg]:stroke-[3]"><Icon name="check" /></span> : i + 1}</span>
+                <span className={`grid size-7 place-items-center rounded-full text-xs font-bold transition-colors ${st0 === 'done' ? 'bg-[var(--ok)] text-white' : st0 === 'now' ? 'animate-pulse bg-[var(--accent)] text-white shadow-md' : 'border border-dashed border-stone-400 text-stone-500'}`}>{st0 === 'done' ? <span className="[&_svg]:size-3.5 [&_svg]:stroke-[var(--solid-ink)] [&_svg]:stroke-[3]"><Icon name="check" /></span> : i + 1}</span>
                 <div className="min-w-0"><span className={`block text-sm leading-snug ${st0 === 'now' ? 'font-bold' : st0 === 'done' ? 'font-semibold text-stone-600' : 'text-stone-500'}`}>{st.l}</span>
-                  <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-[var(--panel-3)]"><i className="block h-full rounded-full transition-[width] duration-1000 ease-linear" style={{ width: `${i < idx ? 100 : i === idx ? Math.min(95, frac * 100) : 0}%`, background: i < idx ? '#10B981' : '#0096C7' }} /></span></div>
+                  <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-[var(--panel-3)]"><i className="block h-full rounded-full transition-[width] duration-1000 ease-linear" style={{ width: `${i < idx ? 100 : i === idx ? Math.min(95, frac * 100) : 0}%`, background: i < idx ? 'var(--ok)' : 'var(--accent)' }} /></span></div>
               </li>); })}
           </ol>
         </section>
@@ -101,10 +100,10 @@ export function WorkView({ work, emp }: { work: Work; emp: Empresa }) {
             {[...visible].reverse().map(({ it, j }) => {
               const fin = s >= it.until;
               return (
-                <li key={j} className={`grid animate-[slidein_.35s_ease-out] grid-cols-[2.25rem_1fr_auto] items-center gap-3 rounded-xl border bg-[var(--panel-2)] px-3 py-2.5 ${fin ? 'border-stone-200' : 'border-[#0096C7]/40'}`}>
-                  <span className={`grid size-9 place-items-center rounded-full [&_svg]:size-[18px] ${fin ? 'bg-emerald-500/15 text-[#059669]' : 'bg-[#00B4D8]/15 text-[#0096C7]'}`}><Icon name={it.d ? 'globe' : 'chart'} /></span>
+                <li key={j} className={`grid animate-[slidein_.35s_ease-out] grid-cols-[2.25rem_1fr_auto] items-center gap-3 rounded-xl border bg-[var(--panel-2)] px-3 py-2.5 ${fin ? 'border-stone-200' : 'border-[var(--accent)]/40'}`}>
+                  <span className={`grid size-9 place-items-center rounded-full [&_svg]:size-[18px] ${fin ? 'bg-[var(--ok)]/15 text-[var(--ok)]' : 'bg-[var(--accent)]/15 text-[var(--accent)]'}`}><Icon name={it.d ? 'globe' : 'chart'} /></span>
                   <span className="min-w-0"><b className="block truncate text-sm font-semibold">{it.d || it.t}</b>{it.d && <small className="block truncate text-xs text-stone-600">{it.t}</small>}</span>
-                  <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${fin ? 'bg-emerald-500/10 text-[#047857]' : 'bg-[#00B4D8]/10 text-[#0369a1]'}`}><i className={`size-1.5 rounded-full ${fin ? 'bg-[#10B981]' : 'animate-pulse bg-[#0096C7]'}`} />{fin ? (it.d ? 'Analizada' : 'Listo') : (it.d ? 'Leyendo…' : 'En curso…')}</span>
+                  <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${fin ? 'bg-[var(--ok)]/10 text-[var(--ok)]' : 'bg-[var(--accent)]/10 text-[var(--accent)]'}`}><i className={`size-1.5 rounded-full ${fin ? 'bg-[var(--ok)]' : 'animate-pulse bg-[var(--accent)]'}`} />{fin ? (it.d ? 'Analizada' : 'Listo') : (it.d ? 'Leyendo…' : 'En curso…')}</span>
                 </li>
               );
             })}
@@ -261,7 +260,7 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
             </div>
             {stepped && steps.metas.length > 1 && (
               <nav className="idx" aria-label="Secciones del análisis">
-                <div className="mb-2 flex items-baseline justify-between gap-2"><b className="!mb-0">En esta sección</b><span className="text-[11px] font-bold text-[var(--faint)]">{steps.shown + 1}/{steps.metas.length}</span></div>
+                <div className="mb-2 flex items-baseline justify-between gap-2"><b className="!mb-0">En esta sección</b><span className="text-[11px] font-bold text-[var(--faint)]">{steps.shown + 1} de {steps.metas.length}</span></div>
                 <div className="mb-3 h-1 overflow-hidden rounded-full bg-[var(--panel-3)]" aria-hidden="true"><i className="block h-full rounded-full transition-all duration-300" style={{ width: `${((steps.shown + 1) / steps.metas.length) * 100}%`, background: 'var(--muted)' }} /></div>
                 <ol>{steps.metas.map((m, i) => { const on = i === steps.shown, seen = steps.seen.includes(i); return (
                   <li key={m.key} className={on ? 'on' : ''}>
@@ -274,7 +273,7 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
             )}
             {items.length > 1 && (
               <nav className="idx" aria-label="Contenido de la sección">
-                <div className="mb-2 flex items-baseline justify-between gap-2"><b className="!mb-0">En esta sección</b><span className="text-[11px] font-bold text-[var(--faint)]">{pos + 1}/{items.length}</span></div>
+                <div className="mb-2 flex items-baseline justify-between gap-2"><b className="!mb-0">En esta sección</b><span className="text-[11px] font-bold text-[var(--faint)]">{pos + 1} de {items.length}</span></div>
                 <div className="mb-3 h-1 overflow-hidden rounded-full bg-[var(--panel-3)]" aria-hidden="true"><i className="block h-full rounded-full bg-[var(--muted)] transition-all duration-300" style={{ width: `${((pos + 1) / items.length) * 100}%` }} /></div>
                 <ol>{items.map((it) => (
                   <li key={it.id} className={`l${it.level}${at === it.id ? ' on' : ''}`}>
