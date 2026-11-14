@@ -1,11 +1,12 @@
-import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { catVar, codeCat } from '../lib/cat';
 import { blankCell, cellLines, mergesIdentity, parseTecnologia, type TecSection, type TecTable } from '../lib/tecnologia';
-import { Icon, type IconName } from './Icon';
+import { Icon } from './Icon';
 import { ReportBody } from './ReportBody';
 
 const strip = (s = '') => s.replace(/\*\*/g, '').trim();
 const norm = (s = '') => strip(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const yesNo = (c = '') => (/^\W*\**\s*s[ií]\b/i.test(c) ? true : /^\W*\**\s*no\b/i.test(c) ? false : null);
+const yesNo = (c = '') => (/^\W*\**\s*s[ií](?![a-záéíóúñ])/i.test(c) ? true : /^\W*\**\s*no(?![a-záéíóúñ])/i.test(c) ? false : null);
 const isTotal = (r: string[]) => r.slice(0, 3).some((c) => /^\W*total\b/i.test(strip(c).replace(/<br\s*\/?>/gi, ' ')));
 const isGrand = (r: string[]) => r.slice(0, 3).some((c) => /^\W*total\s+general\b/i.test(strip(c).replace(/<br\s*\/?>/gi, ' ')));
 
@@ -61,7 +62,7 @@ function Matrix({ table }: { table: TecTable }) {
               const v = r[c] ?? '';
               const span = merge && n === 0 && c < 3;
               const flag = c === flagCol ? yesNo(v) : null;
-              const body = flag != null ? v.replace(/^\W*\**\s*(s[ií]|no)\b\**[\s.,:;—–-]*/i, '') : v;
+              const body = flag != null ? v.replace(/^\W*\**\s*(s[ií]|no)(?![a-záéíóúñ])\**[\s.,:;—–-]*/i, '') : v;
               return (
                 <td key={c} data-label={strip(h)} rowSpan={span ? table.rows.length : undefined} className={span ? 'id' : c === 0 ? 'key' : undefined}>
                   {flag != null && <span className={`tag ${flag ? 'ok' : 'warn'}`}>{flag ? 'Sí, primera etapa' : 'No, etapa posterior'}</span>}
@@ -119,19 +120,6 @@ function Costs({ table }: { table: TecTable }) {
   );
 }
 
-/** Líneas bajo la matriz de costos (retorno y financiamiento): cada una en su tarjeta con título. */
-function Insights({ notes }: { notes: string[] }) {
-  const parts = notes.flatMap((n) => n.replace(/^[-*]\s+/, '').split(/(?<!\*)(?=\**\s*\b(?:Esquema de )?financiamiento\b)/i)).map((x) => x.trim()).filter(Boolean);
-  const kind = (x: string): [string, IconName] => (/^\W*(presupuesto de referencia|inversi[oó]n sobre)/i.test(x) ? ['Inversión y presupuesto', 'chart'] : /financiamiento|leasing|deuda|fondos/i.test(x) ? ['Financiamiento recomendado', 'shield'] : /roi|payback|van\b|retorno/i.test(x) ? ['Retorno aproximado', 'chart'] : ['Nota', 'alert']);
-  return (
-    <div className="tec-ins">
-      {parts.map((x, i) => { const [label, ic] = kind(x); return (
-        <div key={i} className="tec-in"><span className="tec-in-h"><Icon name={ic} />{label}</span><p>{rich(x.replace(/^\**\s*(presupuesto de referencia|inversi[oó]n sobre el presupuesto|retorno aproximado|esquema de financiamiento( recomendado)?|financiamiento( recomendado)?)\s*[:.-]?\s*\**\s*[:.-]?\s*/i, ''))}</p></div>
-      ); })}
-    </div>
-  );
-}
-
 function Refs({ refs }: { refs: string[] }) {
   return (
     <ol className="tec-refs">
@@ -140,85 +128,241 @@ function Refs({ refs }: { refs: string[] }) {
   );
 }
 
-const META: Record<TecSection['kind'], { icon: IconName; label: string; hint: string }> = {
-  tecnologias: { icon: 'monitor', label: 'Tecnologías', hint: 'Matriz 1 · Misión, visión, estrategias vitales y los S/TD (software y tecnologías digitales) que existen para cada una.' },
-  justificacion: { icon: 'scale', label: 'Justificación', hint: 'Matriz 2 · Justificación del despliegue de los S/TD según el Pareto de las estrategias vitales.' },
-  costos: { icon: 'chart', label: 'Costos', hint: 'Matriz 3 · Monto de inversión en base al presupuesto (estructura de costos). Estimación aproximada, no es una cotización.' },
-  referencias: { icon: 'book', label: 'Referencias', hint: 'Fuentes citadas, en formato APA 7.' },
-  otro: { icon: 'file-text', label: 'Detalle', hint: '' },
-};
 
-function Panel({ s }: { s: TecSection }) {
+/* ============================================================ modelo por estrategia */
+interface CostRow { tech: string; concept: string; cost: string; calc: string; total: { n: number; cur: string } | null }
+interface Entry {
+  key: string; code: string; name: string; techs: string[]; pareto: string; just: string; stage: boolean | null; stageWhy: string;
+  costRows: CostRow[]; sum: { n: number; cur: string } | null; costText: string;
+}
+const codeOf = (s = '') => { const m = strip(s).match(/\b([FDOA]{1,2}\s?-?\d)\b/i); return m ? m[1].toUpperCase().replace(/[\s-]/g, '') : ''; };
+const nameOf = (s = '') => strip(s).replace(/<br\s*\/?>/gi, ' ').replace(/^\W*[FDOA]{1,2}\s?-?\d\W*/i, '').trim();
+const colOf = (t: TecTable | undefined, re: RegExp, not?: RegExp) => (t ? t.head.findIndex((h) => re.test(norm(h)) && !(not && not.test(norm(h)))) : -1);
+const plainTxt = (s = '') => strip(s).replace(/<br\s*\/?>/gi, ' ').replace(/\s+/g, ' ').trim();
+
+function buildModel(secs: TecSection[]) {
+  const tecT = secs.find((s) => s.kind === 'tecnologias')?.table, jusT = secs.find((s) => s.kind === 'justificacion')?.table, cosT = secs.find((s) => s.kind === 'costos')?.table;
+  const base = tecT ?? jusT;
+  if (!base) return null;
+  const list: Entry[] = [];
+  const get = (code: string, name = '') => {
+    let e = code ? list.find((x) => x.code === code) : undefined;
+    if (!e) { e = { key: code || `E${list.length + 1}`, code, name, techs: [], pareto: '', just: '', stage: null, stageWhy: '', costRows: [], sum: null, costText: '' }; list.push(e); }
+    if (name && !e.name) e.name = name;
+    return e;
+  };
+  const stageOf = (e: Entry, v = '') => { const f = yesNo(v); if (f != null) { e.stage = f; e.stageWhy = plainTxt(v.replace(/^\W*\**\s*(s[ií]|no)(?![a-záéíóúñ])\**[\s.,:;—–-]*/i, '')); } };
+  if (tecT) {
+    const cS = Math.max(0, colOf(tecT, /estrategia/)), cT = colOf(tecT, /tecnolog|s\/td/, /estrategia/), cJ = colOf(tecT, /justific/), cE = colOf(tecT, /etapa/), cC = colOf(tecT, /presupuesto|costo|ingenieria/);
+    for (const r of tecT.rows) {
+      if (blankCell(r[cS]) || isTotal(r)) continue;
+      const e = get(codeOf(r[cS]), nameOf(r[cS]));
+      if (cT > -1) e.techs = cellLines(r[cT]).filter((l) => !blankCell(l)).map(strip);
+      if (cJ > -1) e.just = plainTxt(r[cJ]);
+      if (cE > -1) stageOf(e, r[cE]);
+      if (cC > -1 && !blankCell(r[cC])) e.costText = (r[cC] ?? '').replace(/<br\s*\/?>/gi, ' ');
+    }
+  }
+  if (jusT && jusT !== tecT) {
+    const cS = Math.max(0, colOf(jusT, /estrategia/)), cJ = colOf(jusT, /justific/), cE = colOf(jusT, /etapa/), cP = colOf(jusT, /pareto/);
+    for (const r of jusT.rows) {
+      if (blankCell(r[cS]) || isTotal(r)) continue;
+      const e = get(codeOf(r[cS]), nameOf(r[cS]));
+      if (cJ > -1) e.just = plainTxt(r[cJ]);
+      if (cP > -1) e.pareto = plainTxt(r[cP]);
+      if (cE > -1) stageOf(e, r[cE]);
+    }
+  }
+  let grand: { n: number; cur: string } | null = null;
+  if (cosT) {
+    const cS = Math.max(0, colOf(cosT, /estrategia/)), cTe = colOf(cosT, /tecnolog/, /estrategia/), cCo = colOf(cosT, /concepto|tipo/), cCost = colOf(cosT, /costo|monto/, /total/), cCa = colOf(cosT, /calculo|formula/), cTo = colOf(cosT, /total/);
+    let last = '';
+    for (const r of cosT.rows) {
+      if (isTotal(r)) {
+        const v = cTo > -1 ? money(r[cTo]) : null;
+        if (isGrand(r)) grand = v; else { const c = codeOf(r.slice(0, 3).join(' ')); const e = list.find((x) => x.code === c); if (e && v) e.sum = v; }
+        continue;
+      }
+      const c = codeOf(r[cS]) || last; last = c;
+      const e = get(c, nameOf(r[cS]));
+      e.costRows.push({ tech: cTe > -1 ? plainTxt(r[cTe]) : '', concept: cCo > -1 ? plainTxt(r[cCo]) : '', cost: cCost > -1 ? plainTxt(r[cCost]) : '', calc: cCa > -1 ? plainTxt(r[cCa]) : '', total: cTo > -1 ? money(r[cTo]) : null });
+    }
+    for (const e of list) if (!e.sum) { const v = e.costRows.map((x) => x.total).filter((x): x is { n: number; cur: string } => !!x); if (v.length) e.sum = { n: v.reduce((a, x) => a + x.n, 0), cur: v[0].cur }; }
+    if (!grand) { const v = list.map((e) => e.sum).filter((x): x is { n: number; cur: string } => !!x); if (v.length) grand = { n: v.reduce((a, x) => a + x.n, 0), cur: v[0].cur }; }
+  }
+  const notes = secs.filter((s) => s.kind === 'costos').flatMap((s) => s.notes);
+  const refs = secs.flatMap((s) => s.refs);
+  const techs = new Map<string, { name: string; codes: string[] }>();
+  for (const e of list) for (const t of e.techs) { const k = norm(t.replace(/\(adicional[^)]*\)/i, '')); const x = techs.get(k) ?? { name: t.replace(/\s*\(adicional[^)]*\)/i, ''), codes: [] }; x.codes.push(e.key); techs.set(k, x); }
+  return { list, grand, notes, refs, techs: [...techs.entries()].map(([k, v]) => ({ k, ...v })) };
+}
+type Model = NonNullable<ReturnType<typeof buildModel>>;
+
+/** Texto corrido: sin negritas y con los avisos de verificación discretos. */
+const lite = (t: string): ReactNode[] => t.replace(/\*\*/g, '').split(/(\[Supuesto[^\]]*\]|Dato no disponible)/i).filter(Boolean).map((x, i) =>
+  /^\[Supuesto/i.test(x) ? <span key={i} className="text-xs text-[var(--warn)]">(por verificar)</span> : /^Dato no disponible$/i.test(x) ? <span key={i} className="text-[var(--faint)]">Dato no disponible</span> : <span key={i}>{x}</span>);
+const Code = ({ c }: { c: string }) => <span className="w-11 flex-none font-mono text-xs font-semibold" style={{ color: c ? catVar(codeCat(c)) : 'var(--muted)' }}>{c || '·'}</span>;
+const Stage = ({ f }: { f: boolean | null }) => f == null ? null : <span className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)]"><i className="size-1.5 rounded-full" style={{ background: f ? 'var(--ok)' : 'var(--faint)' }} />{f ? 'Primera etapa' : 'Etapa posterior'}</span>;
+const sum = (v: { n: number; cur: string } | null) => (v ? fmt(v.n, v.cur) : '');
+/** «**CAPEX:** … **OPEX:** …» → [[CAPEX, …], [OPEX, …]]; si no hay etiquetas, un solo bloque. */
+const costParts = (t: string): [string, string][] => { const p = t.split(/\*\*([^*:]{2,40}):\*\*/); if (p.length < 3) return [['', t.replace(/\*\*/g, '')]]; const o: [string, string][] = []; if (p[0].trim()) o.push(['', p[0].trim()]); for (let i = 1; i < p.length; i += 2) o.push([p[i].trim(), (p[i + 1] ?? '').trim()]); return o; };
+
+/* ------------------------------------------------------------ vista: por estrategia */
+function Strategies({ m, tech, setTech, open, setOpen }: { m: Model; tech: string; setTech: (t: string) => void; open: string; setOpen: (k: string) => void }) {
+  const [stage, setStage] = useState<'' | 'si' | 'no'>('');
+  const hasStage = m.list.some((e) => e.stage != null);
+  const tName = m.techs.find((t) => t.k === tech)?.name;
+  const rows = m.list.filter((e) => (!tech || e.techs.some((t) => norm(t.replace(/\(adicional[^)]*\)/i, '')) === tech)) && (!stage || (stage === 'si' ? e.stage === true : e.stage === false)));
+  const chip = (on: boolean) => `cursor-pointer rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${on ? 'bg-[var(--panel-3)] text-[var(--text)]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`;
   return (
-    <>
-      {s.table && (s.kind === 'costos' ? <Costs table={s.table} /> : <Matrix table={s.table} />)}
-      {s.notes.length > 0 && (s.kind === 'costos' ? <Insights notes={s.notes} /> : <div className="tec-note" role="note"><Icon name="alert" /><div>{s.notes.map((x, i) => <p key={i}>{rich(x.replace(/^[-*]\s+/, ''))}</p>)}</div></div>)}
-      {s.refs.length > 0 && <Refs refs={s.refs} />}
-    </>
+    <div className="space-y-4">
+      {(hasStage || tech) && (
+        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filtros">
+          {hasStage && ([['', 'Todas'], ['si', 'Primera etapa'], ['no', 'Etapa posterior']] as const).map(([k, l]) => <button key={k} onClick={() => setStage(k)} aria-pressed={stage === k} className={chip(stage === k)}>{l}</button>)}
+          {tech && <button onClick={() => setTech('')} className="ml-2 cursor-pointer rounded-md border border-[var(--line)] px-2.5 py-1.5 text-[13px] hover:bg-[var(--panel-2)]">{tName} ×</button>}
+        </div>
+      )}
+      {rows.length === 0 ? <p className="m-0 rounded-xl border border-dashed border-[var(--line)] p-8 text-center text-sm text-[var(--muted)]">Ninguna estrategia cumple los filtros.</p> : (
+        <ul className="m-0 list-none divide-y divide-[var(--line)] border-y border-[var(--line)] p-0">
+          {rows.map((e) => { const on = open === e.key; return (
+            <li key={e.key}>
+              <button onClick={() => setOpen(on ? '' : e.key)} aria-expanded={on} className="flex w-full cursor-pointer items-start gap-3 px-1 py-4 text-left transition-colors hover:bg-[var(--panel-2)]">
+                <Code c={e.code} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] leading-snug">{e.name || e.code}</span>
+                  <span className="mt-1 block text-xs text-[var(--muted)]">{e.techs.length ? `${e.techs.length} ${e.techs.length === 1 ? 'tecnología' : 'tecnologías'}` : 'Sin tecnologías'}{e.sum ? ` · ${sum(e.sum)}` : ''}</span>
+                </span>
+                <span className="hidden flex-none pt-0.5 sm:block"><Stage f={e.stage} /></span>
+                <span className="flex-none pt-1 text-[var(--faint)] transition-transform" style={{ transform: on ? 'rotate(180deg)' : undefined }}><Icon name="arrow-down" /></span>
+              </button>
+              {on && (
+                <div className="space-y-5 pb-6 pl-[3.75rem] pr-2">
+                  <div className="sm:hidden"><Stage f={e.stage} /></div>
+                  {e.techs.length > 0 && (
+                    <div>
+                      <span className="block text-xs text-[var(--muted)]">Tecnologías</span>
+                      <div className="mt-2 flex flex-wrap gap-1.5">{e.techs.map((t) => { const k = norm(t.replace(/\(adicional[^)]*\)/i, '')); return <button key={t} onClick={() => setTech(k)} title="Ver todas las estrategias con esta tecnología" className="cursor-pointer rounded-full border border-[var(--line)] px-3 py-1 text-[13px] transition-colors hover:bg-[var(--panel-2)]">{lite(t)}</button>; })}</div>
+                    </div>
+                  )}
+                  {e.just && <div><span className="block text-xs text-[var(--muted)]">Por qué desplegarla{e.pareto ? ` · Pareto ${e.pareto}` : ''}</span><p className="m-0 mt-1 max-w-[70ch] text-sm leading-relaxed">{lite(e.just)}</p></div>}
+                  {e.stage != null && e.stageWhy && <div><span className="block text-xs text-[var(--muted)]">Etapa</span><p className="m-0 mt-1 max-w-[70ch] text-sm leading-relaxed">{lite(e.stageWhy)}</p></div>}
+                  {(e.sum || e.costText) && (
+                    <div>
+                      <span className="block text-xs text-[var(--muted)]">Inversión estimada{e.sum ? ` · ${sum(e.sum)}` : ''}</span>
+                      {e.costText ? <dl className="m-0 mt-1 space-y-1 text-sm leading-relaxed">{costParts(e.costText).map(([l, v], i) => <div key={i}>{l && <dt className="inline text-[var(--muted)]">{l}: </dt>}<dd className="m-0 inline">{lite(v)}</dd></div>)}</dl> : <p className="m-0 mt-1 text-sm text-[var(--muted)]">Detalle en la vista Inversión.</p>}
+                    </div>
+                  )}
+                </div>
+              )}
+            </li>); })}
+        </ul>
+      )}
+    </div>
   );
 }
 
-const count = (s: TecSection) => (s.table ? s.table.rows.filter((r) => !isTotal(r)).length : s.refs.length || s.notes.length);
+/* ------------------------------------------------------------ vista: inversión */
+function Investment({ m, open, setOpen }: { m: Model; open: string; setOpen: (k: string) => void }) {
+  const rows = m.list.filter((e) => e.sum || e.costRows.length || e.costText);
+  const max = Math.max(1, ...rows.map((e) => e.sum?.n ?? 0));
+  if (!rows.length) return <p className="m-0 rounded-xl border border-dashed border-[var(--line)] p-8 text-center text-sm text-[var(--muted)]">El informe no trae importes de inversión.</p>;
+  return (
+    <div className="space-y-6">
+      {m.grand && <div><span className="block text-xs text-[var(--muted)]">Inversión total estimada</span><span className="font-[family-name:var(--display)] text-4xl tracking-tight">{sum(m.grand)}</span></div>}
+      <ul className="m-0 list-none divide-y divide-[var(--line)] border-y border-[var(--line)] p-0">
+        {rows.map((e) => { const on = open === e.key; const color = e.code ? catVar(codeCat(e.code)) : 'var(--muted)'; return (
+          <li key={e.key}>
+            <button onClick={() => setOpen(on ? '' : e.key)} aria-expanded={on} className="grid w-full cursor-pointer grid-cols-[2.75rem_1fr_auto] items-center gap-x-3 gap-y-1.5 px-1 py-3.5 text-left transition-colors hover:bg-[var(--panel-2)]">
+              <Code c={e.code} />
+              <span className="min-w-0 truncate text-[15px]">{e.name || e.code}</span>
+              <span className="text-right font-mono text-sm">{e.sum ? sum(e.sum) : '—'}</span>
+              {e.sum && <span className="col-start-2 col-end-4 block h-1.5 overflow-hidden rounded-full bg-[var(--panel-3)]"><span className="block h-full rounded-full transition-all duration-500" style={{ width: `${Math.max(3, (e.sum.n / max) * 100)}%`, background: color }} /></span>}
+            </button>
+            {on && (
+              <div className="pb-5 pl-[3.75rem] pr-2">
+                {e.costRows.length > 0 ? (
+                  <ul className="m-0 list-none divide-y divide-[var(--line)] p-0">
+                    {e.costRows.map((c, i) => (
+                      <li key={i} className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[1fr_auto]">
+                        <div className="min-w-0"><p className="m-0 text-sm">{c.tech || 'Partida'}{c.concept ? <span className="text-[var(--muted)]"> · {c.concept}</span> : null}</p>{c.calc && <p className="m-0 mt-1 font-mono text-xs leading-relaxed text-[var(--muted)]">{c.calc}</p>}</div>
+                        <span className="font-mono text-sm sm:text-right">{c.total ? sum(c.total) : c.cost}</span>
+                      </li>))}
+                  </ul>
+                ) : e.costText ? <dl className="m-0 space-y-1 text-sm leading-relaxed">{costParts(e.costText).map(([l, v], i) => <div key={i}>{l && <dt className="inline text-[var(--muted)]">{l}: </dt>}<dd className="m-0 inline">{lite(v)}</dd></div>)}</dl> : null}
+              </div>
+            )}
+          </li>); })}
+      </ul>
+      {m.notes.length > 0 && <div className="space-y-2">{m.notes.map((n, i) => <p key={i} className="m-0 max-w-[75ch] text-sm leading-relaxed text-[var(--muted)]">{lite(n.replace(/^[-*]\s+/, ''))}</p>)}</div>}
+      <p className="m-0 text-xs text-[var(--muted)]">Estimación aproximada, no es una cotización. Toca una estrategia para ver el cálculo de cada partida.</p>
+    </div>
+  );
+}
 
-/** Tres matrices (tecnologías, justificación, costos) y sus referencias APA 7, una por pestaña para evitar el desplazamiento. */
+/* ------------------------------------------------------------ vista: tecnologías */
+function Techs({ m, pick }: { m: Model; pick: (k: string) => void }) {
+  const [q, setQ] = useState('');
+  const rows = m.techs.filter((t) => !q.trim() || norm(t.name).includes(norm(q))).sort((a, b) => b.codes.length - a.codes.length || a.name.localeCompare(b.name));
+  return (
+    <div className="space-y-4">
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar tecnología" aria-label="Buscar tecnología" className="block w-full max-w-xs rounded-lg border border-[var(--line)] bg-[var(--panel)] px-3 py-1.5 text-sm outline-none focus:border-[var(--accent)]" />
+      {rows.length === 0 ? <p className="m-0 text-sm text-[var(--muted)]">Sin coincidencias.</p> : (
+        <ul className="m-0 list-none divide-y divide-[var(--line)] border-y border-[var(--line)] p-0">
+          {rows.map((t) => (
+            <li key={t.k}>
+              <button onClick={() => pick(t.k)} className="flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 px-1 py-3.5 text-left transition-colors hover:bg-[var(--panel-2)]">
+                <span className="min-w-0 flex-[1_1_14rem] text-[15px]">{lite(t.name)}</span>
+                <span className="flex flex-wrap gap-x-3 font-mono text-xs">{[...new Set(t.codes)].map((c) => <span key={c} className="font-semibold" style={{ color: /^[FDOA]/.test(c) ? catVar(codeCat(c)) : 'var(--muted)' }}>{c}</span>)}</span>
+                <span className="w-24 flex-none text-right text-xs text-[var(--muted)]">{new Set(t.codes).size} {new Set(t.codes).size === 1 ? 'estrategia' : 'estrategias'}</span>
+              </button>
+            </li>))}
+        </ul>
+      )}
+      <p className="m-0 text-xs text-[var(--muted)]">Toca una tecnología para ver las estrategias que la usan.</p>
+    </div>
+  );
+}
+
+const VIEWS = [['est', 'Estrategias'], ['inv', 'Inversión'], ['tec', 'Tecnologías'], ['tab', 'Tablas'], ['ref', 'Fuentes']] as const;
+type View = (typeof VIEWS)[number][0];
+
+/** Hoja de ruta digital: por estrategia vital qué tecnología adoptar, por qué y cuánto costaría. */
 export function TecnologiaView({ md }: { md: string }) {
   const secs = useMemo(() => parseTecnologia(md), [md]);
-  const [cur, setCur] = useState(0);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const stats = useMemo(() => {
-    if (!secs) return null;
-    const tec = secs.find((s) => s.kind === 'tecnologias')?.table;
-    const jus = secs.find((s) => s.kind === 'justificacion')?.table;
-    const cos = secs.find((s) => s.kind === 'costos')?.table;
-    const tc = tec?.head.findIndex((h) => /tecnolog/.test(norm(h)) && !/estrategia/.test(norm(h))) ?? -1;
-    const techs = tec && tc > -1 ? tec.rows.reduce((a, r) => a + cellLines(r[tc]).filter((l) => !blankCell(l)).length, 0) : 0;
-    const fc = jus?.head.findIndex((h, i) => i > 0 && /etapa/.test(norm(h))) ?? -1;
-    const first = jus && fc > -1 ? jus.rows.filter((r) => yesNo(r[fc])).length : null;
-    const oc = cos?.head.findIndex((h) => /total/.test(norm(h))) ?? -1;
-    let cost: string | null = null;
-    if (cos && oc > -1) {
-      const g = cos.rows.find(isGrand), gv = g ? money(g[oc]) : null;
-      const vs = cos.rows.filter((r) => !isTotal(r)).map((r) => money(r[oc])).filter((v): v is { n: number; cur: string } => !!v);
-      cost = gv ? fmt(gv.n, gv.cur) : vs.length ? fmt(vs.reduce((a, v) => a + v.n, 0), vs[0].cur) : null;
-    }
-    return { vitals: tec?.rows.length ?? jus?.rows.length ?? 0, techs, first, cost };
-  }, [secs]);
-  if (!secs || !stats) return <div className="md"><ReportBody md={md} /></div>;
-  const at = Math.min(cur, secs.length - 1);
-  const s = secs[at];
-  const m = META[s.kind];
-  const key = (e: KeyboardEvent) => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); const i = e.key === 'Home' ? 0 : secs.length - 1; setCur(i); tabs.current[i]?.focus(); }
-    else if (d) { e.preventDefault(); const i = (at + d + secs.length) % secs.length; setCur(i); tabs.current[i]?.focus(); }
-  };
+  const model = useMemo(() => (secs ? buildModel(secs) : null), [secs]);
+  const [view, setView] = useState<View>('est');
+  const [tech, setTech] = useState('');
+  const [open, setOpen] = useState('');
+  const [sec, setSec] = useState(0);
+  if (!secs || !model || !model.list.length) return <div className="md"><ReportBody md={md} /></div>;
+  const first = model.list.filter((e) => e.stage === true).length, hasStage = model.list.some((e) => e.stage != null);
+  const nTech = model.techs.length;
+  const views = VIEWS.filter(([k]) => (k !== 'ref' || model.refs.length > 0) && (k !== 'inv' || model.list.some((e) => e.sum || e.costRows.length || e.costText)) && (k !== 'tec' || nTech > 0));
+  const cur = views.some(([k]) => k === view) ? view : 'est';
+  const pickTech = (k: string) => { setTech(k); setView('est'); setOpen(''); };
+  const tabs = secs.filter((s) => s.table);
+  const s = tabs[Math.min(sec, tabs.length - 1)];
   return (
-    <div className="tec">
-      <header className="tec-head">
-        <div className="tec-title">
-          <div>
-            <span className="tec-eyebrow">Hoja de ruta digital · qué adoptar, por qué y cuánto costaría</span>
-            <h2>Tecnología digital</h2>
-          </div>
-        </div>
-        <div className="tec-stats">
-          {stats.vitals > 0 && <div><b>{stats.vitals}</b><span>estrategias vitales</span></div>}
-          {stats.techs > 0 && <div><b>{stats.techs}</b><span>tecnologías</span></div>}
-          {stats.first != null && <div><b>{stats.first}</b><span>en primera etapa</span></div>}
-          {stats.cost && <div className="hi"><b>{stats.cost}</b><span>inversión estimada</span></div>}
-        </div>
+    <section className="tw-iso @container my-2 space-y-5 text-[var(--text)]" aria-label="Tecnología digital">
+      <header>
+        <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-semibold tracking-tight">Tecnología digital</h2>
+        <p className="m-0 mt-1 max-w-[62ch] text-sm leading-snug text-[var(--muted)]">
+          {model.list.length} {model.list.length === 1 ? 'estrategia vital' : 'estrategias vitales'}{nTech ? `, ${nTech} ${nTech === 1 ? 'tecnología' : 'tecnologías'}` : ''}{hasStage ? `, ${first} en primera etapa` : ''}{model.grand ? `. Inversión estimada: ${sum(model.grand)}` : ''}.
+        </p>
       </header>
-      <div className="tec-tabs" role="tablist" aria-label="Secciones de tecnología digital" onKeyDown={key}>
-        {secs.map((x, i) => (
-          <button key={i} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`tec-tab-${i}`} aria-selected={i === at} aria-controls="tec-panel" tabIndex={i === at ? 0 : -1} onClick={() => setCur(i)}>
-            <Icon name={META[x.kind].icon} />{META[x.kind].label}{count(x) > 0 && <em>{count(x)}</em>}
-          </button>
-        ))}
+      <div className="inline-flex flex-wrap gap-0.5 rounded-lg bg-[var(--panel-3)] p-0.5" role="tablist" aria-label="Vistas de tecnología digital">
+        {views.map(([k, l]) => <button key={k} role="tab" aria-selected={cur === k} onClick={() => setView(k)} className={`cursor-pointer rounded-md px-3 py-1.5 text-[13px] transition-colors ${cur === k ? 'bg-[var(--panel)] text-[var(--text)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>{l}</button>)}
       </div>
-      <section key={at} id="tec-panel" className="tec-panel" role="tabpanel" aria-labelledby={`tec-tab-${at}`}>
-        {(m.hint || s.title) && <p className="tec-hint">{m.hint || strip(s.title)}</p>}
-        <Panel s={s} />
-      </section>
-    </div>
+      {cur === 'est' && <Strategies m={model} tech={tech} setTech={setTech} open={open} setOpen={setOpen} />}
+      {cur === 'inv' && <Investment m={model} open={open} setOpen={setOpen} />}
+      {cur === 'tec' && <Techs m={model} pick={pickTech} />}
+      {cur === 'tab' && s && (
+        <div className="tec space-y-3">
+          {tabs.length > 1 && <div className="flex flex-wrap gap-1">{tabs.map((x, i) => <button key={i} onClick={() => setSec(i)} aria-pressed={x === s} className={`cursor-pointer rounded-md px-2.5 py-1.5 text-[13px] ${x === s ? 'bg-[var(--panel-3)] text-[var(--text)]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>{x.kind === 'costos' ? 'Costos' : x.kind === 'justificacion' ? 'Justificación' : x.kind === 'tecnologias' ? 'Tecnologías' : strip(x.title) || 'Detalle'}</button>)}</div>}
+          {s.table && (s.kind === 'costos' ? <Costs table={s.table} /> : <Matrix table={s.table} />)}
+        </div>
+      )}
+      {cur === 'ref' && <div className="tec"><Refs refs={model.refs} /></div>}
+    </section>
   );
 }
