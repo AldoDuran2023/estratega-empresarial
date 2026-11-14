@@ -102,14 +102,14 @@ function Inner({ p }: { p: NonNullable<ReturnType<typeof parsePorter>> }) {
               </div>
             </div>
 
-            <article key={sel} className={`${card} min-w-0 animate-[fadeInSlide_.3s_ease_both] p-4`} style={{ borderTop: `3px solid ${fc.b}` }}>
+            <article key={sel} className={`${card} min-w-0 animate-[fadeInSlide_.3s_ease_both] p-4`}>
               <div className="flex flex-wrap items-center gap-3">
                 <span className="grid size-10 flex-none place-items-center rounded-xl font-[family-name:var(--display)] text-base font-bold text-white" style={{ background: `linear-gradient(135deg, ${fc.a}, ${fc.b})` }}>{f.n}</span>
                 <div className="min-w-0 flex-1"><span className={lbl}>{f.sector || short(f)}</span><h3 className="m-0 font-[family-name:var(--display)] text-base font-bold leading-tight">{f.name}</h3></div>
                 <span className="rounded-full px-2.5 py-1 text-xs font-bold text-white" style={{ background: LV[lvKey(f.level)] }}>{f.level} · {f.pressure}%</span>
               </div>
               <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[var(--panel-3)]" role="progressbar" aria-valuenow={f.pressure} aria-valuemin={0} aria-valuemax={100} aria-label="Nivel de presión"><i className="block h-full rounded-full transition-all duration-500" style={{ width: `${f.pressure}%`, background: `linear-gradient(90deg, ${fc.a}, ${fc.b})` }} /></div>
-              <div className="mt-3 rounded-xl border-l-4 bg-[var(--panel-2)] px-3.5 py-2.5" style={{ borderLeftColor: fc.b }}><span className={lbl}>Implicación estratégica</span><p className="m-0 mt-0.5 text-sm font-medium leading-snug">{f.impl}</p></div>
+              <div className="mt-3 rounded-xl bg-[var(--panel-2)] px-3.5 py-2.5"><span className={lbl}>Implicación estratégica</span><p className="m-0 mt-0.5 text-sm font-medium leading-snug">{f.impl}</p></div>
               <h4 className="mb-1.5 mt-3 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Hallazgos clave · {f.points.length}</h4>
               <ul className="m-0 grid list-none gap-1.5 p-0">{(allPts ? f.points : f.points.slice(0, 2)).map((t, i) => <li key={i} className="flex gap-2 text-[13px] leading-snug"><span className="mt-0.5 flex-none" style={{ color: fc.b }}><Ico d={I.check} size={16} /></span><span><Pt t={t} /></span></li>)}</ul>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">

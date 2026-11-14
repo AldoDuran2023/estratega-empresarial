@@ -51,7 +51,7 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
     const c = Q[q], us = of(q), on = focus === q, off = !!focus && !on;
     return (
       <div key={q} role="button" tabIndex={0} aria-pressed={on} aria-label={`Cuadrante ${c.title}: ${us.length} unidades`} onClick={() => setFocus(on ? '' : q)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setFocus(on ? '' : q))}
-        className={`bcg-in group cursor-pointer rounded-lg bg-[var(--panel)]/95 p-3 outline-none backdrop-blur-sm transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[#0096C7] ${on ? 'z-10 scale-[1.02] shadow-xl' : off ? 'scale-[.98] opacity-40' : dim ? 'opacity-90 hover:opacity-100 hover:shadow-md' : 'shadow-sm hover:shadow-md'}`} style={{ borderTop: `3px solid ${c.color}`, animationDelay: `${i * 90}ms` }}>
+        className={`bcg-in group cursor-pointer rounded-lg bg-[var(--panel)]/95 p-3 outline-none backdrop-blur-sm transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[#0096C7] ${on ? 'z-10 scale-[1.02] shadow-xl' : off ? 'scale-[.98] opacity-40' : dim ? 'opacity-90 hover:opacity-100 hover:shadow-md' : 'shadow-sm hover:shadow-md'}`} style={{ animationDelay: `${i * 90}ms` }}>
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="grid size-8 flex-none place-items-center rounded-lg text-white " style={{ background: c.color }}><Ico d={c.icon} size={16} c="#fff" /></span>
           <b className="flex-1 whitespace-nowrap font-[family-name:var(--display)] text-[15px]">{c.title} <span className="font-semibold text-stone-500">· {us.length}</span></b>

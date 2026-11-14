@@ -100,7 +100,7 @@ export function PestelView({ md }: { md: string }) {
       </header>
 
       {(rest || top.length > 0) && (
-        <section aria-label="Lo más importante" className={`${card} mt-3 grid gap-x-5 gap-y-2 border-l-[3px] border-l-[var(--pc)] px-4 py-3 shadow-sm ${rest ? 'md:grid-cols-2' : ''}`}>
+        <section aria-label="Lo más importante" className={`${card} mt-3 grid gap-x-5 gap-y-2 px-4 py-3 shadow-sm ${rest ? 'md:grid-cols-2' : ''}`}>
           {rest && (
             <div className="min-w-0">
               <h3 className="m-0 text-[11px] font-bold uppercase tracking-wider text-stone-500">Diagnóstico ejecutivo</h3>
@@ -159,7 +159,7 @@ export function PestelView({ md }: { md: string }) {
           </svg>
         </div>
 
-        <section key={dim.key} aria-label={`Dimensión ${dim.label}`} className={`${card} min-w-0 border-t-[3px] border-t-[var(--pc)] p-4 shadow-sm animate-[fadeInSlide_.3s_ease_both]`}>
+        <section key={dim.key} aria-label={`Dimensión ${dim.label}`} className={`${card} min-w-0 p-4 shadow-sm animate-[fadeInSlide_.3s_ease_both]`}>
           <div className="flex flex-wrap items-center gap-3">
             <span className="grid size-10 flex-none place-items-center rounded-xl bg-[var(--pc)]"><Ico d={dim.icon} size={22} c="#fff" /></span>
             <h3 className="m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-lg font-bold text-stone-900">{dim.label} <span className="text-sm font-semibold text-stone-500">· {fs.length} {fs.length === 1 ? 'factor' : 'factores'}</span></h3>

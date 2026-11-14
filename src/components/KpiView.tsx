@@ -83,7 +83,7 @@ function Inner({ kpis }: { kpis: Kpi[] }) {
       {verified > 0 && audit && (
         <div className="rounded-xl bg-[var(--panel-2)] p-3">
           <p className="m-0 text-[13px] text-stone-700"><b>Protocolo de verificación:</b> {verified} de {kpis.length} indicadores usan datos que la dirección debe verificar antes de medirlos.</p>
-          <div className="mt-2 grid gap-2 @2xl:grid-cols-3">{kpis.filter((k) => k.assumption).map((k) => <div key={k.id} className="rounded-lg bg-[var(--panel)] p-2.5 shadow-sm" style={{ borderTop: `3px solid ${color(k)}` }}><b className="font-[family-name:var(--display)] text-[13px]">{k.id} · {k.role}</b><p className="m-0 mt-1 text-xs leading-snug text-stone-600"><b>Fuente:</b> <Tx t={k.source} /></p><p className="m-0 mt-0.5 text-xs leading-snug text-stone-600"><b>Línea base:</b> {k.current}</p></div>)}</div>
+          <div className="mt-2 grid gap-2 @2xl:grid-cols-3">{kpis.filter((k) => k.assumption).map((k) => <div key={k.id} className="rounded-lg bg-[var(--panel)] p-2.5 shadow-sm"><b className="font-[family-name:var(--display)] text-[13px]">{k.id} · {k.role}</b><p className="m-0 mt-1 text-xs leading-snug text-stone-600"><b>Fuente:</b> <Tx t={k.source} /></p><p className="m-0 mt-0.5 text-xs leading-snug text-stone-600"><b>Línea base:</b> {k.current}</p></div>)}</div>
         </div>
       )}
 
@@ -101,15 +101,15 @@ function Inner({ kpis }: { kpis: Kpi[] }) {
         <div className={`${card} overflow-hidden`}><table className="w-full table-fixed border-collapse text-[13px]">
           <thead><tr className="bg-[var(--panel-2)] text-left">{[['KPI y estrategia vital', '28%'], ['Fórmula', '19%'], ['Fuente y frecuencia', '17%'], ['Línea base → meta', '19%'], ['Responsable', '12%'], ['', '5%']].map(([h, w]) => <th key={h || 'x'} style={{ width: w }} className="px-3 py-2 text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">{h}</th>)}</tr></thead>
           <tbody>{rows.map((k) => (
-            <tr key={k.id} className="border-t border-stone-200 align-top hover:bg-[var(--panel-2)]" style={{ borderLeft: `4px solid ${color(k)}` }}>
+            <tr key={k.id} className="border-t border-stone-200 align-top hover:bg-[var(--panel-2)]">
               <td className="px-3 py-2.5">
                 <div className="flex flex-wrap items-center gap-1.5"><span className="rounded px-1.5 py-px font-mono text-[11px] font-bold text-white" style={{ background: color(k) }}>{k.id}</span>{k.fodaCode && <b className="rounded bg-[var(--panel-3)] px-1.5 py-px font-mono text-[11px]">{k.fodaCode}</b>}<span className="rounded-full px-2 py-px text-[11px] font-bold" style={{ background: `${PC[k.persp]}1f`, color: PC[k.persp] }}>{k.persp}</span></div>
                 <b className="mt-1 block leading-snug">{k.name}</b>
-                <span className="mt-0.5 block text-xs leading-snug text-stone-500">{k.strategy}</span>
+                <span className="mt-0.5 line-clamp-2 text-xs leading-snug text-stone-500" title={k.strategy}>{k.strategy}</span>
               </td>
               <td className="px-3 py-2.5"><code className="block rounded-lg bg-[var(--panel-3)] px-2 py-1 font-mono text-xs leading-snug">{k.formula}</code></td>
-              <td className="px-3 py-2.5"><Tx t={k.source} /><p className="m-0 mt-1 text-xs font-bold">{k.freq}</p></td>
-              <td className="px-3 py-2.5"><p className="m-0 mb-1 text-xs leading-snug text-stone-600">{k.current}</p><Bar k={k} /><p className="m-0 mt-1 text-xs font-semibold leading-snug">Meta: {k.goal}</p></td>
+              <td className="px-3 py-2.5"><div className="line-clamp-4"><Tx t={k.source} /></div><p className="m-0 mt-1 text-xs font-bold">{k.freq}</p></td>
+              <td className="px-3 py-2.5"><p className="m-0 mb-1 line-clamp-3 text-xs leading-snug text-stone-600" title={k.current}>{k.current}</p><Bar k={k} /><p className="m-0 mt-1 line-clamp-3 text-xs font-semibold leading-snug" title={k.goal}>Meta: {k.goal}</p></td>
               <td className="px-3 py-2.5 leading-snug">{k.role}</td>
               <td className="px-2 py-2.5 text-right"><button onClick={() => setOpen(k.id)} aria-label={`Analítica de ${k.id}`} title="Analítica y simulación" className="grid size-8 cursor-pointer place-items-center rounded-lg border border-stone-200 hover:bg-[var(--panel-3)]"><Ico d={I.chart} size={16} /></button></td>
             </tr>))}</tbody>
@@ -129,7 +129,7 @@ function Inner({ kpis }: { kpis: Kpi[] }) {
       ) : (
         <ol className="m-0 ml-2 list-none space-y-3 border-l-2 border-stone-300 p-0 pl-6">{[...rows].sort((a, b) => ORDER.indexOf(freqKey(a.freq)) - ORDER.indexOf(freqKey(b.freq))).map((k) => { const fk = freqKey(k.freq), ms = MONTHS[fk] ?? [(k.goalWhen.match(/[A-Za-záéíóú]+/)?.[0] ?? 'Cada período').slice(0, 3).replace(/^./, (x) => x.toUpperCase())]; return (
           <li key={k.id} className="relative"><span className="absolute -left-[2.15rem] top-1 grid size-6 place-items-center rounded-full border-2 border-[var(--panel)] text-[11px] font-black text-white" style={{ background: color(k) }}>{k.id.replace(/\D/g, '') || '·'}</span>
-            <div className={`${card} px-4 py-3`} style={{ borderLeft: `4px solid ${color(k)}` }}>
+            <div className={`${card} px-4 py-3`}>
               <div className="flex flex-wrap items-center gap-2"><h3 className="m-0 font-[family-name:var(--display)] text-base font-bold">Corte {k.freq.toLowerCase()} · {k.id} · {k.name}</h3></div>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">{ms.map((m) => <span key={m} className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: color(k) }}>{m}</span>)}<span className="text-xs text-stone-500">{fk === 'anual' ? 'cada período' : 'de cada año'}</span></div>
               <div className="mt-3 grid gap-2 text-sm @lg:grid-cols-2"><p className="m-0"><b>Responsable:</b> {k.role}</p><p className="m-0"><b>Meta y plazo:</b> {k.goal}</p></div></div></li>); })}</ol>

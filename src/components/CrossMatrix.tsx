@@ -54,7 +54,7 @@ const impactColor = (v?: string) => (/cr[ií]tico/i.test(v ?? '') ? '#DC2626' : 
 function AxisHead({ axis, count, hot }: { axis: 'O' | 'A' | 'F' | 'D'; count: number; hot: string }) {
   const a = AX[axis], on = hot.startsWith(axis);
   return (
-    <div className={`flex items-center gap-2 rounded-xl border border-stone-200 border-l-4 bg-[var(--panel)] px-3 py-1.5 transition-all ${on ? 'shadow-md ring-2' : ''}`} style={{ borderLeftColor: a.color, ['--tw-ring-color' as string]: a.color }}>
+    <div className={`flex items-center gap-2 rounded-xl border border-stone-200 bg-[var(--panel)] px-3 py-1.5 transition-all ${on ? 'shadow-md ring-2' : ''}`} style={{ ['--tw-ring-color' as string]: a.color }}>
       <span className="grid size-6 flex-none place-items-center rounded-full text-xs font-bold text-white" style={{ background: a.color }}>{axis}</span>
       <h4 className="m-0 min-w-0 flex-1 truncate font-[family-name:var(--display)] text-sm font-bold" style={{ color: a.color }}>{a.name}</h4>
       {count > 0 && <span className="rounded-full bg-[var(--panel-2)] px-1.5 text-xs font-bold text-stone-500" title={`${count} factores en la matriz FODA`}>{count}</span>}
@@ -111,7 +111,7 @@ export function CrossMatrix({ cells, swot, active }: { cells: Record<string, str
   const quad = (k: K) => {
     const q = Q[k], on = flt === k, dim = !!flt && !on;
     return (
-      <section key={k} className={`flex min-w-0 flex-col rounded-xl border border-stone-200 border-t-[3px] bg-[var(--panel)] p-3 shadow-sm transition-all duration-300 ${on ? 'ring-2 ring-[#0096C7]' : dim ? 'opacity-35' : ''}`} style={{ borderTopColor: q.color }}>
+      <section key={k} className={`flex min-w-0 flex-col rounded-xl border border-stone-200 bg-[var(--panel)] p-3 shadow-sm transition-all duration-300 ${on ? 'ring-2 ring-[#0096C7]' : dim ? 'opacity-35' : ''}`}>
         <header className="mb-2 flex flex-wrap items-center gap-2">
           <span className="grid size-8 flex-none place-items-center rounded-full" style={{ background: q.tint, color: q.color }}><Ico d={q.icon} size={18} /></span>
           <div className="min-w-0 flex-1">

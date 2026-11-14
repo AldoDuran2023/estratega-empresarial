@@ -212,7 +212,7 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
             const p = selRow.p, [pk, pr] = plazoParts(p.plazo), per = p.periodo.split(/\s*[–—]\s*|\s+-\s+|\s+a\s+/).filter(Boolean), roles = splitRoles(p.responsable), deps = splitDeps(p.dependencia);
             const box = 'rounded-xl bg-[var(--panel)] p-3';
             return (
-              <aside className="space-y-2.5 border-t-4 bg-[var(--panel-2)] p-3 @md:border-l @md:border-l-stone-200" style={{ borderTopColor: selQ?.color }}>
+              <aside className="space-y-2.5 bg-[var(--panel-2)] p-3 @md:border-l @md:border-l-stone-200">
                 <div className="flex flex-wrap items-start gap-3">
                   <span className="rounded-md px-2 py-1 font-mono text-xs font-bold text-white" style={{ background: selQ?.color }}>{fmtId(selRow.v.id)}</span>
                   <div className="min-w-0 flex-[1_1_20rem]"><span className={lbl}>Estrategia · {selQ?.kind}</span><p className="m-0 mt-1 text-sm font-semibold leading-snug">{name(selRow.v.id) || p.estrategia}</p></div>

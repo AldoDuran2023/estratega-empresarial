@@ -91,7 +91,7 @@ function Inner({ cpm }: { cpm: NonNullable<ReturnType<typeof parseCpm>> }) {
 
       <div className="grid grid-cols-2 gap-2 @3xl:grid-cols-4">
         {entities.slice(0, 3).map((e, j) => { const sec = isSector(e), rk = rank(j); const delta = j === 0 ? (others.length ? totals[0] - Math.max(...others.map((k) => totals[k])) : 0) : totals[j] - totals[0]; return (
-          <div key={e} className={`${card} overflow-hidden`} style={{ borderTop: `3px solid ${COLORS[j]}` }}>
+          <div key={e} className={`${card} overflow-hidden`}>
             <div className="px-3 py-2">
               <div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-bold text-stone-600" title={e}>{e}</span><span className="flex-none whitespace-nowrap rounded-full px-1.5 py-px text-[10px] font-bold uppercase tracking-wider" style={{ background: `${COLORS[j]}1f`, color: COLORS[j] }}>{sec ? 'Supuesto' : rk === 1 ? 'Líder' : rk === 2 ? 'Retador' : 'Seguidor'}</span></div>
               <div className="mt-0.5 flex items-baseline gap-2"><b className="font-[family-name:var(--display)] text-2xl leading-none">{f2(totals[j])}</b><span className="text-xs font-semibold text-stone-500">/ {f2(max)}</span><span className="ml-auto text-xs font-bold" style={{ color: delta >= 0 ? '#059669' : '#DC2626' }} title={j === 0 ? 'vs. mejor rival' : `vs. ${entities[0]}`}>{sgn(delta)}</span></div>
@@ -158,11 +158,11 @@ function Inner({ cpm }: { cpm: NonNullable<ReturnType<typeof parseCpm>> }) {
 
       {view === 'read' && (
       <div className="grid gap-3 @3xl:grid-cols-3">
-        <div className={`${card} border-t-[3px] p-3`} style={{ borderTopColor: '#10B981' }}>
+        <div className={`${card} p-3`}>
           <h3 className="m-0 mb-2 font-[family-name:var(--display)] text-base font-bold" style={{ color: '#059669' }}>Ventajas competitivas</h3>
           <ul className="m-0 grid list-none gap-2 p-0">{(read.adv.length ? read.adv.map((t) => ({ t, p: '' })) : factors.map((f, i) => ({ f, i })).filter((x) => status[x.i] === 'ventaja').map((x) => ({ t: x.f.name, p: `+${f2(x.f.weight * (rate(x.f, 0, x.i) - avgOthers(x.f)))} pts` }))).map((x, k) => <li key={k} className="rounded-lg bg-emerald-500/10 px-3 py-2 text-[13px] leading-snug"><Markdown text={x.t} />{x.p && <b className="text-xs text-emerald-700">{x.p}</b>}</li>)}{!read.adv.length && count('ventaja') === 0 && <li className="text-sm text-stone-500">Sin ventajas frente al promedio de rivales.</li>}</ul>
         </div>
-        <div className={`${card} border-t-[3px] p-3`} style={{ borderTopColor: '#DC2626' }}>
+        <div className={`${card} p-3`}>
           <h3 className="m-0 mb-2 font-[family-name:var(--display)] text-base font-bold" style={{ color: '#DC2626' }}>Brechas críticas</h3>
           <ul className="m-0 grid list-none gap-2 p-0">{(read.gap.length ? read.gap.map((t) => ({ t, p: '' })) : gaps.map((g) => ({ t: g.f.name, p: `+${f2(g.pot)} pts potenciales` }))).map((x, k) => <li key={k} className="rounded-lg border-l-4 border-l-[#DC2626] bg-rose-500/10 px-3 py-2 text-[13px] leading-snug"><Markdown text={x.t} />{x.p && <b className="text-xs text-rose-700">{x.p}</b>}</li>)}{!read.gap.length && !gaps.length && <li className="text-sm text-stone-500">Sin brechas frente a los rivales.</li>}</ul>
         </div>

@@ -213,9 +213,8 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
           {run && <button className="btn solid sm" onClick={() => regenerate(chatId, msg.id)}><Icon name="refresh" />Regenerar</button>}
         </div>
       )}
-      <div className="flex-none border-b border-stone-200/90 bg-[var(--bg)] px-[clamp(12px,2vw,28px)] pt-3">
-        <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-stone-500">
-          <span>Sección {idx + 1} de {tabs.length} · <b className="text-stone-800">{cur.label}</b></span>
+      <div className="flex flex-none items-center gap-3 border-b border-stone-200/90 bg-[var(--bg)] px-[clamp(12px,2vw,28px)]">
+        <div className="order-2 flex flex-none items-center gap-2 text-[11px] font-semibold text-stone-500">
           <span className="flex items-center gap-2">
             <ExportMenu groups={[
               { title: 'Esta sección', subtitle: docOf(cur)?.label, items: docOf(cur) ? [
@@ -236,7 +235,7 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
           </span>
           </span>
         </div>
-        <div className="relative flex gap-1.5 overflow-x-auto px-1 pb-3 pt-1.5 [scrollbar-width:none]" style={{ maskImage: fade, WebkitMaskImage: fade }} onScroll={measureEdge} onWheel={(e) => { const b = bar.current; if (b && b.scrollWidth > b.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) b.scrollLeft += e.deltaY; }} role="tablist" aria-label="Secciones del informe" ref={bar}
+        <div className="relative order-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 py-2.5 [scrollbar-width:none]" style={{ maskImage: fade, WebkitMaskImage: fade }} onScroll={measureEdge} onWheel={(e) => { const b = bar.current; if (b && b.scrollWidth > b.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) b.scrollLeft += e.deltaY; }} role="tablist" aria-label="Secciones del informe" ref={bar}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); }
             else if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
@@ -244,15 +243,15 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
             else if (e.key === 'End') { e.preventDefault(); go(tabs.length - 1); }
           }}>
           {tabs.map((t, i) => {
-            const [ico, col] = TAB_UI[t.id] ?? ['file', '#78716c'];
+            const [ico] = TAB_UI[t.id] ?? ['file'];
             const on = i === idx, wait = i >= ready, newGroup = i > 0 && t.group !== tabs[i - 1].group;
             return (
               <div key={t.id} className="flex items-center gap-1.5">
                 {newGroup && <span className="mx-1 h-6 w-px bg-stone-300" aria-hidden="true" title={GROUPS[t.group ?? 2]} />}
                 <button role="tab" id={`tab-${t.id}`} aria-controls="panel-ws" data-tab={t.id} aria-selected={on} tabIndex={on ? 0 : -1} title={`${GROUPS[t.group ?? 2]} · ${t.label}`} onClick={() => setActive(t.id)}
-                  className={`flex flex-none cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] font-bold transition-colors duration-200 ${wait ? 'border-dashed border-stone-300 text-stone-400' : on ? 'border-transparent text-white' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:bg-[var(--panel-2)]'}${animate && i > 0 && i === ready - 1 ? ' animate-pulse' : ''}`}
-                  style={on && !wait ? { background: col } : undefined}>
-                  <span className="[&_svg]:size-4" style={{ color: on && !wait ? '#fff' : wait ? undefined : col }}><Icon name={ico} /></span>{t.label}
+                  className={`flex flex-none cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors duration-200 ${wait ? 'border-dashed border-stone-300 text-stone-400' : on ? 'border-transparent bg-[var(--solid-bg)] text-[var(--solid-ink)]' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:bg-[var(--panel-2)]'}${animate && i > 0 && i === ready - 1 ? ' animate-pulse' : ''}`}
+                  >
+                  <span className="[&_svg]:size-4 opacity-70"><Icon name={ico} /></span>{t.label}
                 </button>
               </div>
             );
@@ -273,11 +272,11 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
             {stepped && steps.metas.length > 1 && (
               <nav className="idx" aria-label="Secciones del análisis">
                 <div className="mb-2 flex items-baseline justify-between gap-2"><b className="!mb-0">En esta sección</b><span className="text-[11px] font-bold text-[var(--faint)]">{steps.shown + 1}/{steps.metas.length}</span></div>
-                <div className="mb-3 h-1 overflow-hidden rounded-full bg-[var(--panel-3)]" aria-hidden="true"><i className="block h-full rounded-full transition-all duration-300" style={{ width: `${((steps.shown + 1) / steps.metas.length) * 100}%`, background: steps.metas[steps.shown]?.color }} /></div>
+                <div className="mb-3 h-1 overflow-hidden rounded-full bg-[var(--panel-3)]" aria-hidden="true"><i className="block h-full rounded-full transition-all duration-300" style={{ width: `${((steps.shown + 1) / steps.metas.length) * 100}%`, background: 'var(--muted)' }} /></div>
                 <ol>{steps.metas.map((m, i) => { const on = i === steps.shown, seen = steps.seen.includes(i); return (
                   <li key={m.key} className={on ? 'on' : ''}>
-                    <button onClick={() => stepStore.go(i)} aria-current={on ? 'step' : undefined} className="flex items-center gap-2.5" style={on ? { borderLeft: `3px solid ${m.color}` } : { borderLeft: '3px solid transparent' }}>
-                      <span className="grid size-5 flex-none place-items-center rounded-full text-[11px] font-black" style={on ? { background: m.color, color: '#fff' } : seen ? { background: 'var(--panel-3)', color: m.color } : { border: '1px dashed var(--faint)', color: 'var(--faint)' }}>{seen && !on ? '✓' : i + 1}</span>
+                    <button onClick={() => stepStore.go(i)} aria-current={on ? 'step' : undefined} className="flex items-center gap-2.5">
+                      <span className="grid size-5 flex-none place-items-center rounded-full text-[11px] font-black" style={on ? { background: 'var(--solid-bg)', color: 'var(--solid-ink)' } : seen ? { background: 'var(--panel-3)', color: 'var(--muted)' } : { border: '1px dashed var(--faint)', color: 'var(--faint)' }}>{seen && !on ? '✓' : i + 1}</span>
                       <span className="min-w-0 flex-1">{m.title}</span>
                     </button>
                   </li>); })}</ol>

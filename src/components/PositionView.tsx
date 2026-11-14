@@ -130,7 +130,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
               <div className="md mt-2 text-sm"><Markdown text={calc} /></div>
             </details>
           )}
-          <div className="rounded-xl border-l-4 bg-[var(--panel-2)] px-3 py-2" style={{ borderLeftColor: q.color }}>
+          <div className="rounded-xl bg-[var(--panel-2)] px-3 py-2">
             <span className={lbl}>Conclusión cuantitativa</span>
             <p className="m-0 mt-1 text-sm leading-snug">{hasAxes ? <>Con un eje interno de <b>{sgn(ix as number)}</b> y uno externo de <b>{sgn(ex as number)}</b>, la empresa se ubica en <b style={{ color: q.color }}>{q.mm} ({k})</b>: {q.kind.toLowerCase()}.</> : <>La empresa se ubica en <b style={{ color: q.color }}>{q.mm} ({k})</b>: {q.kind.toLowerCase()}.</>}</p>
           </div>
@@ -144,7 +144,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
           <span className="flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold" style={{ background: q.tint, color: q.color }}><i className="size-2 animate-pulse rounded-full" style={{ background: q.color }} />Cuadrante: {q.mm} — {q.kind}</span>
         </div>
         {text.trim() && (
-          <div className="rounded-xl border-l-4 bg-[var(--panel-2)] px-3.5 py-2.5" style={{ borderLeftColor: q.color }}>
+          <div className="rounded-xl bg-[var(--panel-2)] px-3.5 py-2.5">
             <div className={`md relative text-[13.5px] leading-relaxed [&_p]:mb-2 [&_p]:max-w-none [&_p:last-child]:mb-0 ${full ? '' : 'max-h-24 overflow-hidden'}`}>
               <Markdown text={text} />
               {!full && text.length > 330 && <span className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[var(--panel-2)] to-transparent" />}
@@ -160,7 +160,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
           {key.length ? (
             <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(15rem, 1fr))' }}>
               {key.map((c, i) => { const r = rankOf(c.id); return (
-                <div key={c.id} className="rounded-lg bg-[var(--panel-2)] px-3 py-2" style={{ borderTop: `3px solid ${i === 0 ? q.color : 'var(--line-strong)'}` }}>
+                <div key={c.id} className="rounded-lg bg-[var(--panel-2)] px-3 py-2">
                   <div className="flex flex-wrap items-center gap-2"><b className="rounded px-1.5 py-0.5 font-mono text-[11px] text-white" style={{ background: q.color }}>{fmtId(c.id)}</b>{i === 0 && <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: q.color }}>Prioritaria</span>}{r && <span className="ml-auto text-[11px] font-bold text-stone-500">#{r.rank} · {r.score} pts</span>}</div>
                   <p className="m-0 mt-1 line-clamp-3 text-[13px] leading-snug">{c.estrategia}</p>
                 </div>); })}

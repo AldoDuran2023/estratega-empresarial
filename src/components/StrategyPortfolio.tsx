@@ -56,10 +56,10 @@ const Medal = ({ n }: { n: number }) => {
 
 
 function StratCard({ c, r, q, onOpen }: { c: StratCat; r?: { pos: number; val: number; score: number; nivel: string }; q: string; onOpen: () => void }) {
-  const k = Q[quadOf(c.id)], [title] = splitTitle(c.estrategia), n = r ? nivStyle(r.nivel) : null;
+  const [title] = splitTitle(c.estrategia), n = r ? nivStyle(r.nivel) : null;
   return (
     <article tabIndex={0} role="button" onClick={onOpen} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())} title="Ver detalle"
-      className="group flex cursor-pointer flex-col gap-1.5 rounded-xl border border-stone-200 border-l-[3px] bg-[var(--panel)] px-3 py-2.5 shadow-sm outline-none transition-all hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#0096C7]" style={{ borderLeftColor: k?.color }}>
+      className="group flex cursor-pointer flex-col gap-1.5 rounded-xl border border-stone-200 bg-[var(--panel)] px-3 py-2.5 shadow-sm outline-none transition-all hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#0096C7]">
       <div className="flex items-center gap-2">
         <IdBadge id={c.id} />
         {r && n && <span className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-px text-[11px] font-bold" style={{ background: n.bg, color: n.c }}><i className={`size-1.5 rounded-full ${n.pulse ? 'animate-pulse' : ''}`} style={{ background: n.c }} />#{r.pos} · {r.nivel}</span>}
@@ -203,7 +203,7 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
                   const [title, desc] = splitTitle(c.estrategia);
                   return (
                     <tr key={c.id} onClick={() => setPrev(c.id)} className="group cursor-pointer border-t border-stone-200 align-top transition-colors hover:bg-[var(--panel-2)]">
-                      <td className="border-l-4 px-3 py-2" style={{ borderLeftColor: Q[quadOf(c.id)]?.color }}><IdBadge id={c.id} /><span className="mt-1.5 block text-xs font-semibold" style={{ color: Q[quadOf(c.id)]?.color }}>{c.tipo || Q[quadOf(c.id)]?.kind}</span></td>
+                      <td className="px-3 py-2"><IdBadge id={c.id} /><span className="mt-1.5 block text-xs font-semibold" style={{ color: Q[quadOf(c.id)]?.color }}>{c.tipo || Q[quadOf(c.id)]?.kind}</span></td>
                       <td className="px-3 py-2"><b className="block font-[family-name:var(--display)] text-sm leading-snug group-hover:text-[#0096C7]"><Hi text={title} q={q} /></b>{desc && <span className="mt-1 block text-sm leading-relaxed text-stone-600"><Hi text={desc} q={q} /></span>}</td>
                       <td className="px-3 py-2"><Comps text={c.comps} /></td>
                       <td className="px-3 py-2 text-right"><span className="inline-grid size-9 place-items-center rounded-lg border border-stone-200 group-hover:bg-[var(--panel-3)]" title="Vista rápida"><Ico d={I.eye} size={18} /></span></td>

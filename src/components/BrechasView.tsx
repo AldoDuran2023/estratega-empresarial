@@ -134,7 +134,7 @@ export function BrechasView({ md, data }: { md: string; data?: BrechasPnt | null
           <h3 className="m-0 mb-2 text-[15px] font-bold">Brechas y plan de cierre <span className="font-normal text-[var(--muted)]">· {r.brechasAlta} alta · {r.brechasMedia} media · {r.brechasBaja} baja</span></h3>
           <div className="grid gap-2.5 md:grid-cols-2">
             {brechas.map((b) => (
-              <article key={b.id + b.lineamiento} className="rounded-2xl bg-[var(--panel-2)] p-3.5" style={{ borderLeft: `4px solid ${MAG_INK[b.magnitud] ?? 'var(--line-strong)'}` }}>
+              <article key={b.id + b.lineamiento} className="rounded-2xl bg-[var(--panel-2)] p-3.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <b className="text-[13px]">{b.id}</b>
                   <Chip ink={MAG_INK[b.magnitud] ?? 'var(--muted)'}>{b.magnitud}</Chip>
