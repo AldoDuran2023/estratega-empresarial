@@ -1,3 +1,4 @@
+import { codeCat } from '../lib/cat';
 import { useMemo, useState } from 'react';
 import { parseInterp } from '../lib/interp';
 import { splitQuadrants } from '../lib/quadrants';
@@ -29,7 +30,7 @@ const short = (t: string) => (t.length > 60 ? `${t.slice(0, 58).replace(/\s+\S*$
 
 /** Negritas del texto original para resaltar los códigos FODA, BCG y Pareto. */
 function Rich({ t }: { t: string }) {
-  return <>{t.split(/(\b(?:[A-Z]{2}\d|BCG|Pareto|MPC|vitales?)\b)/g).map((x, i) => (/^(?:[A-Z]{2}\d|BCG|Pareto|MPC|vitales?)$/.test(x) ? <b key={i}>{x}</b> : <span key={i}>{x}</span>))}</>;
+  return <>{t.split(/(\b(?:[A-Z]{2}\d|BCG|Pareto|MPC|vitales?)\b)/g).map((x, i) => (/^(?:[A-Z]{2}\d|BCG|Pareto|MPC|vitales?)$/.test(x) ? (codeCat(x) ? <span key={i} className="cchip" data-c={codeCat(x)!}>{x}</span> : <b key={i}>{x}</b>) : <span key={i}>{x}</span>))}</>;
 }
 
 export function InterpretView({ md, extra }: { md: string; extra?: string }) {
@@ -95,7 +96,7 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
         <div className={`${card} p-4`}>
           <div className="flex flex-wrap items-start gap-3"><span className="grid size-9 flex-none place-items-center rounded-xl bg-[var(--head-bg)] text-[var(--head-ink)]"><Ico d={I.bulb} size={18} c="var(--head-ink)" /></span>
             <div className="min-w-0 flex-[1_1_20rem]"><h3 className="m-0 font-[family-name:var(--display)] text-base font-bold">Declaración de estrategia general</h3>{p.statementTitle && <span className="mt-1.5 inline-flex items-center gap-2 rounded-full bg-[var(--accent)]/10 px-3 py-1 text-xs font-bold text-[var(--accent)]"><i className="size-2 animate-pulse rounded-full bg-[var(--accent)]" />{p.statementTitle}</span>}</div></div>
-          <div className="mt-2.5 rounded-lg bg-[var(--panel-2)] px-4 py-3 text-sm leading-relaxed"><p className={`m-0 max-w-[75ch] ${more ? '' : 'line-clamp-5'}`}><Rich t={p.statement} /></p>{p.statement.length > 420 && <button type="button" onClick={() => setMore((v) => !v)} className="mt-1.5 cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold underline underline-offset-2">{more ? 'Ver menos' : 'Leer declaración completa'}</button>}</div>{vital.length > 0 && <div className="mt-2.5 flex flex-wrap items-center gap-1.5"><span className={lbl}>Estrategias vitales</span>{vital.map((v) => <span key={v} className="rounded-full bg-[var(--panel-3)] px-2.5 py-1 text-xs font-semibold"><b className="font-mono">{v}</b> · {p.impacts[v]} %</span>)}</div>}
+          <div className="mt-2.5 rounded-lg bg-[var(--panel-2)] px-4 py-3 text-sm leading-relaxed"><p className={`m-0 max-w-[75ch] ${more ? '' : 'line-clamp-5'}`}><Rich t={p.statement} /></p>{p.statement.length > 420 && <button type="button" onClick={() => setMore((v) => !v)} className="mt-1.5 cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold underline underline-offset-2">{more ? 'Ver menos' : 'Leer declaración completa'}</button>}</div>{vital.length > 0 && <div className="mt-2.5 flex flex-wrap items-center gap-1.5"><span className={lbl}>Estrategias vitales</span>{vital.map((v) => <span key={v} className="rounded-full bg-[var(--panel-3)] px-2.5 py-1 text-xs font-semibold"><span className="cchip" data-c={codeCat(v) ?? undefined}>{v}</span> · {p.impacts[v]} %</span>)}</div>}
           {(p.facts.licencia || p.facts.facultades || p.facts.docentes || p.facts.pbi) && <div className="mt-2.5 grid grid-cols-2 gap-2 @3xl:grid-cols-4">{([[I.shield, 'Licencia SUNEDU', p.facts.licencia && `${p.facts.licencia} años`], [I.build, 'Estructura académica', p.facts.facultades && `${p.facts.facultades} facultades`], [I.users, 'Planta docente', p.facts.docentes], [I.trend, 'Entorno regional', p.facts.pbi]] as const).filter((x) => x[2]).map(([ic, l, v]) => <div key={l} className="flex items-center gap-2.5 rounded-xl border border-stone-200 p-3"><span className="text-[var(--accent)]"><Ico d={ic} size={20} /></span><div className="min-w-0"><span className={lbl}>{l}</span><b className="text-sm leading-snug">{v}</b></div></div>)}</div>}
         </div>
       )}
@@ -107,7 +108,7 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
         <div className="mb-1 grid grid-cols-2 gap-3 text-center text-[11px] font-bold uppercase tracking-wider text-stone-500"><span>Oportunidades (+)</span><span>Amenazas (−)</span></div>
         <div className="grid gap-2 @md:grid-cols-2">
           {(['FO', 'FA', 'DO', 'DA'] as K[]).map((k) => { const c = Q[k], on = k === active, dim = !!flt && flt !== k; return (
-            <div key={k} className={`rounded-xl p-3 transition-all duration-300 ${on ? 'border-2 shadow-lg ring-4' : 'border border-stone-200'} ${dim ? 'scale-[.98] opacity-35' : ''}`} style={{ borderColor: on ? c.color : undefined, background: on ? 'var(--panel)' : 'var(--panel-2)', ['--tw-ring-color' as string]: `${c.color}33` }}>
+            <div key={k} className={`rounded-xl p-3 transition-all duration-300 ${on ? 'border-2 shadow-lg ring-4' : 'border border-stone-200'} ${dim ? 'scale-[.98] opacity-35' : ''}`} style={{ borderColor: on ? c.color : undefined, background: on ? 'var(--panel)' : 'var(--panel-2)', ['--tw-ring-color' as string]: `color-mix(in srgb, ${c.color} 20%, transparent)` }}>
               {on && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--accent-ink)]" style={{ background: c.color }}><i className="size-2 animate-pulse rounded-full bg-white" />Posición institucional actual: {c.mm} ({k}) <span className="font-mono normal-case">[X: {sg(pos[1])} · Y: {sg(pos[0])}]</span></div>}
               <div className="flex items-center gap-2"><span className="rounded-md px-2 py-0.5 font-mono text-xs font-bold text-[var(--accent-ink)]" style={{ background: c.color }}>{k}</span><b className="font-[family-name:var(--display)] text-base">{c.mm}</b><span className="ml-auto text-xs font-semibold" style={{ color: c.ink }}>{rows[k]?.tipo || c.kind}</span></div>
               <p className="m-0 mt-1 text-xs leading-snug text-stone-600">{c.desc}</p>

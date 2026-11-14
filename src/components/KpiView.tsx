@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { catTint, catVar, codeCat } from '../lib/cat';
 import { parseKpi, simModel, type Kpi, type Persp } from '../lib/kpi';
 import { download } from '../lib/utils';
 import { Ico } from './PestelView';
@@ -72,7 +73,7 @@ function Inner({ kpis }: { kpis: Kpi[] }) {
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{kpis.length} KPI</span>
-          {persps.map((p) => <span key={p} className="rounded-full px-2.5 py-1 font-bold" style={{ background: `${PC[p]}1f`, color: PC[p] }}>{p}</span>)}
+          {persps.map((p) => <span key={p} className="rounded-full px-2.5 py-1 font-bold" style={{ background: `color-mix(in srgb, ${PC[p]} 12%, transparent)`, color: PC[p] }}>{p}</span>)}
           {verified > 0 && <button onClick={() => setAudit((a) => !a)} aria-expanded={audit} className="cursor-pointer rounded-full bg-[var(--warn)]/15 px-2.5 py-1 font-bold text-[var(--warn)] hover:bg-[var(--warn)]/25">{verified} por verificar {audit ? '▴' : '▾'}</button>}
           <button onClick={() => setOpen(kpis[0].id)} className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--solid-bg)] px-3 py-1 text-[var(--solid-ink)] hover:bg-[var(--solid-hover)]"><Ico d={I.tune} size={14} />Simular</button>
           <div className="relative">
@@ -105,7 +106,7 @@ function Inner({ kpis }: { kpis: Kpi[] }) {
           <tbody>{rows.map((k) => (
             <tr key={k.id} className="border-t border-stone-200 align-top hover:bg-[var(--panel-2)]">
               <td className="px-3 py-2.5">
-                <div className="flex flex-wrap items-center gap-1.5"><span className="rounded px-1.5 py-px font-mono text-[11px] font-bold text-[var(--accent-ink)]" style={{ background: color(k) }}>{k.id}</span>{k.fodaCode && <b className="rounded bg-[var(--panel-3)] px-1.5 py-px font-mono text-[11px]">{k.fodaCode}</b>}<span className="rounded-full px-2 py-px text-[11px] font-bold" style={{ background: `${PC[k.persp]}1f`, color: PC[k.persp] }}>{k.persp}</span></div>
+                <div className="flex flex-wrap items-center gap-1.5"><span className="rounded px-1.5 py-px font-mono text-[11px] font-bold text-[var(--accent-ink)]" style={{ background: color(k) }}>{k.id}</span>{k.fodaCode && <b className="rounded px-1.5 py-px font-mono text-[11px]" style={{ background: catTint(codeCat(k.fodaCode)), color: catVar(codeCat(k.fodaCode)) }}>{k.fodaCode}</b>}<span className="rounded-full px-2 py-px text-[11px] font-bold" style={{ background: `color-mix(in srgb, ${PC[k.persp]} 12%, transparent)`, color: PC[k.persp] }}>{k.persp}</span></div>
                 <b className="mt-1 block leading-snug">{k.name}</b>
                 <span className={`mt-0.5 ${wide.has(k.id) ? '' : 'line-clamp-2'} text-xs leading-snug text-stone-500`} title={k.strategy}>{k.strategy}</span>
               </td>
@@ -145,7 +146,7 @@ function Inner({ kpis }: { kpis: Kpi[] }) {
               <div className="rounded-xl bg-[var(--panel-2)] p-3.5"><span className={lbl}>Auditoría de la fuente</span><p className="m-0 mt-1 text-sm leading-snug"><Tx t={sel.source} /></p><p className="m-0 mt-1 text-xs text-stone-600">{sel.freq} · {sel.role}</p></div></div>
             <div className="mt-4 rounded-xl border border-stone-200 p-4"><span className={lbl}>Fórmula reproducible</span><code className="mt-1 block rounded-lg bg-[var(--panel-3)] px-2.5 py-2 font-mono text-xs">{sel.formula}</code>
               <div className="mt-3 grid gap-3 @sm:grid-cols-2">{m.inputs.map((inp) => <label key={inp.key} className="block text-sm font-semibold">{inp.label}<input type="number" min={0} step="any" value={v[inp.key] ?? ''} onChange={(e) => setVals((s) => ({ ...s, [sel.id]: { ...(s[sel.id] ?? {}), ...(e.target.value === '' ? {} : { [inp.key]: +e.target.value }) } }))} className="mt-1 block w-full rounded-lg border border-stone-300 bg-[var(--panel)] px-3 py-2 text-sm outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/15" placeholder="0" /></label>)}</div>
-              <div className="mt-4 rounded-xl p-3.5" style={{ background: `${c}14` }}>
+              <div className="mt-4 rounded-xl p-3.5" style={{ background: `color-mix(in srgb, ${c} 8%, transparent)` }}>
                 <div className="flex flex-wrap items-end justify-between gap-2"><div><span className={lbl}>Resultado simulado</span><b className="font-[family-name:var(--display)] text-3xl">{r != null ? `${fmt(r)}${m.unit === '%' ? '%' : ''}` : '—'}</b></div><div className="text-right"><span className={lbl}>Meta</span><b className="font-[family-name:var(--display)] text-lg">{sel.goalNum != null ? `${fmt(sel.goalNum)}${sel.goalUnit === '%' ? '%' : ''}` : '—'}</b><span className="block text-xs text-stone-500">{sel.goalWhen}</span></div></div>
                 <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-[var(--panel-3)]"><i className="block h-full rounded-full transition-all duration-500" style={{ width: `${p ?? 0}%`, background: c }} /></div>
                 <p className="m-0 mt-2 text-sm font-semibold" style={{ color: p == null ? undefined : p >= 100 ? 'var(--ok)' : 'var(--warn)' }}>{p == null ? 'Ingresa los valores para calcular el avance.' : p >= 100 ? 'Meta alcanzada en esta simulación.' : `Avance de ${fmt(p)}% hacia la meta.`}</p></div>

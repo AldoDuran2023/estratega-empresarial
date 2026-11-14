@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { catTint, catVar, codeCat } from '../lib/cat';
 import { parseInterp } from '../lib/interp';
 import { parseKpi } from '../lib/kpi';
 import type { Tab } from '../lib/workspace';
@@ -64,7 +65,7 @@ export function ResumenView({ name, tabs, onOpen }: { name: string; tabs: Tab[];
           <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-4">
             {vitals.map(([code, v]) => (
               <li key={code} className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-3">
-                <span className="rounded-md bg-[var(--panel-3)] px-1.5 py-0.5 font-mono text-xs font-bold">{code}</span>
+                <span className="rounded-md px-1.5 py-0.5 font-mono text-xs font-bold" style={{ background: catTint(codeCat(code)), color: catVar(codeCat(code)) }}>{code}</span>
                 <p className="m-0 mt-2 line-clamp-4 text-sm text-[var(--muted)]" title={stratOf(code)}>{stratOf(code)}</p>
                 <b className="mt-2 block font-[family-name:var(--display)] text-xl">{fmt(v)}</b>
                 <span className="text-xs text-[var(--muted)]">del peso Pareto</span>

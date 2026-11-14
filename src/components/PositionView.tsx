@@ -82,8 +82,8 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           <span className="rounded-full px-3 py-1 text-[13px] font-bold" style={{ background: q.tint, color: q.color }}>{q.mm} ({k}) · {q.kind}</span>
-          {ix != null && <span className="rounded-full px-2.5 py-1" style={{ background: `${ix < 0 ? 'var(--danger)' : 'var(--ok)'}1f`, color: ix < 0 ? 'var(--danger)' : 'var(--ok)' }}>Interno {sgn(ix)} · {ix > 0 ? 'favorable' : ix < 0 ? 'desfavorable' : 'neutro'}</span>}
-          {ex != null && <span className="rounded-full px-2.5 py-1" style={{ background: `${ex < 0 ? 'var(--danger)' : 'var(--ok)'}1f`, color: ex < 0 ? 'var(--danger)' : 'var(--ok)' }}>Externo {sgn(ex)} · {ex > 0 ? 'propicio' : ex < 0 ? 'adverso' : 'neutro'}</span>}
+          {ix != null && <span className="rounded-full px-2.5 py-1" style={{ background: `color-mix(in srgb, ${ix < 0 ? 'var(--danger)' : 'var(--ok)'} 12%, transparent)`, color: ix < 0 ? 'var(--danger)' : 'var(--ok)' }}>Interno {sgn(ix)} · {ix > 0 ? 'favorable' : ix < 0 ? 'desfavorable' : 'neutro'}</span>}
+          {ex != null && <span className="rounded-full px-2.5 py-1" style={{ background: `color-mix(in srgb, ${ex < 0 ? 'var(--danger)' : 'var(--ok)'} 12%, transparent)`, color: ex < 0 ? 'var(--danger)' : 'var(--ok)' }}>Externo {sgn(ex)} · {ex > 0 ? 'propicio' : ex < 0 ? 'adverso' : 'neutro'}</span>}
           <button onClick={exportMd} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d={I.dl} size={14} />Exportar</button>
         </div>
       </header>
@@ -98,7 +98,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
           <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[var(--panel-2)]" style={{ backgroundImage: 'linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px)', backgroundSize: '16.666% 16.666%' }}>
             <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-1.5 p-6">
               {(['DO', 'FO', 'DA', 'FA'] as K[]).map((kk) => { const c = Q[kk], on = kk === k; return (
-                <div key={kk} className={`relative flex min-w-0 flex-col justify-start overflow-hidden rounded-xl p-2.5 transition-all sm:p-3 ${on ? 'bg-[var(--panel)] shadow-xl' : 'opacity-55'}`} style={{ border: on ? undefined : `1px dashed ${c.color}55` }}>
+                <div key={kk} className={`relative flex min-w-0 flex-col justify-start overflow-hidden rounded-xl p-2.5 transition-all sm:p-3 ${on ? 'bg-[var(--panel)] shadow-xl' : 'opacity-55'}`} style={{ border: on ? undefined : `1px dashed color-mix(in srgb, ${c.color} 33%, transparent)` }}>
                   {on && <span className="absolute inset-x-0 top-0 h-1" style={{ background: c.color }} />}
                   <div className="flex flex-wrap items-center gap-1.5"><span className="grid size-6 flex-none place-items-center rounded-full text-[11px] font-bold text-[var(--accent-ink)]" style={{ background: c.color }}>{kk}</span><b className="font-[family-name:var(--display)] text-[11px] leading-tight sm:text-xs" style={{ color: c.color }}>{c.mm}</b></div>
                   <span className="mt-1 text-[11px] font-semibold text-stone-600 sm:text-xs">{c.kind}</span>

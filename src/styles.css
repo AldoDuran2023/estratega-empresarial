@@ -1411,3 +1411,10 @@ button:active:not(:disabled) { transform: scale(.97); }
 .doc-foot { border-top-color: var(--line); }
 
 .doc-sec.exec .doc-body { font-size: 16px; }
+
+/* ---------- códigos de estrategia coloreados por cuadrante (FO1, D2…) ---------- */
+.cchip { display: inline-block; padding: 0 5px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em; font-weight: 700; font-style: normal; white-space: nowrap; color: var(--cc); background: color-mix(in srgb, var(--cc) 16%, transparent); }
+.cchip[data-c="green"] { --cc: var(--c-green); }
+.cchip[data-c="blue"] { --cc: var(--c-blue); }
+.cchip[data-c="amber"] { --cc: var(--c-amber); }
+.cchip[data-c="red"] { --cc: var(--c-red); }
