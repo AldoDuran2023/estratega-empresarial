@@ -2,24 +2,24 @@
 name: Estratega Empresarial
 description: Cuaderno de análisis estratégico en español, sobrio y metódico, con tema claro y oscuro.
 colors:
-  accent-light: "#0096c7"
-  accent-dark: "#38bdf8"
-  ink-light: "#0f172a"
-  ink-dark: "#f1f5f9"
-  muted-light: "#475569"
-  muted-dark: "#94a3b8"
-  canvas-light: "#f8fafc"
+  accent-light: "#8f6300"
+  accent-dark: "#d9b872"
+  ink-light: "#1c1b18"
+  ink-dark: "#f3f2ee"
+  muted-light: "#55534c"
+  muted-dark: "#aeaca4"
+  canvas-light: "#f7f6f2"
   panel-light: "#ffffff"
-  panel-2-light: "#f1f5f9"
-  panel-3-light: "#e2e8f0"
-  line-light: "#e2e8f0"
-  line-strong-light: "#cbd5e1"
-  canvas-dark: "#0b1120"
-  panel-dark: "#111a2e"
-  panel-2-dark: "#162036"
-  panel-3-dark: "#1c2842"
-  line-dark: "#1f2b45"
-  line-strong-dark: "#33466b"
+  panel-2-light: "#f3f2ee"
+  panel-3-light: "#e8e6df"
+  line-light: "#e8e6df"
+  line-strong-light: "#cdcabf"
+  canvas-dark: "#141413"
+  panel-dark: "#1b1b1a"
+  panel-2-dark: "#232321"
+  panel-3-dark: "#2b2b29"
+  line-dark: "#2e2e2b"
+  line-strong-dark: "#4a4944"
   ok-light: "#059669"
   ok-dark: "#34d399"
   warn-light: "#d97706"
@@ -105,11 +105,11 @@ components:
 
 Una herramienta de trabajo para leer, auditar y entregar análisis estratégicos largos. Las superficies son planas y tonales, los bordes finos, y el contenido (cifras, citas, estrategias) va al frente. Nada decora: cada elemento ayuda a ubicarse, comparar o decidir. Sirve a dos lectores a la vez: el analista que revisa el detalle y la dirección que necesita el mensaje en segundos, por eso el resumen va primero y el detalle se pliega.
 
-El sistema es monocromático (grises azulados) con un único acento celeste. El color aparece solo como estado (ok, advertencia, peligro) o como el acento de la acción activa. Funciona en tema claro y oscuro con la misma jerarquía, y es plenamente usable en móvil.
+El sistema es monocromático (grises cálidos (grafito y hueso)) con un único acento arena. El color aparece solo como estado (ok, advertencia, peligro) o como el acento de la acción activa. Funciona en tema claro y oscuro con la misma jerarquía, y es plenamente usable en móvil.
 
 **Key Characteristics:**
 - Superficies planas por capas tonales; borde de 1px en lugar de sombra.
-- Un acento celeste; el color semántico solo para estados.
+- Un acento arena; el color semántico solo para estados.
 - Titulares con Space Grotesk, texto de lectura con Plus Jakarta Sans.
 - Navegación por pestañas en píldora; la activa va en tinta sólida.
 - Información progresiva: resumen, luego detalle plegable.
@@ -117,17 +117,17 @@ El sistema es monocromático (grises azulados) con un único acento celeste. El 
 
 ## Colors
 
-Paleta monocromática de grises azulados con un acento celeste; el tema oscuro vive en `:root` y el claro en `[data-theme="light"]`.
+Paleta monocromática de grises cálidos (grafito y hueso) con un acento arena; el tema oscuro vive en `:root` y el claro en `[data-theme="light"]`.
 
 ### Primary
-- **Celeste de acción** (#0096c7 claro / #38bdf8 oscuro): selección activa, anillos de foco, datos graficados (radar, barras), íconos de tarjeta.
+- **Acento arena** (#8f6300 claro / #d9b872 oscuro): selección activa, anillos de foco, datos graficados (radar, barras), íconos de tarjeta.
 
 ### Neutral
-- **Tinta pizarra** (#0f172a claro / #f1f5f9 oscuro): texto principal y fondo del botón sólido y de la pestaña activa.
-- **Gris acero** (#475569 / #94a3b8): texto secundario y etiquetas.
-- **Lienzo** (#f8fafc / #0b1120): fondo de la app.
-- **Panel** (#ffffff / #111a2e), **Panel 2** (#f1f5f9 / #162036), **Panel 3** (#e2e8f0 / #1c2842): tres capas tonales para tarjeta, bloque interno y chip.
-- **Línea** (#e2e8f0 / #1f2b45) y **Línea fuerte** (#cbd5e1 / #33466b): bordes de tarjeta y de control.
+- **Tinta grafito** (#1c1b18 claro / #f3f2ee oscuro): texto principal y fondo del botón sólido y de la pestaña activa.
+- **Gris acero** (#55534c / #aeaca4): texto secundario y etiquetas.
+- **Lienzo** (#f7f6f2 / #141413): fondo de la app.
+- **Panel** (#ffffff / #1b1b1a), **Panel 2** (#f3f2ee / #232321), **Panel 3** (#e8e6df / #2b2b29): tres capas tonales para tarjeta, bloque interno y chip.
+- **Línea** (#e8e6df / #2e2e2b) y **Línea fuerte** (#cdcabf / #4a4944): bordes de tarjeta y de control.
 
 ### Estados
 - **Ok** (#059669 / #34d399), **Advertencia** (#d97706 / #fbbf24), **Peligro** (#dc2626 / #f87171): solo para niveles y estados (Alto/Medio/Bajo, magnitud de brecha, errores).
@@ -164,8 +164,8 @@ App de dos zonas: barra lateral de historial de 280px y panel de análisis. Dent
 Plano por defecto: la profundidad la dan las capas tonales (panel, panel-2, panel-3) y el borde de 1px, no la sombra. Las sombras son suaves y aparecen solo como respuesta a estado o sobre capas flotantes.
 
 ### Shadow Vocabulary
-- **Sutil** (`0 1px 3px rgba(15,23,42,.06)` claro / `0 1px 2px rgba(0,0,0,.5)` oscuro): tarjetas elevadas y pestaña seleccionada en un grupo segmentado.
-- **Flotante** (`0 10px 25px -5px rgba(15,23,42,.1), 0 8px 10px -6px rgba(15,23,42,.05)` claro / `0 14px 36px rgba(0,0,0,.7)` oscuro): diálogos, menús y exportación.
+- **Sutil** (`0 1px 3px rgba(28,27,24,.06)` claro / `0 1px 2px rgba(0,0,0,.5)` oscuro): tarjetas elevadas y pestaña seleccionada en un grupo segmentado.
+- **Flotante** (`0 10px 25px -5px rgba(28,27,24,.1), 0 8px 10px -6px rgba(28,27,24,.05)` claro / `0 14px 36px rgba(0,0,0,.7)` oscuro): diálogos, menús y exportación.
 
 ### Named Rules
 **The Flat-By-Default Rule.** Una superficie en reposo es plana con borde. La sombra la merece solo lo que flota o responde al cursor.
@@ -178,7 +178,7 @@ Esquinas de 8px en controles pequeños, 16px en tarjetas y bloques, 24px en el c
 
 ### Buttons
 - **Shape:** píldora (9999px) en barras y acciones; 8–12px en botones de ícono.
-- **Sólido:** tinta pizarra sobre claro (celeste en tema oscuro), texto invertido; relleno ~6px 14px.
+- **Sólido:** tinta pizarra sobre claro (arena en tema oscuro), texto invertido; relleno ~6px 14px.
 - **Ghost:** panel con borde `--line-strong`; hover con `--hover`.
 - **Foco:** anillo de 2px en acento con separación de 2px, siempre visible.
 

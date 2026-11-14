@@ -46,37 +46,37 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #f8fafc;
+  --bg: #f7f6f2;
   --panel: #ffffff;
-  --panel-2: #f1f5f9;
-  --panel-3: #e2e8f0;
-  --hover: #e2e8f0;
-  --hover-2: #cbd5e1;
-  --stripe: #f8fafc;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --text: #0f172a;
-  --muted: #475569;
-  --faint: #64748b;
-  --accent: #0096c7;
+  --panel-2: #f1f0eb;
+  --panel-3: #e8e6df;
+  --hover: #e8e6df;
+  --hover-2: #d9d6cd;
+  --stripe: #f7f6f2;
+  --line: #e5e3dc;
+  --line-strong: #cdcabf;
+  --text: #1c1b18;
+  --muted: #55534c;
+  --faint: #6b6962;
+  --accent: #8f6300;
   --accent-ink: #ffffff;
   --ok: #059669;
   --ok-ink: #ffffff;
   --warn: #d97706;
   --danger: #dc2626;
-  --user: #e0f2fe;
+  --user: #f0e8d2;
   --err-bg: #fef2f2;
   --err-line: #fecaca;
   --err-text: #991b1b;
-  --solid-bg: #0f172a;
+  --solid-bg: #1c1b18;
   --solid-ink: #ffffff;
-  --solid-hover: #1e293b;
-  --head-bg: #0f172a;
+  --solid-hover: #36352f;
+  --head-bg: #1c1b18;
   --head-ink: #ffffff;
-  --switch-off: #cbd5e1;
-  --scrim: rgba(15, 23, 42, .45);
-  --shadow: 0 10px 25px -5px rgba(15, 23, 42, .1), 0 8px 10px -6px rgba(15, 23, 42, .05);
-  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, .06);
+  --switch-off: #cdcabf;
+  --scrim: rgba(28, 27, 24, .45);
+  --shadow: 0 10px 25px -5px rgba(28, 27, 24, .1), 0 8px 10px -6px rgba(28, 27, 24, .05);
+  --shadow-sm: 0 1px 3px 0 rgba(28, 27, 24, .06);
   --dot-1: #3f3f46;
   --dot-2: #18181b;
   --dot-3: #000000;
@@ -1033,7 +1033,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 .cards .card > span { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 12%, var(--panel-3)); transition: background .2s, color .2s, transform .2s; }
 .cards .card { grid-template-columns: 40px 1fr; column-gap: 14px; }
 .cards .card:hover > span { background: var(--accent); color: var(--accent-ink); transform: rotate(-6deg) scale(1.06); }
-.cards .card:hover { border-color: var(--accent); box-shadow: 0 10px 24px rgba(15, 23, 42, .1); }
+.cards .card:hover { border-color: var(--accent); box-shadow: 0 10px 24px rgba(28, 27, 24, .1); }
 .cards .card .go { position: absolute; right: 14px; top: 14px; opacity: 0; transform: translate(-4px, 4px) rotate(45deg); transition: opacity .2s, transform .2s; color: var(--accent); }
 .cards .card:hover .go, .cards .card:focus-visible .go { opacity: 1; transform: translate(0, 0) rotate(45deg); }
 .recent { margin-top: 26px; text-align: left; animation: rise .5s ease backwards; animation-delay: .45s; }

@@ -4,10 +4,10 @@
   "title": "Design System: Estratega Empresarial",
   "extensions": {
     "colorMeta": {
-      "accent-light": { "role": "primary", "displayName": "Celeste de acción (claro)", "canonical": "#0096c7", "tonalRamp": ["#023e54", "#045c7c", "#067aa3", "#0096c7", "#33add3", "#66c4df", "#a3dcee", "#dff3f9"] },
-      "accent-dark": { "role": "primary", "displayName": "Celeste de acción (oscuro)", "canonical": "#38bdf8", "tonalRamp": ["#0c3a52", "#0f5a7e", "#1a7bab", "#2a9fd6", "#38bdf8", "#7dd3fc", "#b9e8fd", "#e6f6fe"] },
-      "ink-light": { "role": "neutral", "displayName": "Tinta pizarra", "canonical": "#0f172a", "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0"] },
-      "canvas-light": { "role": "neutral", "displayName": "Lienzo", "canonical": "#f8fafc", "tonalRamp": ["#e2e8f0", "#e8edf3", "#eef2f6", "#f1f5f9", "#f4f7fa", "#f8fafc", "#fbfcfd", "#ffffff"] },
+      "accent-light": { "role": "primary", "displayName": "Acento arena (claro)", "canonical": "#8f6300", "tonalRamp": ["#023e54", "#045c7c", "#067aa3", "#8f6300", "#33add3", "#66c4df", "#a3dcee", "#dff3f9"] },
+      "accent-dark": { "role": "primary", "displayName": "Acento arena (oscuro)", "canonical": "#d9b872", "tonalRamp": ["#0c3a52", "#0f5a7e", "#1a7bab", "#2a9fd6", "#d9b872", "#7dd3fc", "#b9e8fd", "#e6f6fe"] },
+      "ink-light": { "role": "neutral", "displayName": "Tinta grafito", "canonical": "#1c1b18", "tonalRamp": ["#1c1b18", "#36352f", "#334155", "#55534c", "#64748b", "#aeaca4", "#cdcabf", "#e8e6df"] },
+      "canvas-light": { "role": "neutral", "displayName": "Lienzo", "canonical": "#f7f6f2", "tonalRamp": ["#e8e6df", "#e8edf3", "#eef2f6", "#f3f2ee", "#f4f7fa", "#f7f6f2", "#fbfcfd", "#ffffff"] },
       "danger-light": { "role": "semantic", "displayName": "Peligro", "canonical": "#dc2626", "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fee2e2"] }
     },
     "typographyMeta": {
@@ -18,8 +18,8 @@
       "mono": { "displayName": "Mono", "purpose": "Códigos de estrategia, fórmulas y cálculos." }
     },
     "shadows": [
-      { "name": "subtle", "value": "0 1px 3px 0 rgba(15, 23, 42, .06)", "purpose": "Tarjeta elevada y opción activa en grupos segmentados." },
-      { "name": "floating", "value": "0 10px 25px -5px rgba(15, 23, 42, .1), 0 8px 10px -6px rgba(15, 23, 42, .05)", "purpose": "Diálogos, menús y exportación." }
+      { "name": "subtle", "value": "0 1px 3px 0 rgba(28, 27, 24, .06)", "purpose": "Tarjeta elevada y opción activa en grupos segmentados." },
+      { "name": "floating", "value": "0 10px 25px -5px rgba(28, 27, 24, .1), 0 8px 10px -6px rgba(28, 27, 24, .05)", "purpose": "Diálogos, menús y exportación." }
     ],
     "motion": [
       { "name": "ui-fast", "value": ".15s", "purpose": "Hover y cambio de color en botones, píldoras y filas." },
@@ -38,7 +38,7 @@
       "refersTo": "button-solid",
       "description": "Acción principal (Exportar, Simulador).",
       "html": "<button class=\"ds-btn-solid\">Exportar</button>",
-      "css": ".ds-btn-solid { background: #0f172a; color: #fff; border: 0; border-radius: 9999px; padding: 6px 14px; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; transition: background .15s; } .ds-btn-solid:hover { background: #1e293b; } .ds-btn-solid:focus-visible { outline: 2px solid #0096c7; outline-offset: 2px; }"
+      "css": ".ds-btn-solid { background: #1c1b18; color: #fff; border: 0; border-radius: 9999px; padding: 6px 14px; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; transition: background .15s; } .ds-btn-solid:hover { background: #36352f; } .ds-btn-solid:focus-visible { outline: 2px solid #8f6300; outline-offset: 2px; }"
     },
     {
       "name": "Botón ghost",
@@ -46,7 +46,7 @@
       "refersTo": "button-ghost",
       "description": "Acción secundaria con borde fino.",
       "html": "<button class=\"ds-btn-ghost\">Regenerar</button>",
-      "css": ".ds-btn-ghost { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 9999px; padding: 6px 14px; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; transition: background .15s; } .ds-btn-ghost:hover { background: #e2e8f0; } .ds-btn-ghost:focus-visible { outline: 2px solid #0096c7; outline-offset: 2px; }"
+      "css": ".ds-btn-ghost { background: #fff; color: #1c1b18; border: 1px solid #cdcabf; border-radius: 9999px; padding: 6px 14px; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; transition: background .15s; } .ds-btn-ghost:hover { background: #e8e6df; } .ds-btn-ghost:focus-visible { outline: 2px solid #8f6300; outline-offset: 2px; }"
     },
     {
       "name": "Pestaña de sección",
@@ -54,7 +54,7 @@
       "refersTo": "tab-pill",
       "description": "Navegación principal del informe; la activa va en tinta sólida.",
       "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\">FODA</button><button class=\"ds-tab ds-tab-on\">Brechas PNTD</button><button class=\"ds-tab\">Fuentes</button></div>",
-      "css": ".ds-tabs { display: flex; gap: 6px; } .ds-tab { background: #fff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 9999px; padding: 6px 12px; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; transition: background .15s; } .ds-tab:hover { background: #f1f5f9; } .ds-tab-on { background: #0f172a; color: #fff; border-color: transparent; } .ds-tab:focus-visible { outline: 2px solid #0096c7; outline-offset: 2px; }"
+      "css": ".ds-tabs { display: flex; gap: 6px; } .ds-tab { background: #fff; color: #1c1b18; border: 1px solid #e8e6df; border-radius: 9999px; padding: 6px 12px; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; transition: background .15s; } .ds-tab:hover { background: #f3f2ee; } .ds-tab-on { background: #1c1b18; color: #fff; border-color: transparent; } .ds-tab:focus-visible { outline: 2px solid #8f6300; outline-offset: 2px; }"
     },
     {
       "name": "Pestañas segmentadas",
@@ -62,7 +62,7 @@
       "refersTo": "tab-pill",
       "description": "Vistas internas de una sección (Resumen, Objetivos, Brechas y plan).",
       "html": "<div class=\"ds-seg\"><button class=\"ds-seg-b ds-seg-on\">Resumen</button><button class=\"ds-seg-b\">Objetivos</button><button class=\"ds-seg-b\">Brechas y plan</button></div>",
-      "css": ".ds-seg { display: inline-flex; gap: 2px; background: #e2e8f0; border-radius: 12px; padding: 2px; } .ds-seg-b { background: transparent; color: #475569; border: 0; border-radius: 10px; padding: 6px 12px; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; } .ds-seg-b:hover { color: #0f172a; } .ds-seg-on { background: #fff; color: #0f172a; box-shadow: 0 1px 3px 0 rgba(15, 23, 42, .06); } .ds-seg-b:focus-visible { outline: 2px solid #0096c7; outline-offset: 2px; }"
+      "css": ".ds-seg { display: inline-flex; gap: 2px; background: #e8e6df; border-radius: 12px; padding: 2px; } .ds-seg-b { background: transparent; color: #55534c; border: 0; border-radius: 10px; padding: 6px 12px; font: 600 13px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; } .ds-seg-b:hover { color: #1c1b18; } .ds-seg-on { background: #fff; color: #1c1b18; box-shadow: 0 1px 3px 0 rgba(28, 27, 24, .06); } .ds-seg-b:focus-visible { outline: 2px solid #8f6300; outline-offset: 2px; }"
     },
     {
       "name": "Tarjeta de brecha",
@@ -70,7 +70,7 @@
       "refersTo": "card",
       "description": "Contenedor plano con borde fino, ficha de estado y bloque interno de plan.",
       "html": "<article class=\"ds-card\"><div class=\"ds-row\"><b>B1</b><span class=\"ds-chip\"><i></i>Alta</span></div><p>No hay evidencia documentada de gestión de riesgos digitales.</p><div class=\"ds-plan\"><span>PLAN DE CIERRE</span>Revisar la seguridad del canal de venta.</div></article>",
-      "css": ".ds-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px; color: #0f172a; font: 13px/1.5 'Plus Jakarta Sans', system-ui, sans-serif; max-width: 360px; } .ds-row { display: flex; align-items: center; gap: 8px; } .ds-card p { margin: 6px 0; } .ds-chip { display: inline-flex; align-items: center; gap: 6px; background: #e2e8f0; color: #dc2626; border-radius: 9999px; padding: 4px 10px; font-size: 11px; font-weight: 600; } .ds-chip i { width: 6px; height: 6px; border-radius: 50%; background: #dc2626; } .ds-plan { background: #f1f5f9; border-radius: 8px; padding: 8px 12px; font-size: 12px; } .ds-plan span { display: block; font: 700 10.5px 'Space Grotesk', sans-serif; letter-spacing: .08em; color: #475569; }"
+      "css": ".ds-card { background: #fff; border: 1px solid #e8e6df; border-radius: 16px; padding: 14px; color: #1c1b18; font: 13px/1.5 'Plus Jakarta Sans', system-ui, sans-serif; max-width: 360px; } .ds-row { display: flex; align-items: center; gap: 8px; } .ds-card p { margin: 6px 0; } .ds-chip { display: inline-flex; align-items: center; gap: 6px; background: #e8e6df; color: #dc2626; border-radius: 9999px; padding: 4px 10px; font-size: 11px; font-weight: 600; } .ds-chip i { width: 6px; height: 6px; border-radius: 50%; background: #dc2626; } .ds-plan { background: #f3f2ee; border-radius: 8px; padding: 8px 12px; font-size: 12px; } .ds-plan span { display: block; font: 700 10.5px 'Space Grotesk', sans-serif; letter-spacing: .08em; color: #55534c; }"
     }
   ],
   "narrative": {
@@ -78,7 +78,7 @@
     "overview": "Una herramienta de trabajo para leer, auditar y entregar análisis estratégicos largos. Las superficies son planas y tonales, los bordes finos, y el contenido (cifras, citas, estrategias) va al frente. Nada decora: cada elemento ayuda a ubicarse, comparar o decidir. Sirve a dos lectores a la vez: el analista que revisa el detalle y la dirección que necesita el mensaje en segundos, por eso el resumen va primero y el detalle se pliega.",
     "keyCharacteristics": [
       "Superficies planas por capas tonales; borde de 1px en lugar de sombra.",
-      "Un acento celeste; el color semántico solo para estados.",
+      "Un acento arena; el color semántico solo para estados.",
       "Titulares con Space Grotesk, texto de lectura con Plus Jakarta Sans.",
       "Navegación por pestañas en píldora; la activa va en tinta sólida.",
       "Información progresiva: resumen, luego detalle plegable.",
