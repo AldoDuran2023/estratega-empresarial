@@ -4,8 +4,8 @@ import { Ico } from './PestelView';
 import { ReportBody } from './ReportBody';
 
 const FC: Record<string, { a: string; b: string; short: string }> = {
-  rivalidad: { a: 'var(--accent)', b: 'var(--accent)', short: 'Rivalidad' }, entrantes: { a: 'var(--accent)', b: 'var(--accent)', short: 'Nuevos entrantes' },
-  proveedores: { a: 'var(--accent)', b: 'var(--accent)', short: 'Proveedores' }, clientes: { a: 'var(--accent)', b: 'var(--accent)', short: 'Clientes' }, sustitutos: { a: 'var(--accent)', b: 'var(--accent)', short: 'Sustitutos' },
+  rivalidad: { a: 'var(--c-blue)', b: 'var(--c-blue)', short: 'Rivalidad' }, entrantes: { a: 'var(--c-green)', b: 'var(--c-green)', short: 'Nuevos entrantes' },
+  proveedores: { a: 'var(--c-amber)', b: 'var(--c-amber)', short: 'Proveedores' }, clientes: { a: 'var(--c-violet)', b: 'var(--c-violet)', short: 'Clientes' }, sustitutos: { a: 'var(--c-red)', b: 'var(--c-red)', short: 'Sustitutos' },
 };
 const FALLBACK = [FC.rivalidad, FC.entrantes, FC.proveedores, FC.clientes, FC.sustitutos];
 const LV: Record<string, string> = { alto: 'var(--danger)', 'medio-alto': 'var(--warn)', medio: 'var(--warn)', 'medio-bajo': 'var(--ok)', bajo: 'var(--ok)' };

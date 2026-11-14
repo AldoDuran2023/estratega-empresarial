@@ -20,9 +20,9 @@ const bad = (v: string) => /^(no habido|no hallado|baja|suspendido|inactivo)/i.t
 
 type Part = { key: 'vision' | 'mision' | 'valores'; title: string; color: string; tint: string; icon: string; md: string };
 const META = {
-  vision: { title: 'Visión', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', icon: IC.eye },
-  mision: { title: 'Misión', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', icon: IC.flag },
-  valores: { title: 'Valores', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', icon: IC.heart },
+  vision: { title: 'Visión', color: 'var(--c-blue)', tint: 'color-mix(in srgb, var(--c-blue) 10%, transparent)', icon: IC.eye },
+  mision: { title: 'Misión', color: 'var(--c-green)', tint: 'color-mix(in srgb, var(--c-green) 10%, transparent)', icon: IC.flag },
+  valores: { title: 'Valores', color: 'var(--c-amber)', tint: 'color-mix(in srgb, var(--c-amber) 10%, transparent)', icon: IC.heart },
 };
 
 /** Divide «Misión, visión y valores» en sus tres bloques; si el formato no se reconoce devuelve null y se muestra el Markdown tal cual. */

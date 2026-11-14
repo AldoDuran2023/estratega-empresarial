@@ -6,12 +6,12 @@ type Factor = { id: string; dim: string; factor: string; dato: string; oa: strin
 type Dim = { key: string; label: string; short: string; color: string; light: string; dark: string; icon: string };
 
 const DIMS: Dim[] = [
-  { key: 'pol', label: 'Político', short: 'POLÍTICO', color: 'var(--accent)', light: 'color-mix(in srgb, var(--accent) 10%, transparent)', dark: 'var(--accent)', icon: 'M4 21h16M5 21V10l7-5 7 5v11M9 21v-6h6v6' },
-  { key: 'eco', label: 'Económico', short: 'ECONÓMICO', color: 'var(--accent)', light: 'color-mix(in srgb, var(--accent) 10%, transparent)', dark: 'var(--accent)', icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
-  { key: 'soc', label: 'Social', short: 'SOCIAL', color: 'var(--accent)', light: 'color-mix(in srgb, var(--accent) 10%, transparent)', dark: 'var(--accent)', icon: 'M16 20v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M10 10a3 3 0 100-6 3 3 0 000 6M20 20v-2a3 3 0 00-2-2.8M16 4.2a3 3 0 010 5.6' },
-  { key: 'tec', label: 'Tecnológico', short: 'TECNOLÓGICO', color: 'var(--accent)', light: 'color-mix(in srgb, var(--accent) 10%, transparent)', dark: 'var(--accent)', icon: 'M9 3v2M15 3v2M9 19v2M15 19v2M3 9h2M3 15h2M19 9h2M19 15h2M7 5h10v14H7zM10 9h4v6h-4z' },
-  { key: 'eclg', label: 'Ecológico', short: 'ECOLÓGICO', color: 'var(--accent)', light: 'color-mix(in srgb, var(--accent) 10%, transparent)', dark: 'var(--accent)', icon: 'M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7' },
-  { key: 'leg', label: 'Legal', short: 'LEGAL', color: 'var(--accent)', light: 'color-mix(in srgb, var(--accent) 10%, transparent)', dark: 'var(--accent)', icon: 'M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0zM8 21h8' },
+  { key: 'pol', label: 'Político', short: 'POLÍTICO', color: 'var(--c-blue)', light: 'color-mix(in srgb, var(--c-blue) 10%, transparent)', dark: 'var(--c-blue)', icon: 'M4 21h16M5 21V10l7-5 7 5v11M9 21v-6h6v6' },
+  { key: 'eco', label: 'Económico', short: 'ECONÓMICO', color: 'var(--c-green)', light: 'color-mix(in srgb, var(--c-green) 10%, transparent)', dark: 'var(--c-green)', icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
+  { key: 'soc', label: 'Social', short: 'SOCIAL', color: 'var(--c-amber)', light: 'color-mix(in srgb, var(--c-amber) 10%, transparent)', dark: 'var(--c-amber)', icon: 'M16 20v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M10 10a3 3 0 100-6 3 3 0 000 6M20 20v-2a3 3 0 00-2-2.8M16 4.2a3 3 0 010 5.6' },
+  { key: 'tec', label: 'Tecnológico', short: 'TECNOLÓGICO', color: 'var(--c-violet)', light: 'color-mix(in srgb, var(--c-violet) 10%, transparent)', dark: 'var(--c-violet)', icon: 'M9 3v2M15 3v2M9 19v2M15 19v2M3 9h2M3 15h2M19 9h2M19 15h2M7 5h10v14H7zM10 9h4v6h-4z' },
+  { key: 'eclg', label: 'Ecológico', short: 'ECOLÓGICO', color: 'var(--c-teal)', light: 'color-mix(in srgb, var(--c-teal) 10%, transparent)', dark: 'var(--c-teal)', icon: 'M5 19c0-9 6-14 15-14 0 9-5 15-14 15M5 19l7-7' },
+  { key: 'leg', label: 'Legal', short: 'LEGAL', color: 'var(--c-red)', light: 'color-mix(in srgb, var(--c-red) 10%, transparent)', dark: 'var(--c-red)', icon: 'M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0zM8 21h8' },
 ];
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

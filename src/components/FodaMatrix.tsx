@@ -9,6 +9,9 @@ export function cellMd(raw: string): string {
 
 type Q = { k: 'D' | 'A' | 'F' | 'O'; title: string; tag: string; icon: string };
 /* Orden de la matriz: D arriba-izquierda, A arriba-derecha, F abajo-izquierda, O abajo-derecha. El cuadrante se dice con su letra y su título, no con color. */
+/** Color de cada cuadrante: permite reconocer F, O, D y A de un vistazo (también en las demás secciones). */
+const CQ: Record<Q['k'], string> = { F: 'var(--c-green)', O: 'var(--c-blue)', D: 'var(--c-amber)', A: 'var(--c-red)' };
+const tint = (c: string, n = 16) => `color-mix(in srgb, ${c} ${n}%, transparent)`;
 const QS: Q[] = [
   { k: 'D', title: 'Debilidades', tag: 'Origen interno · negativo', icon: 'M3 7l6 6 4-4 8 8M21 11v6h-6' },
   { k: 'A', title: 'Amenazas', tag: 'Origen externo · negativo', icon: 'M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3ZM12 9v4M12 16.5h.01' },
@@ -63,7 +66,7 @@ export function FodaMatrix({ cells }: { cells: Record<string, string> }) {
           {QS.map((q) => (
             <button key={q.k} onClick={() => pick(q.k)} aria-pressed={act === q.k}
               className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${act === q.k ? 'border-transparent bg-[var(--solid-bg)] text-[var(--solid-ink)]' : 'border-[var(--line-strong)] bg-[var(--panel)] hover:bg-[var(--hover)]'}`}>
-              <b className="font-mono">{q.k}</b>{q.title} · {parseIt(cells[q.k] ?? '').length}
+              <b className="grid size-4 place-items-center rounded font-mono text-[11px]" style={act === q.k ? undefined : { background: tint(CQ[q.k], 22), color: CQ[q.k] }}>{q.k}</b>{q.title} · {parseIt(cells[q.k] ?? '').length}
             </button>
           ))}
           {act && <button onClick={() => { setTour(false); setAct(''); }} className="btn ghost sm">Ver todo</button>}
@@ -79,7 +82,7 @@ export function FodaMatrix({ cells }: { cells: Record<string, string> }) {
             <article key={q.k} onMouseEnter={() => setHov(q.k)} onMouseLeave={() => setHov('')} aria-label={q.title}
               className={`relative rounded-2xl border bg-[var(--panel)] p-4 transition-all duration-300 ${on ? 'z-[35] border-[var(--accent)] shadow-[var(--shadow)] ring-2 ring-[var(--accent)]' : 'border-[var(--line)]'} ${dim ? 'opacity-45' : hov === q.k ? 'bg-[var(--panel-2)]' : ''}`}>
               <div className="flex items-center gap-3">
-                <span className="grid size-9 flex-none place-items-center rounded-xl bg-[var(--solid-bg)] font-mono text-sm font-bold text-[var(--solid-ink)]" aria-hidden="true">{q.k}</span>
+                <span className="grid size-9 flex-none place-items-center rounded-xl font-mono text-sm font-bold" style={{ background: tint(CQ[q.k], 20), color: CQ[q.k] }} aria-hidden="true">{q.k}</span>
                 <div className="min-w-0 flex-1">
                   <h3 className="m-0 font-[family-name:var(--display)] text-lg font-bold leading-tight">{q.title}</h3>
                   <span className="text-xs text-[var(--muted)]">{q.tag}</span>
@@ -89,7 +92,7 @@ export function FodaMatrix({ cells }: { cells: Record<string, string> }) {
               <ul className="m-0 mt-3 grid list-none gap-1.5 p-0">
                 {items.length ? items.map((it, i) => (
                   <li key={i} className="flex gap-2.5 rounded-lg bg-[var(--panel-2)] px-2.5 py-2 text-[13.5px] leading-snug">
-                    <span className="mt-px grid h-5 min-w-6 flex-none place-items-center rounded-md bg-[var(--panel-3)] px-1 font-mono text-[11px] font-bold">{it.id || i + 1}</span>
+                    <span className="mt-px grid h-5 min-w-6 flex-none place-items-center rounded-md px-1 font-mono text-[11px] font-bold" style={{ background: tint(CQ[q.k], 16), color: CQ[q.k] }}>{it.id || i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className={on ? '' : 'line-clamp-2'}>{it.text}</span>
                       {on && it.detail.length > 0 && <span className="mt-1 block text-xs leading-snug text-[var(--muted)]">{it.detail.join(' ')}</span>}

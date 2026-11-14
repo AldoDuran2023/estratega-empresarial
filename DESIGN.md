@@ -132,8 +132,11 @@ Paleta monocromática de grises cálidos (grafito y hueso) con un acento arena; 
 ### Estados
 - **Ok** (#059669 / #34d399), **Advertencia** (#d97706 / #fbbf24), **Peligro** (#dc2626 / #f87171): solo para niveles y estados (Alto/Medio/Bajo, magnitud de brecha, errores).
 
+### Categorías (anexos de análisis)
+Seis tonos categóricos (`--c-green`, `--c-blue`, `--c-amber`, `--c-red`, `--c-violet`, `--c-teal`) solo dentro de los anexos (FODA, matriz cruzada, Pareto, cuadrante, BCG, PESTEL, Porter, KPI, Interpretación, Fuentes) para reconocer cuadrantes y categorías: FO verde, FA azul, DO ámbar, DA rojo; F verde, O azul, D ámbar, A rojo. Se aplican en fichas, letras, íconos y gráficos, en tinte suave con el color como texto; nunca como borde o franja de tarjeta. Fuera de los anexos la interfaz sigue siendo neutra con acento arena.
+
 ### Named Rules
-**The Status-Only Color Rule.** Verde, ámbar y rojo existen para decir un estado. Nunca decoran un borde, una franja ni un fondo de tarjeta.
+**The Status-Only Color Rule.** Fuera de los anexos, verde, ámbar y rojo existen para decir un estado. Nunca decoran un borde, una franja ni un fondo de tarjeta.
 **The No-Accent-Stripe Rule.** Las tarjetas no llevan franja de color en un lado ni arriba. La identidad de un tipo se dice con una ficha pequeña, no con el borde.
 **The Tokens-Only Rule.** No se escriben `#hex`/`rgb()` fuera de los bloques de tokens de `styles.css`.
 

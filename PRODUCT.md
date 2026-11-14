@@ -25,7 +25,7 @@ Frontend React/TypeScript (Vite) contra un webhook de n8n que corre el análisis
 - Sin tests ni linter; `npm run build` (tsc + vite) es la verificación.
 
 ## Brand Commitments
-Regla de colores vigente del proyecto: paleta monocromática; usar solo tokens existentes en `frontend-produccion/src/styles.css` (tema oscuro en `:root`, claro en `[data-theme="light"]`); `--ok/--warn/--danger` únicamente para estados; sin `#hex`/`rgb()`/emoji fuera de los bloques de tokens. Sin acentos de color en bordes de cards (decisión reciente del usuario).
+Regla de colores vigente del proyecto: paleta monocromática; usar solo tokens existentes en `frontend-produccion/src/styles.css` (tema oscuro en `:root`, claro en `[data-theme="light"]`); `--ok/--warn/--danger` únicamente para estados, salvo los tonos categóricos `--c-*` que los anexos de análisis usan para distinguir cuadrantes y categorías (decisión del usuario); sin `#hex`/`rgb()`/emoji fuera de los bloques de tokens. Sin acentos de color en bordes de cards (decisión reciente del usuario).
 
 ## Evidence on Hand
 Chats de ejemplo exportados (BCP, ALLINBUS, AJEPER) en `~/Descargas/*.json`; flujo n8n vigente en `n8n/estratega version final.json`. No hay testimonios, métricas de uso ni casos de cliente que citar.

@@ -8,14 +8,14 @@ type Item = { id: string; title: string; body: string; refs: string[]; impact?: 
 type SwotItem = { id: string; text: string };
 
 const Q: Record<K, { name: string; kind: string; badge: string; color: string; ink: string; tint: string; vector: string; icon: string }> = {
-  FO: { name: 'Maxi-Maxi', kind: 'Ofensivas', badge: 'Crecimiento', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', vector: 'Fortalezas × Oportunidades', icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
-  FA: { name: 'Maxi-Mini', kind: 'Defensivas', badge: 'Protección', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', vector: 'Fortalezas × Amenazas', icon: 'M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z' },
-  DO: { name: 'Mini-Maxi', kind: 'Adaptativas', badge: 'Reorientación', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)', vector: 'Debilidades × Oportunidades', icon: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6' },
-  DA: { name: 'Mini-Mini', kind: 'Supervivencia', badge: 'Mitigación de crisis', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', vector: 'Debilidades × Amenazas', icon: 'M12 9v4M12 17h.01M10.3 4.5 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0Z' },
+  FO: { name: 'Maxi-Maxi', kind: 'Ofensivas', badge: 'Crecimiento', color: 'var(--c-green)', ink: 'var(--c-green)', tint: 'color-mix(in srgb, var(--c-green) 10%, transparent)', vector: 'Fortalezas × Oportunidades', icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
+  FA: { name: 'Maxi-Mini', kind: 'Defensivas', badge: 'Protección', color: 'var(--c-blue)', ink: 'var(--c-blue)', tint: 'color-mix(in srgb, var(--c-blue) 10%, transparent)', vector: 'Fortalezas × Amenazas', icon: 'M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z' },
+  DO: { name: 'Mini-Maxi', kind: 'Adaptativas', badge: 'Reorientación', color: 'var(--c-amber)', ink: 'var(--c-amber)', tint: 'color-mix(in srgb, var(--c-amber) 12%, transparent)', vector: 'Debilidades × Oportunidades', icon: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6' },
+  DA: { name: 'Mini-Mini', kind: 'Supervivencia', badge: 'Mitigación de crisis', color: 'var(--c-red)', ink: 'var(--c-red)', tint: 'color-mix(in srgb, var(--c-red) 10%, transparent)', vector: 'Debilidades × Amenazas', icon: 'M12 9v4M12 17h.01M10.3 4.5 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0Z' },
 };
 const AX = {
-  O: { name: 'Oportunidades', color: 'var(--accent)', tint: 'var(--accent)' }, A: { name: 'Amenazas', color: 'var(--accent)', tint: 'var(--accent)' },
-  F: { name: 'Fortalezas', color: 'var(--accent)', tint: 'var(--accent)' }, D: { name: 'Debilidades', color: 'var(--accent)', tint: 'var(--accent)' },
+  O: { name: 'Oportunidades', color: 'var(--c-blue)', tint: 'var(--c-blue)' }, A: { name: 'Amenazas', color: 'var(--c-red)', tint: 'var(--c-red)' },
+  F: { name: 'Fortalezas', color: 'var(--c-green)', tint: 'var(--c-green)' }, D: { name: 'Debilidades', color: 'var(--c-amber)', tint: 'var(--c-amber)' },
 };
 
 const lines = (raw: string) => raw.split(/<br\s*\/?>/i).map((l) => l.replace(/^\s*([-*•]|\d+[.)])\s+/, '').trim()).filter(Boolean);

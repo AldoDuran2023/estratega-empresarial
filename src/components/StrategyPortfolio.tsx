@@ -6,10 +6,10 @@ import { DialogBox } from './Portal';
 
 type K = 'FO' | 'FA' | 'DO' | 'DA';
 const Q: Record<K, { kind: string; label: string; color: string; tint: string }> = {
-  FO: { kind: 'Ofensivas', label: 'FO', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)' },
-  FA: { kind: 'Defensivas', label: 'FA', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)' },
-  DO: { kind: 'Adaptativas', label: 'DO', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 14%, transparent)' },
-  DA: { kind: 'Supervivencia', label: 'DA', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)' },
+  FO: { kind: 'Ofensivas', label: 'FO', color: 'var(--c-green)', tint: 'color-mix(in srgb, var(--c-green) 12%, transparent)' },
+  FA: { kind: 'Defensivas', label: 'FA', color: 'var(--c-blue)', tint: 'color-mix(in srgb, var(--c-blue) 12%, transparent)' },
+  DO: { kind: 'Adaptativas', label: 'DO', color: 'var(--c-amber)', tint: 'color-mix(in srgb, var(--c-amber) 14%, transparent)' },
+  DA: { kind: 'Supervivencia', label: 'DA', color: 'var(--c-red)', tint: 'color-mix(in srgb, var(--c-red) 10%, transparent)' },
 };
 const KS = Object.keys(Q) as K[];
 const quadOf = (id: string) => id.slice(0, 2) as K;

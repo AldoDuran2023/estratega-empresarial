@@ -5,8 +5,8 @@ import { Ico } from './PestelView';
 import { DialogBox } from './Portal';
 import { ReportBody } from './ReportBody';
 
-const KC = ['var(--accent)', 'var(--accent)', 'var(--muted)', 'var(--accent)', 'var(--accent)'];
-const PC: Record<Persp, string> = { 'Procesos internos': 'var(--accent)', Financiera: 'var(--accent)', 'Clientes / Aprendizaje': 'var(--accent)' };
+const KC = ['var(--c-blue)', 'var(--c-green)', 'var(--muted)', 'var(--c-amber)', 'var(--c-violet)'];
+const PC: Record<Persp, string> = { 'Procesos internos': 'var(--c-blue)', Financiera: 'var(--c-green)', 'Clientes / Aprendizaje': 'var(--c-amber)' };
 const I = {
   tune: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6', cal: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', policy: 'M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3ZM9 12l2.2 2.2L15.5 10', dl: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14',
   table: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14', cards: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-3.5-3.5',

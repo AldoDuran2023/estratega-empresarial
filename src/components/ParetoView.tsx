@@ -5,8 +5,8 @@ import { Ico } from './PestelView';
 
 type K = 'FO' | 'FA' | 'DO' | 'DA';
 const QC: Record<K, { kind: string; color: string; tint: string }> = {
-  FO: { kind: 'Ofensiva', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)' }, FA: { kind: 'Defensiva', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)' },
-  DO: { kind: 'Adaptativa', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 14%, transparent)' }, DA: { kind: 'Supervivencia', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)' },
+  FO: { kind: 'Ofensiva', color: 'var(--c-green)', tint: 'color-mix(in srgb, var(--c-green) 12%, transparent)' }, FA: { kind: 'Defensiva', color: 'var(--c-blue)', tint: 'color-mix(in srgb, var(--c-blue) 12%, transparent)' },
+  DO: { kind: 'Adaptativa', color: 'var(--c-amber)', tint: 'color-mix(in srgb, var(--c-amber) 14%, transparent)' }, DA: { kind: 'Supervivencia', color: 'var(--c-red)', tint: 'color-mix(in srgb, var(--c-red) 10%, transparent)' },
 };
 const qOf = (id: string) => QC[id.slice(0, 2) as K];
 const fmtId = (id: string) => `${id.slice(0, 2)}-${id.slice(2)}`;

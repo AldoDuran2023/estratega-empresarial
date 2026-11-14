@@ -8,10 +8,10 @@ import { ReportBody } from './ReportBody';
 
 type G = Ref['group'];
 const GM: Record<G, { letter: string; name: string; desc: string; color: string; pill: string }> = {
-  estado: { letter: 'A', name: 'Estado y entes reguladores', desc: 'Normas, estadísticas oficiales, registros y reportes de organismos públicos.', color: 'var(--accent)', pill: 'Estado y reguladores' },
-  organismos: { letter: 'B', name: 'Organismos y gremios', desc: 'Organismos internacionales, cámaras, asociaciones y gremios del sector.', color: 'var(--accent)', pill: 'Organismos y gremios' },
+  estado: { letter: 'A', name: 'Estado y entes reguladores', desc: 'Normas, estadísticas oficiales, registros y reportes de organismos públicos.', color: 'var(--c-blue)', pill: 'Estado y reguladores' },
+  organismos: { letter: 'B', name: 'Organismos y gremios', desc: 'Organismos internacionales, cámaras, asociaciones y gremios del sector.', color: 'var(--c-green)', pill: 'Organismos y gremios' },
   academico: { letter: 'C', name: 'Fuentes académicas e institucionales', desc: 'Universidades, institutos, repositorios, revistas e investigaciones.', color: 'var(--muted)', pill: 'Académicas' },
-  prensa: { letter: 'D', name: 'Prensa y medios', desc: 'Medios de comunicación y prensa económica.', color: 'var(--accent)', pill: 'Prensa y medios' },
+  prensa: { letter: 'D', name: 'Prensa y medios', desc: 'Medios de comunicación y prensa económica.', color: 'var(--c-amber)', pill: 'Prensa y medios' },
   otros: { letter: 'E', name: 'Empresa y otras fuentes', desc: 'Sitio y documentos de la propia empresa o institución, y otras fuentes.', color: 'var(--faint)', pill: 'Empresa y otras' },
 };
 const ORDER: G[] = ['estado', 'organismos', 'academico', 'prensa', 'otros'];

@@ -5,10 +5,10 @@ import { Ico } from './PestelView';
 
 type K = 'FO' | 'FA' | 'DO' | 'DA';
 const Q: Record<K, { mm: string; kind: string; posture: string; color: string; tint: string; x: 1 | -1; y: 1 | -1 }> = {
-  FO: { mm: 'MAXI-MAXI', kind: 'Ofensiva', posture: 'Crecer aprovechando fortalezas y oportunidades', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)', x: 1, y: 1 },
-  FA: { mm: 'MAXI-MINI', kind: 'Defensiva', posture: 'Usar fortalezas para neutralizar amenazas', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)', x: 1, y: -1 },
-  DO: { mm: 'MINI-MAXI', kind: 'Reorientación', posture: 'Corregir debilidades para aprovechar oportunidades', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 14%, transparent)', x: -1, y: 1 },
-  DA: { mm: 'MINI-MINI', kind: 'Supervivencia', posture: 'Reducir debilidades y evitar amenazas', color: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', x: -1, y: -1 },
+  FO: { mm: 'MAXI-MAXI', kind: 'Ofensiva', posture: 'Crecer aprovechando fortalezas y oportunidades', color: 'var(--c-green)', tint: 'color-mix(in srgb, var(--c-green) 12%, transparent)', x: 1, y: 1 },
+  FA: { mm: 'MAXI-MINI', kind: 'Defensiva', posture: 'Usar fortalezas para neutralizar amenazas', color: 'var(--c-blue)', tint: 'color-mix(in srgb, var(--c-blue) 12%, transparent)', x: 1, y: -1 },
+  DO: { mm: 'MINI-MAXI', kind: 'Reorientación', posture: 'Corregir debilidades para aprovechar oportunidades', color: 'var(--c-amber)', tint: 'color-mix(in srgb, var(--c-amber) 14%, transparent)', x: -1, y: 1 },
+  DA: { mm: 'MINI-MINI', kind: 'Supervivencia', posture: 'Reducir debilidades y evitar amenazas', color: 'var(--c-red)', tint: 'color-mix(in srgb, var(--c-red) 10%, transparent)', x: -1, y: -1 },
 };
 const I = {
   dl: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14', target: 'M12 12h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', gavel: 'M14 4l6 6M9 9l6 6M3 21l7-7M11 5l4-3 7 7-3 4-8-8Z',

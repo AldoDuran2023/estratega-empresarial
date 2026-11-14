@@ -8,10 +8,10 @@ import { ReportBody } from './ReportBody';
 
 type K = 'FO' | 'FA' | 'DO' | 'DA';
 const Q: Record<K, { mm: string; kind: string; sim: string; color: string; ink: string; tint: string; desc: string }> = {
-  FO: { mm: 'MAXI-MAXI', kind: 'Ofensivas', sim: 'Ofensivo', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)', desc: 'Aprovechar fortalezas y oportunidades para crecer y diferenciarse.' },
-  FA: { mm: 'MAXI-MINI', kind: 'Defensivas', sim: 'Defensivo', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 12%, transparent)', desc: 'Usar fortalezas para neutralizar amenazas y proteger la posición.' },
-  DO: { mm: 'MINI-MAXI', kind: 'Adaptativas', sim: 'Adaptativo', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 14%, transparent)', desc: 'Corregir debilidades para capturar oportunidades.' },
-  DA: { mm: 'MINI-MINI', kind: 'Supervivencia', sim: 'Supervivencia / crisis', color: 'var(--accent)', ink: 'var(--accent)', tint: 'color-mix(in srgb, var(--accent) 10%, transparent)', desc: 'Reducir debilidades y mitigar amenazas para minimizar el daño.' },
+  FO: { mm: 'MAXI-MAXI', kind: 'Ofensivas', sim: 'Ofensivo', color: 'var(--c-green)', ink: 'var(--c-green)', tint: 'color-mix(in srgb, var(--c-green) 12%, transparent)', desc: 'Aprovechar fortalezas y oportunidades para crecer y diferenciarse.' },
+  FA: { mm: 'MAXI-MINI', kind: 'Defensivas', sim: 'Defensivo', color: 'var(--c-blue)', ink: 'var(--c-blue)', tint: 'color-mix(in srgb, var(--c-blue) 12%, transparent)', desc: 'Usar fortalezas para neutralizar amenazas y proteger la posición.' },
+  DO: { mm: 'MINI-MAXI', kind: 'Adaptativas', sim: 'Adaptativo', color: 'var(--c-amber)', ink: 'var(--c-amber)', tint: 'color-mix(in srgb, var(--c-amber) 14%, transparent)', desc: 'Corregir debilidades para capturar oportunidades.' },
+  DA: { mm: 'MINI-MINI', kind: 'Supervivencia', sim: 'Supervivencia / crisis', color: 'var(--c-red)', ink: 'var(--c-red)', tint: 'color-mix(in srgb, var(--c-red) 10%, transparent)', desc: 'Reducir debilidades y mitigar amenazas para minimizar el daño.' },
 };
 const KS = Object.keys(Q) as K[];
 const I = {
