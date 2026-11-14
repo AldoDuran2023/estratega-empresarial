@@ -122,11 +122,11 @@ function Costs({ table }: { table: TecTable }) {
 /** Líneas bajo la matriz de costos (retorno y financiamiento): cada una en su tarjeta con título. */
 function Insights({ notes }: { notes: string[] }) {
   const parts = notes.flatMap((n) => n.replace(/^[-*]\s+/, '').split(/(?<!\*)(?=\**\s*\b(?:Esquema de )?financiamiento\b)/i)).map((x) => x.trim()).filter(Boolean);
-  const kind = (x: string): [string, IconName] => (/financiamiento|leasing|deuda|fondos/i.test(x) ? ['Financiamiento recomendado', 'shield'] : /roi|payback|van\b|retorno/i.test(x) ? ['Retorno aproximado', 'chart'] : ['Nota', 'alert']);
+  const kind = (x: string): [string, IconName] => (/^\W*(presupuesto de referencia|inversi[oó]n sobre)/i.test(x) ? ['Inversión y presupuesto', 'chart'] : /financiamiento|leasing|deuda|fondos/i.test(x) ? ['Financiamiento recomendado', 'shield'] : /roi|payback|van\b|retorno/i.test(x) ? ['Retorno aproximado', 'chart'] : ['Nota', 'alert']);
   return (
     <div className="tec-ins">
       {parts.map((x, i) => { const [label, ic] = kind(x); return (
-        <div key={i} className="tec-in"><span className="tec-in-h"><Icon name={ic} />{label}</span><p>{rich(x.replace(/^\**\s*(retorno aproximado|esquema de financiamiento( recomendado)?|financiamiento( recomendado)?)\s*[:.-]?\s*\**\s*[:.-]?\s*/i, ''))}</p></div>
+        <div key={i} className="tec-in"><span className="tec-in-h"><Icon name={ic} />{label}</span><p>{rich(x.replace(/^\**\s*(presupuesto de referencia|inversi[oó]n sobre el presupuesto|retorno aproximado|esquema de financiamiento( recomendado)?|financiamiento( recomendado)?)\s*[:.-]?\s*\**\s*[:.-]?\s*/i, ''))}</p></div>
       ); })}
     </div>
   );
@@ -141,9 +141,9 @@ function Refs({ refs }: { refs: string[] }) {
 }
 
 const META: Record<TecSection['kind'], { icon: IconName; label: string; hint: string }> = {
-  tecnologias: { icon: 'monitor', label: 'Tecnologías', hint: 'Matriz 1 · Tecnologías digitales por estrategia vital, alineadas con la misión y la visión.' },
-  justificacion: { icon: 'scale', label: 'Justificación', hint: 'Matriz 2 · Por qué cada tecnología responde a su estrategia y si va en la primera etapa.' },
-  costos: { icon: 'chart', label: 'Costos', hint: 'Matriz 3 · Estimación aproximada de inversión, con el cálculo a la vista. No es una cotización.' },
+  tecnologias: { icon: 'monitor', label: 'Tecnologías', hint: 'Matriz 1 · Misión, visión, estrategias vitales y los S/TD (software y tecnologías digitales) que existen para cada una.' },
+  justificacion: { icon: 'scale', label: 'Justificación', hint: 'Matriz 2 · Justificación del despliegue de los S/TD según el Pareto de las estrategias vitales.' },
+  costos: { icon: 'chart', label: 'Costos', hint: 'Matriz 3 · Monto de inversión en base al presupuesto (estructura de costos). Estimación aproximada, no es una cotización.' },
   referencias: { icon: 'book', label: 'Referencias', hint: 'Fuentes citadas, en formato APA 7.' },
   otro: { icon: 'file-text', label: 'Detalle', hint: '' },
 };

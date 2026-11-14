@@ -64,6 +64,7 @@ const ANALYSES: [string, string, RegExp][] = [
   ['bcg', 'Matriz BCG', /bcg/i],
   ['kpi', 'Tablero KPI', /kpi|tablero/i],
   ['tec', 'Tecnología digital', /tecnolog/i],
+  ['brechas', 'Brechas PNTD', /brecha/i],
   ['interp', 'Interpretación estratégica', /interpretaci/i],
 ];
 
@@ -92,7 +93,8 @@ function tabsFromEstructura(est: Estructura | undefined, emp: Empresa): Tab[] | 
   known.filter((f) => f.k > 0).forEach((f) => tabs.push(tab(ANALYSES[f.k][0], ANALYSES[f.k][1], f.a.markdown, 2)));
   extra.forEach((f, i) => tabs.push(tab(`x${i}`, f.a.titulo, f.a.markdown, 2)));
   const tecMd = known.find((f) => ANALYSES[f.k][0] === 'tec')?.a.markdown;
-  const fuentes = mergedReferences([plan, gestion, tecMd ?? ''].filter(Boolean));
+  const brechasMd = known.find((f) => ANALYSES[f.k][0] === 'brechas')?.a.markdown;
+  const fuentes = mergedReferences([plan, gestion, tecMd ?? '', brechasMd ?? ''].filter(Boolean));
   if (fuentes) tabs.push({ id: 'fuentes', label: 'Fuentes', md: fuentes, group: 3 });
   return tabs;
 }

@@ -108,6 +108,22 @@ export interface Estructura {
   documentos: { titulo: string; secciones: { n: number | string; titulo: string; markdown: string }[] }[];
   /** Cada herramienta de análisis a detalle (una pestaña por cada una). */
   analisis?: { titulo: string; markdown: string }[];
+  /** Datos de las brechas frente a la PNTD 2030 para graficar (radar/barras por objetivo prioritario). */
+  brechas_pnt?: BrechasPnt | null;
+}
+
+export interface BrechaLineamiento { codigo: string; op: string; nombre: string; aplica: boolean; nivel: 'Sin evidencia' | 'Bajo' | 'Medio' | 'Alto' | 'No aplica'; puntaje: number | null; situacion: string; fuente: string }
+export interface BrechasPnt {
+  version: number;
+  politica: string;
+  escala: { nivel: string; puntaje: number }[];
+  max: number;
+  /** % global (0-100) = promedio de puntajes de los lineamientos aplicables / max. */
+  cumplimientoGlobal: number | null;
+  resumen: { lineamientos: number; aplicables: number; alto: number; medio: number; bajo: number; sinEvidencia: number; brechasAlta: number; brechasMedia: number; brechasBaja: number };
+  /** Un eje por objetivo prioritario (OP1..OP6); cumplimiento null si ningún lineamiento aplica. */
+  objetivos: { op: string; nombre: string; lineamientos: number; aplicables: number; promedio: number | null; cumplimiento: number | null; detalle: BrechaLineamiento[] }[];
+  brechas: { id: string; lineamiento: string; op: string; brecha: string; magnitud: 'Alta' | 'Media' | 'Baja' | string; vital: string; accion: string; std: string; plazo: string }[];
 }
 
 /** Elemento del listado de fuentes/actividad del panel de investigación. */
