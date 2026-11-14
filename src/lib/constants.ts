@@ -29,10 +29,7 @@ export function analysisStages(tools: ToolId[]): Stage[] {
   }
   return [
     { l: 'Preparando los datos', s: 6 },
-    { l: 'Analista PESTEL', s: 20 },
-    { l: 'Analista de las 5 Fuerzas de Porter', s: 20 },
-    { l: 'Perfil competitivo y matriz BCG', s: 25 },
-    { l: 'FODA, estrategias y cuadrante estratégico', s: 50 },
+    { l: 'FODA, estrategias y cuadrante estratégico', s: 60 },
     { l: 'Misión, visión y valores', s: 10 },
     { l: 'Tecnología digital de las 4 estrategias vitales', s: 25 },
     { l: 'Brechas frente a la Política Nacional de Transformación Digital', s: 20 },

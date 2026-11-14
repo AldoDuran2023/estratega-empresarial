@@ -19,6 +19,7 @@ import { PorterView } from './PorterView';
 import { BcgView } from './BcgView';
 import { KpiView } from './KpiView';
 import { TecnologiaView } from './TecnologiaView';
+import { BrechasView } from './BrechasView';
 import { InterpretView } from './InterpretView';
 import { ReferencesView } from './ReferencesView';
 import { isStepped, outline } from '../lib/quadrants';
@@ -265,7 +266,7 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
             <div className="sec">
               {cur.id === 'empresa' && <EmpresaView emp={emp} md={cur.md} refs={tabs.find((t) => t.id === 'fuentes')?.md ?? ''} />}
               {cur.id !== 'empresa' && cur.ficha && <Ficha e={emp} />}
-              {cur.id !== 'empresa' && cur.md && (cur.id === 'pest' ? <PestelView md={cur.md} /> : cur.id === 'competitivo' ? <CompetitiveView md={cur.md} /> : cur.id === 'porter' ? <PorterView md={cur.md} /> : cur.id === 'bcg' ? <BcgView md={cur.md} /> : cur.id === 'kpi' ? <KpiView md={cur.md} /> : cur.id === 'tec' ? <TecnologiaView md={cur.md} /> : cur.id === 'fuentes' ? <ReferencesView md={cur.md} /> : cur.id === 'interp' ? <InterpretView md={cur.md} extra={tabs.find((t) => t.id === 'foda')?.md} /> : isDoc ? <PlanView md={cur.md} label={cur.label} empresa={title} ruc={emp.ruc || run?.ruc} ts={msg.ts} /> : <div className="md"><ReportBody md={cur.md} /></div>)}
+              {cur.id !== 'empresa' && cur.md && (cur.id === 'pest' ? <PestelView md={cur.md} /> : cur.id === 'competitivo' ? <CompetitiveView md={cur.md} /> : cur.id === 'porter' ? <PorterView md={cur.md} /> : cur.id === 'bcg' ? <BcgView md={cur.md} /> : cur.id === 'kpi' ? <KpiView md={cur.md} /> : cur.id === 'tec' ? <TecnologiaView md={cur.md} /> : cur.id === 'brechas' ? <BrechasView md={cur.md} data={msg.meta?.estructura?.brechas_pnt} /> : cur.id === 'fuentes' ? <ReferencesView md={cur.md} /> : cur.id === 'interp' ? <InterpretView md={cur.md} extra={tabs.find((t) => t.id === 'foda')?.md} /> : isDoc ? <PlanView md={cur.md} label={cur.label} empresa={title} ruc={emp.ruc || run?.ruc} ts={msg.ts} /> : <div className="md"><ReportBody md={cur.md} /></div>)}
             </div>
             {stepped && steps.metas.length > 1 && (
               <nav className="idx" aria-label="Secciones del análisis">

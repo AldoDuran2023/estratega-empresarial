@@ -87,7 +87,32 @@ function demoInforme(): Pick<ApiResponse, 'informe' | 'estructura'> {
   ].join('\n');
   const analisis = [{ titulo: 'Tecnología digital', markdown: tec }, { titulo: 'Brechas de política digital', markdown: brechas }];
   const informe = `> Modo demo: no hay webhook configurado; este informe es de ejemplo.\n\n${estructura.documentos.map((d) => `## ${d.titulo}\n\n${d.secciones.map((x) => x.markdown).join('\n\n')}`).join('\n\n')}\n\n## Tecnología digital\n\n${tec}`;
-  return { informe, estructura: { ...estructura, analisis } };
+  const L = (codigo: string, nombre: string, nivel: 'Alto' | 'Medio' | 'Bajo' | 'Sin evidencia' | 'No aplica', situacion: string) => ({ codigo, op: `OP${codigo[0]}`, nombre, aplica: nivel !== 'No aplica', nivel, puntaje: nivel === 'No aplica' ? null : { Alto: 3, Medio: 2, Bajo: 1, 'Sin evidencia': 0 }[nivel], situacion, fuente: '(Demo, 2026)' });
+  const det = [
+    L('1.2', 'Infraestructura de conectividad', 'Bajo', 'Conectividad solo en sedes principales (modo demo).'),
+    L('2.1', 'Transformación digital de MIPYME', 'Medio', 'Canales digitales parciales en agencias.'),
+    L('2.3', 'Comercio electrónico', 'Alto', 'Venta en línea con pasarela de pago.'),
+    L('3.1', 'Enfoque digital en políticas', 'No aplica', 'Solo compete al Estado.'),
+    L('4.1', 'Talento digital STEAM', 'Sin evidencia', 'El dossier no informa prácticas de talento.'),
+    L('5.1', 'Seguridad y confianza digital', 'Bajo', 'Sin certificaciones de seguridad visibles.'),
+    L('5.2', 'Gestión de riesgos digitales', 'Sin evidencia', 'Sin evidencia en el dossier.'),
+    L('6.1', 'Espacios de innovación', 'Medio', 'Piloto de analítica con un proveedor.'),
+  ];
+  const OPS: [string, string][] = [['OP1', 'Acceso inclusivo y de calidad al entorno digital'], ['OP2', 'Economía digital y procesos productivos'], ['OP3', 'Servicios públicos digitales'], ['OP4', 'Talento digital'], ['OP5', 'Seguridad y confianza digital'], ['OP6', 'Uso ético y adopción de tecnologías exponenciales']];
+  const objetivos = OPS.map(([op, nombre]) => { const d = det.filter((x) => x.op === op); const ap = d.filter((x) => x.aplica); const prom = ap.length ? ap.reduce((a, x) => a + (x.puntaje ?? 0), 0) / ap.length : null; return { op, nombre, lineamientos: d.length, aplicables: ap.length, promedio: prom, cumplimiento: prom === null ? null : Math.round((prom / 3) * 100), detalle: d }; });
+  const ap = det.filter((x) => x.aplica);
+  const brechas_pnt = {
+    version: 1, politica: 'Política Nacional de Transformación Digital al 2030 (PCM, 2023)', max: 3,
+    escala: [{ nivel: 'Sin evidencia', puntaje: 0 }, { nivel: 'Bajo', puntaje: 1 }, { nivel: 'Medio', puntaje: 2 }, { nivel: 'Alto', puntaje: 3 }],
+    cumplimientoGlobal: Math.round((ap.reduce((a, x) => a + (x.puntaje ?? 0), 0) / ap.length / 3) * 100),
+    resumen: { lineamientos: det.length, aplicables: ap.length, alto: ap.filter((x) => x.puntaje === 3).length, medio: ap.filter((x) => x.puntaje === 2).length, bajo: ap.filter((x) => x.puntaje === 1).length, sinEvidencia: ap.filter((x) => x.puntaje === 0).length, brechasAlta: 1, brechasMedia: 1, brechasBaja: 0 },
+    objetivos,
+    brechas: [
+      { id: 'B1', lineamiento: '5.2', op: 'OP5', brecha: 'Posible brecha en gestión de riesgos digitales (sin evidencia).', magnitud: 'Alta', vital: 'FA1', accion: 'Diagnóstico de ciberseguridad y plan de respuesta.', std: 'Autenticación multifactor', plazo: 'Corto' },
+      { id: 'B2', lineamiento: '2.1', op: 'OP2', brecha: 'Canales digitales parciales frente a lo que pide la PNTD.', magnitud: 'Media', vital: 'FO1', accion: 'Digitalizar el flujo de atención.', std: 'CRM en la nube', plazo: 'Mediano' },
+    ],
+  };
+  return { informe, estructura: { ...estructura, analisis, brechas_pnt } };
 }
 
 function demo(fase: Fase, p: Payload): ApiResponse {
