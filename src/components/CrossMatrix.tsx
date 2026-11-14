@@ -27,6 +27,7 @@ function parseItems(raw: string, k: K): Item[] {
   const groups: { m: RegExpMatchArray | null; text: string; comps: string }[] = [];
   lines(raw).forEach((l) => {
     const t = plain(l), m = t.match(idRe), comp = t.match(/^\s*componentes?\s*:?\s*(.*)$/i);
+    if (/^(FO|FA|DO|DA)\s*\([^)]*\)\s*:?\s*$/i.test(t)) return; /* rótulo del cuadrante («FO (Maxi-Maxi)»), no una estrategia */
     if (comp && groups.length) groups[groups.length - 1].comps += ' ' + comp[1];
     else if (m || !groups.length) groups.push({ m, text: m ? t.slice(m[0].length) : t, comps: '' });
     else groups[groups.length - 1].text += ' ' + t;
@@ -148,7 +149,7 @@ export function CrossMatrix({ cells, swot, active }: { cells: Record<string, str
         </div>
       </header>
 
-      <div className="grid gap-2 lg:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-2 lg:grid-cols-[11.5rem_minmax(0,1fr)_minmax(0,1fr)]">
         <div className="hidden lg:block" />
         <AxisHead axis="O" count={sw.O.length} hot={hot} />
         <AxisHead axis="A" count={sw.A.length} hot={hot} />

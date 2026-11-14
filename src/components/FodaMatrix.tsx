@@ -18,7 +18,7 @@ const QS: Q[] = [
 ];
 
 type It = { id: string; text: string; detail: string[]; tags: string[] };
-const TAG = /[.;,]?\s*(prioridad\s*:?\s*(alta|media|baja)|peso\s*:?\s*[1-5])\.?/gi;
+const TAG = /[.;,]?\s*(prioridad(?:\s+preliminar)?\s*:?\s*(alta|media|baja)|peso\s*:?\s*[1-5])\.?/gi;
 /** Cada factor empieza en una línea con su ID («F1. Título»); las viñetas siguientes (evidencia, prioridad, peso) pertenecen a ese factor. */
 const parseIt = (raw: string): It[] => {
   const ls = raw.split(/<br\s*\/?>/i).map((l) => l.replace(/^\s*([-*•]|\d+[.)])\s+/, '').replace(/[*_`]/g, '').trim()).filter(Boolean);
@@ -30,9 +30,13 @@ const parseIt = (raw: string): It[] => {
     else groups[groups.length - 1].lines.push(l);
   });
   return groups.map((g) => {
-    const all = g.lines.join(' ');
-    const tags = [all.match(/prioridad\s*:?\s*(alta|media|baja)/i)?.[0], all.match(/peso\s*:?\s*[1-5]/i)?.[0]].filter((x): x is string => !!x);
-    const clean = g.lines.map((l) => l.replace(TAG, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    /* Formato «F1 (peso 5; prioridad preliminar alta). Texto»: los metadatos van entre paréntesis tras el ID. */
+    const lines = [...g.lines];
+    const meta = lines[0]?.match(/^\(([^)]*(?:peso|prioridad)[^)]*)\)\s*[.:;,]?\s*/i);
+    if (meta) lines[0] = lines[0].slice(meta[0].length);
+    const all = (meta ? meta[1] + ' ' : '') + lines.join(' ');
+    const tags = [all.match(/prioridad(?:\s+preliminar)?\s*:?\s*(alta|media|baja)/i)?.[0].replace(/\s+preliminar/i, ''), all.match(/peso\s*:?\s*[1-5]/i)?.[0]].filter((x): x is string => !!x);
+    const clean = lines.map((l) => l.replace(TAG, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
     return { id: g.id, text: clean[0] ?? '', detail: clean.slice(1), tags };
   });
 };
