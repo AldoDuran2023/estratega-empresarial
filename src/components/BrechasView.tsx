@@ -61,7 +61,9 @@ export function BrechasView({ md, data }: { md: string; data?: BrechasPnt | null
   const [full, setFull] = useState(false);
   const objetivos = data?.objetivos ?? [];
   const current = objetivos.find((o) => o.op === op) ?? objetivos.find((o) => o.aplicables > 0) ?? objetivos[0];
-  const brechas = useMemo(() => [...(data?.brechas ?? [])].sort((a, b) => (MAG_ORDER[a.magnitud] ?? 3) - (MAG_ORDER[b.magnitud] ?? 3)), [data]);
+  /* Una tabla cortada deja filas a medias (sin magnitud): no se pintan como tarjetas y se avisa. */
+  const incompleta = !!data && (data.brechas.length === 0 || data.brechas.some((b) => !b.magnitud));
+  const brechas = useMemo(() => [...(data?.brechas ?? [])].filter((b) => b.magnitud).sort((a, b) => (MAG_ORDER[a.magnitud] ?? 3) - (MAG_ORDER[b.magnitud] ?? 3)), [data]);
   if (!data || objetivos.length < 3) return <div className="md"><ReportBody md={md} /></div>;
   const r = data.resumen;
   return (
@@ -120,6 +122,12 @@ export function BrechasView({ md, data }: { md: string; data?: BrechasPnt | null
           )}
         </div>
       </div>
+
+      {incompleta && (
+        <p role="status" className="m-0 rounded-xl border border-[var(--line-strong)] bg-[var(--panel-2)] px-3.5 py-2.5 text-[13px] leading-snug text-[var(--muted)]">
+          La matriz de brechas y su plan de cierre llegó {data.brechas.length === 0 ? 'vacía' : 'cortada'}: el alineamiento por lineamiento es válido, pero {brechas.length ? 'faltan brechas por mostrar' : 'no hay brechas que listar'}. Usa «Regenerar» para completarla.
+        </p>
+      )}
 
       {brechas.length > 0 && (
         <div>
