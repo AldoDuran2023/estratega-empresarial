@@ -176,7 +176,7 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
   /* El título de la pestaña del navegador sigue a la sección abierta (ubicación, historial y lectores de pantalla). */
   useEffect(() => { const base = document.title; document.title = `${cur.label}${title ? ` · ${title}` : ''} — Estratega`; return () => { document.title = base; }; }, [cur.label, title]);
   const stepped = useMemo(() => !isDoc && cur.id !== 'pest' && cur.id !== 'empresa' && isStepped(cur.md), [isDoc, cur.id, cur.md]);
-  const items = useMemo(() => (cur.id === 'pest' || cur.id === 'empresa' || cur.id === 'competitivo' || cur.id === 'porter' || cur.id === 'bcg' || cur.id === 'kpi' || cur.id === 'tec' || cur.id === 'interp' || cur.id === 'fuentes' || stepped ? [] : outline(cur.md, isDoc)), [cur.id, cur.md, stepped, isDoc]);
+  const items = useMemo(() => (cur.id === 'pest' || cur.id === 'empresa' || cur.id === 'competitivo' || cur.id === 'porter' || cur.id === 'bcg' || cur.id === 'kpi' || cur.id === 'tec' || cur.id === 'interp' || cur.id === 'brechas' || cur.id === 'fuentes' || stepped ? [] : outline(cur.md, isDoc)), [cur.id, cur.md, stepped, isDoc]);
   const steps = useSyncExternalStore(stepStore.subscribe, stepStore.get);
   const [spy, setSpy] = useState('');
   useEffect(() => { panel.current?.scrollTo({ top: 0 }); setSpy(''); }, [active]);

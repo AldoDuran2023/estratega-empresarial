@@ -39,6 +39,7 @@ export function InterpretView({ md, extra }: { md: string; extra?: string }) {
 }
 
 function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<ReturnType<typeof parseInterp>> }) {
+  const [more, setMore] = useState(false);
   const [flt, setFlt] = useState<'' | K>('');
   const [tab, setTab] = useState<'syn' | 'recs' | 'tows' | 'rigor'>('syn');
   const [simOpen, setSimOpen] = useState(false);
@@ -64,7 +65,7 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
   const star = p.bcg.find((b) => b.q === 'estrella'), quest = p.bcg.find((b) => b.q === 'interrogante');
   const sums = p.sums;
   /* Lectura del analista (cuadrante, perfil competitivo, portafolio): sirve a cualquier empresa. */
-  const reading = ([[I.target, 'Cuadrante', p.quadText], [I.users, 'Posición competitiva', p.cpmText], [I.pin, 'Portafolio de negocio', p.bcgText]] as const).filter((x) => x[2]);
+  const reading = ([[I.target, 'Cuadrante', p.quadText], [I.users, 'Posición competitiva', p.cpmText], [I.pin, 'Portafolio de negocio', p.bcgText], [I.shield, 'Brechas de política digital', p.brechasText]] as const).filter((x) => x[2]);
   const exportMd = () => download('interpretacion-estrategica.md', md.trim() + '\n');
   const q = Q[active];
 
@@ -95,7 +96,7 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
         <div className={`${card} p-4`}>
           <div className="flex flex-wrap items-start gap-3"><span className="grid size-9 flex-none place-items-center rounded-xl bg-[#131b2e] text-white"><Ico d={I.bulb} size={18} c="#fff" /></span>
             <div className="min-w-0 flex-[1_1_20rem]"><h3 className="m-0 font-[family-name:var(--display)] text-base font-bold">Declaración de estrategia general</h3>{p.statementTitle && <span className="mt-1.5 inline-flex items-center gap-2 rounded-full bg-[#00B4D8]/10 px-3 py-1 text-xs font-bold text-[#0369a1]"><i className="size-2 animate-pulse rounded-full bg-[#0096C7]" />{p.statementTitle}</span>}</div></div>
-          <div className="mt-2.5 rounded-lg bg-[var(--panel-2)] px-4 py-3 text-sm leading-relaxed"><Rich t={p.statement} /></div>
+          <div className="mt-2.5 rounded-lg bg-[var(--panel-2)] px-4 py-3 text-sm leading-relaxed"><p className={`m-0 max-w-[75ch] ${more ? '' : 'line-clamp-5'}`}><Rich t={p.statement} /></p>{p.statement.length > 420 && <button type="button" onClick={() => setMore((v) => !v)} className="mt-1.5 cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold underline underline-offset-2">{more ? 'Ver menos' : 'Leer declaración completa'}</button>}</div>{vital.length > 0 && <div className="mt-2.5 flex flex-wrap items-center gap-1.5"><span className={lbl}>Estrategias vitales</span>{vital.map((v) => <span key={v} className="rounded-full bg-[var(--panel-3)] px-2.5 py-1 text-xs font-semibold"><b className="font-mono">{v}</b> · {p.impacts[v]} %</span>)}</div>}
           {(p.facts.licencia || p.facts.facultades || p.facts.docentes || p.facts.pbi) && <div className="mt-2.5 grid grid-cols-2 gap-2 @3xl:grid-cols-4">{([[I.shield, 'Licencia SUNEDU', p.facts.licencia && `${p.facts.licencia} años`], [I.build, 'Estructura académica', p.facts.facultades && `${p.facts.facultades} facultades`], [I.users, 'Planta docente', p.facts.docentes], [I.trend, 'Entorno regional', p.facts.pbi]] as const).filter((x) => x[2]).map(([ic, l, v]) => <div key={l} className="flex items-center gap-2.5 rounded-xl border border-stone-200 p-3"><span className="text-[#0096C7]"><Ico d={ic} size={20} /></span><div className="min-w-0"><span className={lbl}>{l}</span><b className="text-sm leading-snug">{v}</b></div></div>)}</div>}
         </div>
       )}
@@ -142,10 +143,9 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
       {tab === 'recs' && p.recs.length > 0 && (
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2"><h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">Recomendaciones de alta dirección</h3>{p.years && <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-0.5 text-[11px] font-bold text-stone-600">Horizonte {p.years}</span>}</div>
-          <div className="grid gap-3 @3xl:grid-cols-3">{p.recs.map((r, i) => <article key={r.n} className={`${card} flex flex-col overflow-hidden`}><div className="h-1" style={{ background: ['#0096C7', '#131b2e', '#5dcafd'][i % 3] }} />
-            <div className="flex flex-1 flex-col gap-2 p-3"><div className="flex flex-wrap items-center gap-1.5">{r.codes.map((c) => <span key={c} className="rounded-md bg-[var(--panel-3)] px-1.5 py-0.5 font-mono text-[11px] font-bold">{c}</span>)}{r.impact != null && <span className="ml-auto rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold uppercase text-emerald-700">Impacto {r.impact}%</span>}</div>
+          <div className="grid gap-3 @3xl:grid-cols-3">{p.recs.map((r) => <article key={r.n} className={`${card} flex flex-col overflow-hidden`}>            <div className="flex flex-1 flex-col gap-2 p-3"><div className="flex flex-wrap items-center gap-1.5">{r.codes.map((c) => <span key={c} className="rounded-md bg-[var(--panel-3)] px-1.5 py-0.5 font-mono text-[11px] font-bold">{c}</span>)}{r.impact != null && <span className="ml-auto rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold uppercase text-emerald-700">Impacto {r.impact}%</span>}</div>
               <h4 className="m-0 font-[family-name:var(--display)] text-base font-bold leading-snug">{r.n}. {r.title}</h4>{r.period && <span className="flex w-fit items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-0.5 text-[11px] font-bold"><Ico d={I.cal} size={12} />{r.period}</span>}
-              <p className="m-0 text-[13px] leading-snug text-stone-600"><Rich t={r.body.replace(/\s*Hito:.*$/i, '').replace(/\s*Objetivo:.*$/i, '')} /></p>
+              <p className="m-0 line-clamp-5 text-[13px] leading-snug text-stone-600" title={r.body}><Rich t={r.body.replace(/\s*Hito:.*$/i, '').replace(/\s*Objetivo:.*$/i, '')} /></p>
               {(r.hito || r.goal) && <div className="mt-auto grid gap-1.5 text-xs">{r.hito && <p className="m-0 rounded-lg bg-[var(--panel-2)] p-2.5"><b>Hito:</b> {r.hito}</p>}{r.goal && <p className="m-0 rounded-lg bg-[var(--panel-2)] p-2.5"><b>Objetivo:</b> {r.goal}</p>}</div>}</div></article>)}</div>
         </div>
       )}
