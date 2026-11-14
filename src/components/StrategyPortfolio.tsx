@@ -23,10 +23,10 @@ const I = {
 
 /** Con nivel del backend (Alta/Media/Baja); en simulación se deriva del puntaje ponderado (escala 1–5). */
 const nivelOf = (sc: number) => (sc >= 3 ? 'Alta' : sc >= 1.6 ? 'Media' : 'Baja');
-const NIV: Record<string, { c: string; bg: string; pulse?: boolean }> = {
-  alta: { c: 'var(--danger)', bg: 'color-mix(in srgb, var(--danger) 12%, transparent)', pulse: true }, media: { c: 'var(--warn)', bg: 'color-mix(in srgb, var(--warn) 15%, transparent)' }, baja: { c: 'var(--ok)', bg: 'color-mix(in srgb, var(--ok) 12%, transparent)' },
-};
-const nivStyle = (n: string) => NIV[n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').slice(0, 5)] ?? NIV[n.toLowerCase().slice(0, 5)] ?? { c: 'var(--muted)', bg: 'color-mix(in srgb, var(--faint) 12%, transparent)' };
+const NIV: Record<string, string> = { alta: 'var(--danger)', media: 'var(--warn)', baja: 'var(--ok)' };
+const nivColor = (n: string) => NIV[n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').slice(0, 5)] ?? 'var(--muted)';
+/** Prioridad como punto de estado + texto: sin píldoras de color ni negritas. */
+const Niv = ({ n }: { n: string }) => <span className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)]"><i className="size-1.5 rounded-full" style={{ background: nivColor(n) }} />{n || '—'}</span>;
 
 /** Separa «Título: descripción» (o «Título. Descripción») para dar jerarquía al texto de la estrategia. */
 function splitTitle(t: string): [string, string] {
@@ -40,35 +40,8 @@ function Hi({ text, q }: { text: string; q: string }) {
   return i < 0 ? <>{text}</> : <>{text.slice(0, i)}<mark className="rounded bg-[var(--warn)]/30 px-0.5 text-inherit">{text.slice(i, i + k.length)}</mark>{text.slice(i + k.length)}</>;
 }
 
-function Comps({ text }: { text: string }) {
-  const toks = [...new Set(text.match(/\b[FDOA]\d\b/g) ?? [])];
-  if (!toks.length) return <span className="text-sm text-stone-600">{text}</span>;
-  const int = toks.filter((t) => /^[FD]/.test(t)), ext = toks.filter((t) => /^[OA]/.test(t));
-  const chip = (t: string) => <span key={t} className="rounded-full border border-stone-300 bg-[var(--panel)] px-2 py-0.5 text-xs font-bold text-stone-700">{t}</span>;
-  return <span className="flex flex-wrap items-center gap-1.5">{int.map(chip)}{int.length > 0 && ext.length > 0 && <b className="text-stone-500">×</b>}{ext.map(chip)}</span>;
-}
-const IdBadge = ({ id }: { id: string }) => { const q = Q[quadOf(id)]; return <span className="inline-block rounded-md px-2 py-1 font-mono text-xs font-bold text-[var(--accent-ink)]" style={{ background: q?.color ?? 'var(--muted)' }}>{fmtId(id)}</span>; };
-const Bar = ({ v, max, c }: { v: number; max: number; c: string }) => <span className="block h-1.5 w-full overflow-hidden rounded-full bg-[var(--panel-3)]"><span className="block h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (v / max) * 100)}%`, background: c }} /></span>;
-const Medal = ({ n }: { n: number }) => {
-  const c = n === 1 ? 'var(--warn)' : n === 2 ? 'var(--faint)' : n === 3 ? 'var(--warn)' : '';
-  return c ? <span className="grid size-8 place-items-center rounded-full font-[family-name:var(--display)] text-sm font-bold text-[var(--accent-ink)] shadow-sm" style={{ background: c }}>{n}</span> : <span className="grid size-8 place-items-center font-[family-name:var(--display)] text-sm font-bold text-stone-500">#{n}</span>;
-};
-
-
-function StratCard({ c, r, q, onOpen }: { c: StratCat; r?: { pos: number; val: number; score: number; nivel: string }; q: string; onOpen: () => void }) {
-  const [title] = splitTitle(c.estrategia), n = r ? nivStyle(r.nivel) : null;
-  return (
-    <article tabIndex={0} role="button" onClick={onOpen} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen())} title="Ver detalle"
-      className="group flex cursor-pointer flex-col gap-1.5 rounded-xl border border-stone-200 bg-[var(--panel)] px-3 py-2.5 shadow-sm outline-none transition-all hover:shadow-md focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
-      <div className="flex items-center gap-2">
-        <IdBadge id={c.id} />
-        {r && n && <span className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-px text-[11px] font-bold" style={{ background: n.bg, color: n.c }}><i className={`size-1.5 rounded-full ${n.pulse ? 'animate-pulse' : ''}`} style={{ background: n.c }} />#{r.pos} · {r.nivel}</span>}
-      </div>
-      <h4 className="m-0 line-clamp-3 font-[family-name:var(--display)] text-[13.5px] font-bold leading-snug group-hover:text-[var(--accent)]"><Hi text={title} q={q} /></h4>
-      <Comps text={c.comps} />
-    </article>
-  );
-}
+const Id = ({ id }: { id: string }) => <span className="w-11 flex-none font-mono text-xs font-semibold" style={{ color: Q[quadOf(id)]?.color ?? 'var(--muted)' }}>{fmtId(id)}</span>;
+const comps = (t: string) => [...new Set(t.match(/\b[FDOA]\d\b/g) ?? [])].join(' × ') || t;
 
 export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; ranking: StratRank[] }) {
   const [view, setView] = useState<'catalog' | 'ranking'>(catalog.length ? 'catalog' : 'ranking');
@@ -78,7 +51,6 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
   const [w1, setW1] = useState(60);
   const [drawer, setDrawer] = useState(false);
   const [prev, setPrev] = useState('');
-  const [mode, setMode] = useState<'cards' | 'table'>('cards');
 
   const byId = useMemo(() => Object.fromEntries(catalog.map((c) => [c.id, c])), [catalog]);
   const rank = useMemo(() => {
@@ -95,10 +67,10 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
   const rk = rank.filter((r) => match(r.id, r.estrategia));
   const shown = view === 'catalog' ? cat.length : rk.length;
   const high = rank.filter((r) => /^alta/i.test(r.nivel)).length;
-  const avg = rank.length ? rank.reduce((s, r) => s + r.val, 0) / rank.length : 0;
   const max = sim ? 5 : 25;
   const filtered = !!q || !!quad;
   const clear = () => { setQ(''); setQuad(''); };
+  const posOf = (id: string) => rank.find((x) => x.id === id);
 
   const exportMd = () => {
     const a = catalog.length ? `### Listado maestro\n\n| ID | Tipo | Estrategia | Componentes |\n|---|---|---|---|\n${catalog.map((c) => `| ${fmtId(c.id)} | ${c.tipo} | ${c.estrategia} | ${c.comps} |`).join('\n')}\n` : '';
@@ -107,155 +79,131 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
   };
   const open = prev && (rank.find((r) => r.id === prev) ?? null);
   const openCat = prev ? byId[prev] : undefined;
-
+  const seg = (on: boolean) => `cursor-pointer rounded-md px-3 py-1.5 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${on ? 'bg-[var(--panel)] text-[var(--text)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]'}`;
 
   return (
-    <section id="sec-estrategias" className="tw-iso my-2 scroll-mt-4 space-y-3 text-[var(--text)]" aria-label="Catálogo y ponderación de estrategias TOWS">
-      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+    <section id="sec-estrategias" className="tw-iso my-2 scroll-mt-4 space-y-5 text-[var(--text)]" aria-label="Catálogo y ponderación de estrategias TOWS">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Catálogo y ponderación de estrategias</h2>
+          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-semibold tracking-tight">Catálogo y ponderación</h2>
+          <p className="m-0 mt-1 text-sm text-[var(--muted)]">{total} estrategias{ranking.length > 0 ? `, ${high} de prioridad alta` : ''}. Toca una para ver el detalle.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-          <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{total} estrategias</span>
-          {KS.map((k) => <span key={k} className="rounded-full px-2 py-1 font-bold" style={{ background: Q[k].tint, color: Q[k].color }}>{count(k)} {k}</span>)}
-          {ranking.length > 0 && <span className="rounded-full bg-[var(--danger)]/15 px-2.5 py-1 text-[var(--danger)]">{high} de prioridad alta</span>}
-          {ranking.length > 0 && <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">Promedio {avg.toFixed(1)} / {max}</span>}
-          <button onClick={exportMd} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d={I.dl} size={14} />Exportar</button>
-          {ranking.length > 0 && <button onClick={() => setDrawer((d) => !d)} aria-expanded={drawer} className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--solid-bg)] px-3 py-1 text-[var(--solid-ink)] hover:bg-[var(--solid-hover)]"><Ico d={I.tune} size={14} />Simulador</button>}
+        <div className="flex items-center gap-2">
+          <button onClick={exportMd} className="btn ghost sm"><Ico d={I.dl} size={14} />Exportar</button>
+          {ranking.length > 0 && <button onClick={() => setDrawer((d) => !d)} aria-expanded={drawer} className="btn ghost sm"><Ico d={I.tune} size={14} />Simulador</button>}
         </div>
       </header>
 
       {drawer && ranking.length > 0 && (
-        <div className="rounded-2xl border border-stone-200 bg-[var(--panel)] p-5 shadow-sm">
-          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-            <div><h3 className="m-0 font-[family-name:var(--display)] text-lg font-bold">Simulador multicriterio</h3><p className="m-0 mt-1 text-sm text-stone-600">{sim ? 'Simulación activa: el ranking usa el promedio ponderado de C1 y C2 (escala 1–5).' : 'Mueve un control para probar otro peso. Hoy el puntaje es C1 × C2, como lo calculó el análisis.'}</p></div>
-            <button onClick={() => { setSim(false); setW1(60); }} disabled={!sim} className="cursor-pointer rounded-lg border border-stone-300 px-3 py-1.5 text-[13px] font-semibold hover:bg-[var(--panel-2)] disabled:cursor-default disabled:opacity-40">Volver al puntaje original</button>
-          </div>
-          <div className="grid items-center gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <label className="block text-sm font-semibold">C1 · Impacto estratégico <b className="ml-1 text-[var(--accent)]">{w1}%</b>
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--panel)] p-5">
+          <p className="m-0 text-sm text-[var(--muted)]">{sim ? 'Simulación activa: el ranking usa el promedio ponderado de C1 y C2 (escala 1–5).' : 'Mueve un control para probar otro peso. Hoy el puntaje es C1 × C2, como lo calculó el análisis.'}</p>
+          <div className="mt-4 grid items-end gap-6 md:grid-cols-2">
+            <label className="block text-sm">C1 · Impacto estratégico <span className="ml-1 text-[var(--muted)]">{w1}%</span>
               <input type="range" min={10} max={90} step={5} value={w1} onChange={(e) => { setSim(true); setW1(+e.target.value); }} className="mt-2 w-full cursor-pointer accent-[var(--accent)]" /></label>
-            <label className="block text-sm font-semibold">C2 · Viabilidad y esfuerzo <b className="ml-1 text-[var(--accent)]">{100 - w1}%</b>
-              <input type="range" min={10} max={90} step={5} value={100 - w1} onChange={(e) => { setSim(true); setW1(100 - +e.target.value); }} className="mt-2 w-full cursor-pointer accent-[var(--ok)]" /></label>
-            <div className="rounded-xl bg-[var(--head-bg)] p-4 font-mono text-sm text-[var(--head-ink)]"><span className="text-[var(--head-ink)]/70">{sim ? 'Score' : 'Puntaje'} =</span><br />{sim ? `(C1 × ${(w1 / 100).toFixed(2)}) + (C2 × ${((100 - w1) / 100).toFixed(2)})` : 'C1 × C2'}</div>
+            <label className="block text-sm">C2 · Viabilidad y esfuerzo <span className="ml-1 text-[var(--muted)]">{100 - w1}%</span>
+              <input type="range" min={10} max={90} step={5} value={100 - w1} onChange={(e) => { setSim(true); setW1(100 - +e.target.value); }} className="mt-2 w-full cursor-pointer accent-[var(--accent)]" /></label>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--muted)]">
+            <span className="font-mono text-xs">{sim ? `Score = C1 × ${(w1 / 100).toFixed(2)} + C2 × ${((100 - w1) / 100).toFixed(2)}` : 'Puntaje = C1 × C2'}</span>
+            {sim && <button onClick={() => { setSim(false); setW1(60); }} className="btn ghost sm">Volver al original</button>}
           </div>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex gap-0.5 rounded-xl bg-[var(--panel-3)] p-0.5" role="tablist">
-          {([['catalog', 'Listado', total, I.list], ['ranking', 'Ranking', ranking.length ? `Top ${ranking.length}` : '', I.star]] as const).map(([k, l, b, ic]) => (
-            <button key={k} role="tab" aria-selected={view === k} disabled={k === 'catalog' ? !catalog.length : !ranking.length} onClick={() => setView(k)}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-40 ${view === k ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500 hover:text-[var(--text)]'}`}>
-              <Ico d={ic} size={15} />{l}{b !== '' && <span className="rounded-full bg-[var(--panel-3)] px-1.5 text-[11px]">{b}</span>}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="inline-flex gap-0.5 rounded-lg bg-[var(--panel-3)] p-0.5" role="tablist">
+          <button role="tab" aria-selected={view === 'catalog'} disabled={!catalog.length} onClick={() => setView('catalog')} className={seg(view === 'catalog')}>Listado</button>
+          <button role="tab" aria-selected={view === 'ranking'} disabled={!ranking.length} onClick={() => setView('ranking')} className={seg(view === 'ranking')}>Ranking</button>
+        </div>
+        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Filtrar por cuadrante">
+          {(['', ...KS] as const).map((k) => (
+            <button key={k || 'all'} onClick={() => setQuad(k)} aria-pressed={quad === k}
+              className={`cursor-pointer rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${quad === k ? 'bg-[var(--panel-3)] text-[var(--text)]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>
+              {k ? <><span className="font-mono text-xs" style={{ color: Q[k].color }}>{k}</span> <span className="text-xs">{count(k)}</span></> : 'Todas'}
             </button>
           ))}
         </div>
-        {(['', ...KS] as const).map((k) => (
-          <button key={k || 'all'} onClick={() => setQuad(k)} aria-pressed={quad === k}
-            className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-bold transition-all ${quad === k ? 'border-transparent text-[var(--accent-ink)] shadow-md' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:-translate-y-px'}`}
-            style={quad === k ? { background: k ? Q[k].color : 'var(--text)' } : undefined}>{k ? `${k} (${count(k)})` : 'Todos'}</button>
-        ))}
-        <div className="relative ml-auto min-w-[12rem] flex-[1_1_14rem] sm:max-w-xs">
-          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400"><Ico d={I.search} size={15} /></span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar estrategia" aria-label="Buscar estrategias"
-            className="block w-full rounded-lg border border-stone-300 bg-[var(--panel)] py-1.5 pl-8 pr-8 text-sm outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/15" />
-          {q && <button onClick={() => setQ('')} aria-label="Borrar búsqueda" className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-stone-400 hover:text-[var(--text)]"><Ico d={I.x} size={15} /></button>}
+        <div className="relative ml-auto min-w-[11rem] flex-[1_1_12rem] sm:max-w-xs">
+          <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--faint)]"><Ico d={I.search} size={15} /></span>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar" aria-label="Buscar estrategias"
+            className="block w-full rounded-lg border border-[var(--line)] bg-[var(--panel)] py-1.5 pl-8 pr-8 text-sm outline-none focus:border-[var(--accent)]" />
+          {q && <button onClick={() => setQ('')} aria-label="Borrar búsqueda" className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-[var(--faint)] hover:text-[var(--text)]"><Ico d={I.x} size={15} /></button>}
         </div>
-        {view === 'catalog' && <div className="inline-flex gap-0.5 rounded-lg bg-[var(--panel-3)] p-0.5" role="group" aria-label="Forma de visualización">               {([['cards', 'Tarjetas'], ['table', 'Tabla']] as const).map(([m, l]) => <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`cursor-pointer rounded-md px-2.5 py-0.5 text-xs font-semibold ${mode === m ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500'}`}>{l}</button>)}             </div>}
-        {filtered && <button onClick={clear} className="cursor-pointer text-xs font-semibold text-[var(--accent)] underline">Limpiar ({shown} de {view === 'catalog' ? catalog.length : ranking.length})</button>}
+        {filtered && <button onClick={clear} className="cursor-pointer text-xs text-[var(--accent)] underline">Limpiar ({shown} de {view === 'catalog' ? catalog.length : ranking.length})</button>}
       </div>
 
       {shown === 0 ? (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-stone-300 p-10 text-center">
-          <span className="text-stone-400"><Ico d={I.empty} size={40} /></span>
-          <b className="mt-2 font-[family-name:var(--display)] text-lg">Sin coincidencias</b>
-          <p className="m-0 mt-1 text-sm text-stone-600">Ninguna estrategia cumple los filtros actuales.</p>
-          <button onClick={clear} className="mt-3 cursor-pointer rounded-lg bg-[var(--solid-bg)] px-4 py-2 text-[13px] font-semibold text-[var(--solid-ink)]">Limpiar filtros</button>
+        <div className="rounded-xl border border-dashed border-[var(--line)] p-10 text-center">
+          <p className="m-0 text-sm text-[var(--muted)]">Ninguna estrategia cumple los filtros actuales.</p>
+          <button onClick={clear} className="btn ghost sm mt-3">Limpiar filtros</button>
         </div>
       ) : view === 'catalog' ? (
-        <div className="space-y-2">
-          {mode === 'cards' ? (
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-              {KS.filter((k) => cat.some((c) => quadOf(c.id) === k)).map((k) => (
-                <div key={k} className="min-w-0">
-                  <div className="mb-1.5 flex items-center gap-2">
-                    <span className="grid size-6 place-items-center rounded-md font-mono text-[11px] font-bold" style={{ background: Q[k].tint, color: Q[k].color }}>{k}</span>
-                    <h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">{Q[k].kind}</h3>
-                    <span className="rounded-full px-1.5 text-xs font-bold" style={{ background: Q[k].tint, color: Q[k].color }}>{cat.filter((c) => quadOf(c.id) === k).length}</span>
-                  </div>
-                  <div className="grid gap-2">
-                    {cat.filter((c) => quadOf(c.id) === k).map((c) => <StratCard key={c.id} c={c} q={q} r={rank.find((x) => x.id === c.id)} onOpen={() => setPrev(c.id)} />)}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="overflow-hidden rounded-2xl border border-stone-200 bg-[var(--panel)] shadow-sm">
-              <table className="w-full table-fixed border-collapse text-[13px]">
-                <thead><tr className="bg-[var(--panel-2)] text-left">{['ID', 'Estrategia', 'Componentes que la motivan', ''].map((h) => <th key={h} className="sticky top-0 px-3 py-2 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">{h}</th>)}</tr></thead>
-                <tbody>{cat.map((c) => {
-                  const [title, desc] = splitTitle(c.estrategia);
+        <div className="space-y-6">
+          {KS.filter((k) => cat.some((c) => quadOf(c.id) === k)).map((k) => (
+            <div key={k}>
+              <h3 className="m-0 flex items-baseline gap-2 border-b border-[var(--line)] pb-2 font-[family-name:var(--display)] text-sm font-medium text-[var(--muted)]">
+                <span className="font-mono text-xs font-semibold" style={{ color: Q[k].color }}>{k}</span>{Q[k].kind}<span className="text-xs text-[var(--faint)]">{cat.filter((c) => quadOf(c.id) === k).length}</span>
+              </h3>
+              <ul className="m-0 list-none divide-y divide-[var(--line)] p-0">
+                {cat.filter((c) => quadOf(c.id) === k).map((c) => {
+                  const r = posOf(c.id);
                   return (
-                    <tr key={c.id} onClick={() => setPrev(c.id)} className="group cursor-pointer border-t border-stone-200 align-top transition-colors hover:bg-[var(--panel-2)]">
-                      <td className="px-3 py-2"><IdBadge id={c.id} /><span className="mt-1.5 block text-xs font-semibold" style={{ color: Q[quadOf(c.id)]?.color }}>{c.tipo || Q[quadOf(c.id)]?.kind}</span></td>
-                      <td className="px-3 py-2"><b className="block font-[family-name:var(--display)] text-sm leading-snug group-hover:text-[var(--accent)]"><Hi text={title} q={q} /></b>{desc && <span className="mt-1 block text-sm leading-relaxed text-stone-600"><Hi text={desc} q={q} /></span>}</td>
-                      <td className="px-3 py-2"><Comps text={c.comps} /></td>
-                      <td className="px-3 py-2 text-right"><span className="inline-grid size-9 place-items-center rounded-lg border border-stone-200 group-hover:bg-[var(--panel-3)]" title="Vista rápida"><Ico d={I.eye} size={18} /></span></td>
-                    </tr>
+                    <li key={c.id}>
+                      <button onClick={() => setPrev(c.id)} className="flex w-full cursor-pointer items-start gap-3 rounded-lg px-1 py-3 text-left transition-colors hover:bg-[var(--panel-2)]">
+                        <Id id={c.id} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[15px] leading-snug"><Hi text={splitTitle(c.estrategia)[0]} q={q} /></span>
+                          {c.comps && <span className="mt-0.5 block text-xs text-[var(--muted)]">Nace de {comps(c.comps)}</span>}
+                        </span>
+                        {r && <span className="flex-none pt-0.5 text-right"><Niv n={r.nivel} /></span>}
+                      </button>
+                    </li>
                   );
-                })}</tbody>
-              </table>
+                })}
+              </ul>
             </div>
-          )}
+          ))}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-stone-200 bg-[var(--panel)] shadow-sm">
-          <table className="w-full table-fixed border-collapse text-[13px]">
-            <thead><tr className="bg-[var(--panel-2)] text-left">{['Rank', 'ID', 'Estrategia TOWS', 'C1 · Impacto', 'C2 · Viabilidad', sim ? 'Score' : 'Puntaje', 'Prioridad', ''].map((h) => <th key={h} className="px-3 py-2 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">{h}</th>)}</tr></thead>
-            <tbody>{rk.map((r) => {
-              const n = nivStyle(r.nivel), c = Q[quadOf(r.id)]?.color ?? 'var(--muted)';
-              return (
-                <tr key={r.id} className="border-t border-stone-200 transition-colors hover:bg-[var(--panel-2)]">
-                  <td className="px-3 py-2"><Medal n={r.pos} /></td>
-                  <td className="px-3 py-2"><IdBadge id={r.id} /></td>
-                  <td className="px-3 py-2 text-[13px] font-semibold leading-snug">{r.estrategia || '—'}</td>
-                  <td className="px-3 py-2"><b className="font-[family-name:var(--display)]">{r.c1}</b><span className="text-xs text-stone-500"> / 5</span><Bar v={r.c1} max={5} c="var(--accent)" /></td>
-                  <td className="px-3 py-2"><b className="font-[family-name:var(--display)]">{r.c2}</b><span className="text-xs text-stone-500"> / 5</span><Bar v={r.c2} max={5} c="var(--ok)" /></td>
-                  <td className="px-3 py-2"><span className="inline-block rounded-lg px-2.5 py-1 font-mono text-sm font-bold text-[var(--accent-ink)]" style={{ background: c }}>{sim ? r.val.toFixed(2) : r.score}</span></td>
-                  <td className="px-3 py-2"><span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold" style={{ background: n.bg, color: n.c }}><i className={`size-2 rounded-full ${n.pulse ? 'animate-pulse' : ''}`} style={{ background: n.c }} />{r.nivel || '—'}</span></td>
-                  <td className="px-3 py-2 text-right"><button onClick={() => setPrev(r.id)} aria-label={`Vista rápida de ${fmtId(r.id)}`} title="Vista rápida" className="grid size-9 cursor-pointer place-items-center rounded-lg border border-stone-200 hover:bg-[var(--panel-3)]"><Ico d={I.eye} size={18} /></button></td>
-                </tr>
-              );
-            })}</tbody>
-          </table>
-        </div>
+        <ol className="m-0 list-none divide-y divide-[var(--line)] border-y border-[var(--line)] p-0">
+          {rk.map((r) => (
+            <li key={r.id}>
+              <button onClick={() => setPrev(r.id)} className="grid w-full cursor-pointer grid-cols-[2rem_2.75rem_1fr] items-start gap-x-3 gap-y-2 px-1 py-3 text-left transition-colors hover:bg-[var(--panel-2)] sm:grid-cols-[2rem_2.75rem_1fr_9rem_5rem]">
+                <span className="pt-0.5 text-sm text-[var(--faint)]">{r.pos}</span>
+                <Id id={r.id} />
+                <span className="min-w-0 text-[15px] leading-snug">{r.estrategia || '—'}</span>
+                <span className="col-start-3 flex items-center gap-2 sm:col-start-auto">
+                  <span className="block h-1 flex-1 overflow-hidden rounded-full bg-[var(--panel-3)]"><span className="block h-full rounded-full" style={{ width: `${Math.min(100, (r.val / max) * 100)}%`, background: Q[quadOf(r.id)]?.color }} /></span>
+                  <span className="w-8 text-right font-mono text-xs text-[var(--muted)]">{sim ? r.val.toFixed(1) : r.score}</span>
+                </span>
+                <span className="hidden text-right sm:block"><Niv n={r.nivel} /></span>
+              </button>
+            </li>
+          ))}
+        </ol>
       )}
 
-      <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold text-stone-600">
-        {KS.map((k) => <span key={k} className="flex items-center gap-1.5"><i className="size-3 rounded-full" style={{ background: Q[k].color }} />{k} · {Q[k].kind}</span>)}
-        <span className="ml-auto text-stone-500">Nivel de prioridad: Alta 15–25 · Media 8–14 · Baja 1–7 (C1 × C2)</span>
-      </footer>
+      {view === 'ranking' && <p className="m-0 text-xs text-[var(--muted)]">Puntaje = C1 impacto × C2 viabilidad. Alta 15–25 · Media 8–14 · Baja 1–7.</p>}
 
       {prev && (
-        <DialogBox label="Vista rápida de la estrategia" width="42rem" onClose={() => setPrev('')}>
-          <div className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-[var(--panel)] p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <DialogBox label="Vista rápida de la estrategia" width="40rem" onClose={() => setPrev('')}>
+          <div className="max-h-[88vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start gap-3">
-              <IdBadge id={prev} />
               <div className="min-w-0 flex-1">
-                <span className="text-xs font-bold uppercase tracking-wider" style={{ color: Q[quadOf(prev)]?.color }}>{openCat?.tipo || Q[quadOf(prev)]?.kind}</span>
-                <h3 className="m-0 mt-1 font-[family-name:var(--display)] text-xl font-bold leading-snug">{openCat?.estrategia || (open && open.estrategia) || fmtId(prev)}</h3>
+                <p className="m-0 text-sm text-[var(--muted)]"><span className="font-mono text-xs font-semibold" style={{ color: Q[quadOf(prev)]?.color }}>{fmtId(prev)}</span> · {openCat?.tipo || Q[quadOf(prev)]?.kind}</p>
+                <h3 className="m-0 mt-2 font-[family-name:var(--display)] text-lg font-medium leading-snug">{openCat?.estrategia || (open && open.estrategia) || fmtId(prev)}</h3>
               </div>
-              <button onClick={() => setPrev('')} aria-label="Cerrar" className="cursor-pointer text-stone-500 hover:text-[var(--text)]"><Ico d={I.x} size={20} /></button>
+              <button onClick={() => setPrev('')} aria-label="Cerrar" className="cursor-pointer text-[var(--muted)] hover:text-[var(--text)]"><Ico d={I.x} size={20} /></button>
             </div>
             {open && (
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                {([['C1 · Impacto', `${open.c1} / 5`], ['C2 · Viabilidad', `${open.c2} / 5`], [sim ? 'Score simulado' : 'Puntaje', sim ? open.val.toFixed(2) : String(open.score)], ['Posición', `#${open.pos} de ${rank.length}`]] as const).map(([l, v]) => (
-                  <div key={l} className="rounded-xl bg-[var(--panel-2)] p-3"><small className="block text-[11px] font-bold uppercase tracking-[.08em] text-stone-500">{l}</small><b className="font-[family-name:var(--display)] text-xl">{v}</b></div>
+              <dl className="m-0 mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[var(--line)] pt-4 text-sm">
+                {([['Impacto (C1)', `${open.c1} de 5`], ['Viabilidad (C2)', `${open.c2} de 5`], [sim ? 'Score simulado' : 'Puntaje', sim ? open.val.toFixed(2) : String(open.score)], ['Posición', `${open.pos} de ${rank.length}`]] as const).map(([l, v]) => (
+                  <div key={l}><dt className="text-xs text-[var(--muted)]">{l}</dt><dd className="m-0 mt-0.5">{v}</dd></div>
                 ))}
-              </div>
+                <div className="col-span-2"><dt className="text-xs text-[var(--muted)]">Prioridad</dt><dd className="m-0 mt-0.5"><Niv n={open.nivel} /></dd></div>
+              </dl>
             )}
-            {openCat?.comps && <div className="mt-5"><small className="mb-2 block text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Componentes que la motivan</small><Comps text={openCat.comps} /><p className="m-0 mt-2 text-sm text-stone-600">{openCat.comps}</p></div>}
-            {open && <div className="mt-5 flex items-center justify-between rounded-xl p-3" style={{ background: nivStyle(open.nivel).bg }}><small className="text-[11px] font-bold uppercase tracking-[.1em] text-stone-600">Prioridad asignada</small><b className="font-[family-name:var(--display)] text-lg" style={{ color: nivStyle(open.nivel).c }}>{open.nivel || '—'}</b></div>}
+            {openCat?.comps && <p className="m-0 mt-5 border-t border-[var(--line)] pt-4 text-sm leading-relaxed text-[var(--muted)]">Nace de {openCat.comps}</p>}
           </div>
         </DialogBox>
       )}

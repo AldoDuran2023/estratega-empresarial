@@ -13,10 +13,6 @@ const Q: Record<K, { name: string; kind: string; badge: string; color: string; i
   DO: { name: 'Mini-Maxi', kind: 'Adaptativas', badge: 'Reorientación', color: 'var(--c-amber)', ink: 'var(--c-amber)', tint: 'color-mix(in srgb, var(--c-amber) 12%, transparent)', vector: 'Debilidades × Oportunidades', icon: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6' },
   DA: { name: 'Mini-Mini', kind: 'Supervivencia', badge: 'Mitigación de crisis', color: 'var(--c-red)', ink: 'var(--c-red)', tint: 'color-mix(in srgb, var(--c-red) 10%, transparent)', vector: 'Debilidades × Amenazas', icon: 'M12 9v4M12 17h.01M10.3 4.5 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0Z' },
 };
-const AX = {
-  O: { name: 'Oportunidades', color: 'var(--c-blue)', tint: 'var(--c-blue)' }, A: { name: 'Amenazas', color: 'var(--c-red)', tint: 'var(--c-red)' },
-  F: { name: 'Fortalezas', color: 'var(--c-green)', tint: 'var(--c-green)' }, D: { name: 'Debilidades', color: 'var(--c-amber)', tint: 'var(--c-amber)' },
-};
 
 const lines = (raw: string) => raw.split(/<br\s*\/?>/i).map((l) => l.replace(/^\s*([-*•]|\d+[.)])\s+/, '').trim()).filter(Boolean);
 const plain = (s: string) => s.replace(/[*_`]/g, '');
@@ -48,128 +44,86 @@ function parseItems(raw: string, k: K): Item[] {
 function parseSwot(raw = ''): SwotItem[] {
   return lines(raw).map((l) => { const t = plain(l); const m = t.match(/^\s*([FDOA]\d)\s*[:.)–—-]?\s*/); return { id: m?.[1] ?? '', text: m ? t.slice(m[0].length) : t }; });
 }
-const impactColor = (v?: string) => (/cr[ií]tico/i.test(v ?? '') ? 'var(--danger)' : /alto/i.test(v ?? '') ? 'var(--warn)' : 'var(--ok)');
 
-/** Encabezado de eje: solo identifica la fila o columna; el detalle de cada factor está en la matriz FODA. */
-function AxisHead({ axis, count, hot }: { axis: 'O' | 'A' | 'F' | 'D'; count: number; hot: string }) {
-  const a = AX[axis], on = hot.startsWith(axis);
-  return (
-    <div className={`flex items-center gap-2 rounded-xl border border-stone-200 bg-[var(--panel)] px-3 py-1.5 transition-all ${on ? 'shadow-md ring-2' : ''}`} style={{ ['--tw-ring-color' as string]: a.color }}>
-      <span className="grid size-6 flex-none place-items-center rounded-full text-xs font-bold text-[var(--accent-ink)]" style={{ background: a.color }}>{axis}</span>
-      <h4 className="m-0 min-w-0 flex-1 truncate font-[family-name:var(--display)] text-sm font-bold" style={{ color: a.color }}>{a.name}</h4>
-      {count > 0 && <span className="rounded-full bg-[var(--panel-2)] px-1.5 text-xs font-bold text-stone-500" title={`${count} factores en la matriz FODA`}>{count}</span>}
-    </div>
-  );
-}
-
-function Initiative({ it, color, lookup, onHot }: { it: Item; color: string; lookup: Record<string, string>; onHot: (r: string) => void }) {
+function Initiative({ it, color, lookup }: { it: Item; color: string; lookup: Record<string, string> }) {
   const [open, setOpen] = useState(false);
   const found = it.refs.filter((r) => lookup[r]);
   const more = !!it.body || found.length > 0;
-  const internal = it.refs.filter((r) => /^[FD]/.test(r)), external = it.refs.filter((r) => /^[OA]/.test(r));
-  const chip = (r: string, i: number) => (
-    <span key={i} tabIndex={0} title={lookup[r] ? `${r}: ${lookup[r]}` : r} onMouseEnter={() => onHot(r)} onMouseLeave={() => onHot('')} onFocus={() => onHot(r)} onBlur={() => onHot('')}
-      className="cursor-help rounded-full border border-stone-300 bg-[var(--panel)] px-1.5 text-[11px] font-bold text-stone-700 hover:border-[var(--accent)] hover:text-[var(--accent)]">{r}</span>
-  );
+  const meta = [it.refs.length ? it.refs.join(' × ') : '', it.impact ? `impacto ${it.impact.toLowerCase()}` : '', it.horizon ?? ''].filter(Boolean).join(' · ');
   return (
-    <article className="rounded-lg bg-[var(--panel-2)] px-3 py-2 transition-colors hover:bg-[var(--panel-3)]">
-      <button type="button" aria-expanded={open} disabled={!more} onClick={() => setOpen((o) => !o)} className="flex w-full enabled:cursor-pointer items-start gap-2.5 border-0 bg-transparent p-0 text-left text-inherit">
-        <span className="mt-0.5 flex-none rounded px-1.5 py-px font-mono text-[11px] font-bold text-[var(--accent-ink)]" style={{ background: color }}>{it.id}</span>
-        <h5 className={`m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-[13.5px] font-bold leading-snug ${open ? '' : 'line-clamp-3'}`}>{it.title}</h5>
-        {more && <span className="flex-none text-xs text-stone-500" aria-hidden="true">{open ? '▴' : '▾'}</span>}
+    <li className="border-t border-[var(--line)] first:border-t-0">
+      <button type="button" aria-expanded={open} disabled={!more} onClick={() => setOpen((o) => !o)} className="flex w-full enabled:cursor-pointer items-start gap-3 border-0 bg-transparent px-1 py-3 text-left text-inherit enabled:hover:bg-[var(--panel-2)]">
+        <span className="mt-0.5 w-11 flex-none font-mono text-xs font-semibold" style={{ color }}>{it.id}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-medium leading-snug">{it.title}</span>
+          {meta && <span className="mt-0.5 block text-xs text-[var(--muted)]">{meta}</span>}
+        </span>
+        {more && <span className="mt-1 flex-none text-xs text-[var(--muted)]" aria-hidden="true">{open ? 'Ocultar' : 'Ver'}</span>}
       </button>
-      <div className="mt-1 flex flex-wrap items-center gap-1 pl-9 text-[11px] text-stone-500">
-        {internal.map(chip)}{internal.length > 0 && external.length > 0 && <span className="font-bold">×</span>}{external.map(chip)}
-        {it.impact && <span className="ml-1 flex items-center gap-1 font-bold text-stone-600"><i className="size-2 rounded-full" style={{ background: impactColor(it.impact) }} />{it.impact.toLowerCase()}</span>}
-        {it.horizon && <span className="font-bold text-stone-600">{it.horizon}</span>}
-      </div>
       {open && more && (
-        <div className="mt-1.5 grid gap-1.5 pl-9 text-[13px] leading-snug text-stone-700">
+        <div className="grid gap-2 pb-3 pl-[3.75rem] pr-2 text-sm leading-relaxed text-[var(--muted)]">
           {it.body && <div className="[&_p]:m-0"><Markdown text={it.body} /></div>}
           {found.length > 0 && (
             <ul className="m-0 grid list-none gap-1 p-0">
-              {found.map((r) => <li key={r} className="flex gap-2"><b className="flex-none rounded border border-stone-300 bg-[var(--panel)] px-1.5 text-[11px] leading-5">{r}</b><span>{lookup[r]}</span></li>)}
+              {found.map((r) => <li key={r} className="flex gap-2"><span className="w-7 flex-none font-mono text-xs">{r}</span><span>{lookup[r]}</span></li>)}
             </ul>
           )}
         </div>
       )}
-    </article>
+    </li>
   );
 }
 
 export function CrossMatrix({ cells, swot, active }: { cells: Record<string, string>; swot?: Record<string, string>; active?: string }) {
-  const [flt, setFlt] = useState<'' | K>('');
-  const [hot, setHot] = useState('');
   const data = useMemo(() => Object.fromEntries((Object.keys(Q) as K[]).map((k) => [k, parseItems(cells[k] ?? '', k)])) as Record<K, Item[]>, [cells]);
   const sw = useMemo(() => ({ F: parseSwot(swot?.F), D: parseSwot(swot?.D), O: parseSwot(swot?.O), A: parseSwot(swot?.A) }), [swot]);
   const total = (Object.values(data) as Item[][]).reduce((s, a) => s + a.length, 0);
-  const pct = (k: K) => (total ? Math.round((data[k].length / total) * 100) : 0);
   const act = (active && active in Q ? active : '') as '' | K;
   const lead = act || ((Object.keys(Q) as K[]).sort((a, b) => data[b].length - data[a].length)[0]);
+  const [sel, setSel] = useState<K>(lead);
   const lookup = useMemo(() => Object.fromEntries((['F', 'D', 'O', 'A'] as const).flatMap((a) => sw[a].map((x, i) => [x.id || `${a}${i + 1}`, x.text]))), [sw]);
-
-  const quad = (k: K) => {
-    const q = Q[k], on = flt === k, dim = !!flt && !on;
-    return (
-      <section key={k} className={`flex min-w-0 flex-col rounded-xl border border-stone-200 bg-[var(--panel)] p-3 shadow-sm transition-all duration-300 ${on ? 'ring-2 ring-[var(--accent)]' : dim ? 'opacity-35' : ''}`}>
-        <header className="mb-2 flex flex-wrap items-center gap-2">
-          <span className="grid size-8 flex-none place-items-center rounded-full" style={{ background: q.tint, color: q.color }}><Ico d={q.icon} size={18} /></span>
-          <div className="min-w-0 flex-1">
-            <h4 className="m-0 font-[family-name:var(--display)] text-[15px] font-bold leading-tight">{k} · {q.name}</h4>
-            <small className="text-[11px] font-semibold text-stone-500">{q.kind} · {q.vector}</small>
-          </div>
-                    {act === k && <span className="rounded-full bg-[var(--solid-bg)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--solid-ink)]">Posición de la empresa</span>}
-        </header>
-        <div className="grid flex-1 content-start gap-1.5">{data[k].map((it, i) => <Initiative key={i} it={it} color={q.color} lookup={lookup} onHot={setHot} />)}</div>
-      </section>
-    );
-  };
+  const q = Q[sel];
 
   const exportTows = () => {
-    const md = (Object.keys(Q) as K[]).map((k) => `### ${k} · ${Q[k].name} (${Q[k].kind})\n\n${data[k].map((i) => `- **${i.id}** ${i.title}${i.body ? ` — ${i.body}` : ''}`).join('\n')}`).join('\n\n');
+    const md = (Object.keys(Q) as K[]).map((k) => `### ${k} · ${Q[k].name} (${Q[k].kind})\n\n${data[k].map((i) => `- ${i.id} ${i.title}${i.body ? ` — ${i.body}` : ''}`).join('\n')}`).join('\n\n');
     download('matriz-tows.md', `## Matriz cruzada FODA\n\n${md}\n`);
   };
 
   return (
-    <section id="sec-cruzada" className="tw-iso my-2 scroll-mt-4 space-y-3 text-[var(--text)]" aria-label="Matriz cruzada FODA">
+    <section id="sec-cruzada" className="tw-iso my-2 scroll-mt-4 space-y-5 text-[var(--text)]" aria-label="Matriz cruzada FODA">
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          
-          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Matriz cruzada FODA</h2>
+          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-semibold tracking-tight">Matriz cruzada FODA</h2>
+          <p className="m-0 mt-1 text-sm text-[var(--muted)]">{total} estrategias que combinan fortalezas y debilidades con oportunidades y amenazas.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-          <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{total} estrategias</span>
-          <span className="rounded-full px-2.5 py-1 font-bold" style={{ background: Q[lead].tint, color: Q[lead].ink }}>Rector: {lead} · {Q[lead].name}</span>
-          <div className="inline-flex gap-0.5 rounded-full bg-[var(--panel-3)] p-0.5" role="group" aria-label="Filtro de estrategias">
-            {(['', 'FO', 'FA', 'DO', 'DA'] as const).map((k) => (
-              <button key={k || 'all'} onClick={() => setFlt(k)} aria-pressed={flt === k} className={`cursor-pointer rounded-full px-2.5 py-0.5 font-bold transition-all ${flt === k ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500 hover:text-[var(--text)]'}`} style={flt === k && k ? { color: Q[k].color } : undefined}>{k || 'Todos'}</button>
-            ))}
-          </div>
-          <button onClick={exportTows} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" size={14} />Exportar</button>
-        </div>
+        <button onClick={exportTows} className="btn ghost sm"><Ico d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" size={14} />Exportar</button>
       </header>
 
-      <div className="grid gap-2 lg:grid-cols-[11.5rem_minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="hidden lg:block" />
-        <AxisHead axis="O" count={sw.O.length} hot={hot} />
-        <AxisHead axis="A" count={sw.A.length} hot={hot} />
-
-        <div className="hidden lg:block"><AxisHead axis="F" count={sw.F.length} hot={hot} /></div>
-        {quad('FO')}
-        {quad('FA')}
-
-        <div className="hidden lg:block"><AxisHead axis="D" count={sw.D.length} hot={hot} /></div>
-        {quad('DO')}
-        {quad('DA')}
+      <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Tipo de estrategia">
+        {(['FO', 'FA', 'DO', 'DA'] as K[]).map((k) => {
+          const on = sel === k, c = Q[k];
+          return (
+            <button key={k} role="tab" aria-selected={on} onClick={() => setSel(k)}
+              className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${on ? 'border-[var(--line-strong)] bg-[var(--panel)]' : 'border-[var(--line)] bg-[var(--panel-2)] hover:bg-[var(--panel)]'}`}>
+              <span className="grid size-10 flex-none place-items-center rounded-xl" style={{ background: c.tint, color: c.color }}><Ico d={c.icon} size={20} /></span>
+              <span className="min-w-0 flex-1">
+                <span className={`block text-[15px] ${on ? 'font-semibold' : 'font-medium'}`}>{c.kind}</span>
+                <span className="block truncate text-xs text-[var(--muted)]">{c.vector}</span>
+              </span>
+              <span className="flex-none text-sm tabular-nums text-[var(--muted)]">{data[k].length}</span>
+            </button>
+          );
+        })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-stone-200 bg-[var(--panel)] px-3 py-2 text-xs font-semibold text-stone-600">
-        <div className="flex h-2.5 min-w-40 flex-[1_1_12rem] overflow-hidden rounded-full bg-[var(--panel-3)]" role="img" aria-label="Distribución de estrategias por tipo">
-          {(Object.keys(Q) as K[]).map((k) => <span key={k} className="h-full" style={{ width: `${pct(k)}%`, background: Q[k].color }} title={`${k} ${pct(k)}%`} />)}
-        </div>
-        {(Object.keys(Q) as K[]).map((k) => <span key={k} className="flex items-center gap-1.5"><i className="size-2 rounded-full" style={{ background: Q[k].color }} />{Q[k].kind} {data[k].length}</span>)}
-        {data[lead][0] && <span className="ml-auto min-w-0 truncate text-stone-700"><b>Prioritaria:</b> <span className="font-mono">{data[lead][0].id}</span> · {data[lead][0].title}</span>}
-      </div>
+      <section aria-label={`${q.kind}: ${q.vector}`} className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] px-4 py-2 sm:px-5">
+        <p className="m-0 border-b border-[var(--line)] py-3 text-sm text-[var(--muted)]">
+          <span style={{ color: q.color }}>{sel} · {q.name}</span>. {q.badge}: {q.vector.toLowerCase()}.{act === sel ? ' Es el cuadrante donde se ubica la empresa.' : ''}
+        </p>
+        <ul className="m-0 list-none p-0">
+          {data[sel].length ? data[sel].map((it, i) => <Initiative key={i} it={it} color={q.color} lookup={lookup} />) : <li className="py-4 text-sm text-[var(--muted)]">Sin estrategias en este cuadrante.</li>}
+        </ul>
+      </section>
     </section>
   );
 }

@@ -44,7 +44,6 @@ const depKind = (d: string) => (/financ|presupuest|capital|inversi|fondos/i.test
 const splitDeps = (d: string) => d.split(/;|\s\|\s|\n/).map((x) => x.trim()).filter(Boolean);
 const splitRoles = (r: string) => { const t = r.replace(/^[A-ZÁÉÍÓÚ]{2,5}\b[\s:·–—-]+/, '').trim() || r; return t.split(/\s*[/·]\s*|\s+y\s+(?=[A-Z])/).map((x) => x.trim()).filter(Boolean); };
 const plazoParts = (t: string): [string, string] => { const m = t.match(/^\s*([^\d]*?)[\s(:·-]*(\d[\d\s–>-]*)?\)?\s*$/); if (!m) return [t, '']; const lab = m[1].replace(/\bplazo\b/i, '').replace(/[-\s]+$/, '').trim(); const rng = (m[2] ?? '').trim(); return [lab ? lab.replace(/(^|-)([a-záéíóú])/gi, (_, a, c) => a + c.toUpperCase()) : '', rng ? `${rng.replace(/\s+/g, '')} meses` : '']; };
-const initials = (r: string) => (r.match(/\b[A-ZÁÉÍÓÚ]{2,5}\b/)?.[0] ?? r.split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0].toUpperCase()).join('')) || '·';
 
 export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; plan: PlanRow[]; catalog: { id: string; tipo: string; estrategia: string }[] }) {
   const [hit, setHit] = useState('FO2');
@@ -57,11 +56,9 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
     if (!nv) { nv = r.findIndex((x) => x.cum >= 80) + 1 || Math.min(3, r.length); }
     return { r, nv, sum };
   }, [pareto]);
-  const { r, nv, sum } = rows;
+  const { r, nv } = rows;
   const vitals = r.slice(0, nv);
   const cover = vitals.length ? vitals[vitals.length - 1].cum : 0;
-  const vitalScore = vitals.reduce((s, x) => s + (x.score || 0), 0);
-  const lever = r.length ? cover / ((nv / r.length) * 100) : 0;
   const name = (id: string) => catalog.find((c) => c.id === id)?.estrategia || plan.find((p) => p.id === id)?.estrategia || '';
   const planOf = (id: string, i: number) => plan.find((p) => p.id === id) ?? (plan.every((p) => !p.id) ? plan[i] : undefined);
 
@@ -97,8 +94,8 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
     download('pareto-hoja-de-ruta.md', `## Pareto 80/20 y hoja de ruta\n\n${a}${b}`);
   };
   const cur = sel || vitals[0]?.id || '';
-  const card = 'rounded-2xl border border-stone-200 bg-[var(--panel)] shadow-sm';
-  const lbl = 'block font-[family-name:var(--display)] text-xs font-bold text-[var(--muted)]';
+  const card = 'rounded-xl border border-[var(--line)] bg-[var(--panel)]';
+  const lbl = 'block text-xs text-[var(--muted)]';
   const rowsG = vitals.map((v, i) => {
     const p = planOf(v.id, i);
     const sp = (p && norm[real.indexOf(spans[i] as Span)]) || { a: t0, b: t1 };
@@ -109,39 +106,29 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
   const refs = selRow?.p ? [...new Set((selRow.p.dependencia.toUpperCase().match(/\b(FO|FA|DO|DA)\s*-?\s*\d\b/g) ?? []).map((x) => x.replace(/[\s-]/g, '')))].filter((x) => x !== selRow.v.id) : [];
 
   return (
-    <section id="sec-pareto" className="tw-iso my-2 scroll-mt-4 space-y-3 text-[var(--text)]" aria-label="Análisis de Pareto 80/20">
-      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+    <section id="sec-pareto" className="tw-iso my-2 scroll-mt-4 space-y-5 text-[var(--text)]" aria-label="Análisis de Pareto 80/20">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          
-          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Estrategias vitales</h2>
-          <p className="m-0 mt-1 text-[13px] leading-snug text-[var(--muted)]">{nv} de {r.length} estrategias ({r.length ? Math.round((nv / r.length) * 100) : 0}%) concentran el {cover}% del puntaje: son las que se calendarizan.</p>
+          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-semibold tracking-tight">Estrategias vitales</h2>
+          <p className="m-0 mt-1 max-w-[60ch] text-sm leading-snug text-[var(--muted)]">{nv} de {r.length} estrategias concentran el {cover}% del puntaje. Son las que se calendarizan; el resto queda en seguimiento.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-          <span className="rounded-full bg-[var(--ok)]/15 px-2.5 py-1 text-[var(--ok)]">{cover}% concentrado</span>
-          <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">Puntaje vital {vitalScore} de {sum}</span>
-          <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{r.length - nv} triviales · {Math.max(0, 100 - cover).toFixed(1).replace(/\.0$/, '')}%</span>
-          <span className="rounded-full bg-[var(--solid-bg)] px-2.5 py-1 text-[var(--solid-ink)]">{lever.toFixed(1)}x vs. reparto uniforme</span>
-          <button onClick={exportMd} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d={I.dl} size={14} />Exportar</button>
-        </div>
+        <button onClick={exportMd} className="btn ghost sm"><Ico d={I.dl} size={14} />Exportar</button>
       </header>
 
       {plan.length > 0 && (
-        <div className="inline-flex gap-0.5 rounded-xl bg-[var(--panel-3)] p-0.5" role="tablist" aria-label="Vistas de Pareto">
-          {([['chart', 'Diagrama de Pareto'], ['plan', 'Cronograma de vitales']] as const).map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`cursor-pointer rounded-lg px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold transition-all ${tab === k ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500 hover:text-[var(--text)]'}`}>{l}</button>
+        <div className="inline-flex gap-0.5 rounded-lg bg-[var(--panel-3)] p-0.5" role="tablist" aria-label="Vistas de Pareto">
+          {([['chart', 'Diagrama'], ['plan', 'Cronograma']] as const).map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`cursor-pointer rounded-md px-3 py-1.5 text-[13px] transition-colors ${tab === k ? 'bg-[var(--panel)] text-[var(--text)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>{l}</button>
           ))}
         </div>
       )}
 
       {(tab === 'chart' || !plan.length) && (
         <div className={`${card} p-3 sm:p-4`}>
-          <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2"><h3 className="font-[family-name:var(--display)] text-base font-bold">Diagrama de Pareto</h3></div>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-stone-600">
-              <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-[var(--faint)]" />Individual % (color = cuadrante)</span>
-              <span className="flex items-center gap-1.5"><i className="h-0.5 w-3.5 bg-[var(--text)]" />Acumulado %</span>
-              <span className="flex items-center gap-1.5"><i className="w-3.5 border-t-2 border-dashed border-[var(--danger)]" />80%</span>
-            </div>
+          <div className="mb-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
+            <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-[var(--faint)]" />Individual (color = cuadrante)</span>
+            <span className="flex items-center gap-1.5"><i className="h-0.5 w-3.5 bg-[var(--text)]" />Acumulado</span>
+            <span className="flex items-center gap-1.5"><i className="w-3.5 border-t-2 border-dashed border-[var(--danger)]" />80%</span>
           </div>
           <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block h-auto max-h-72 w-full stroke-none" role="img" aria-label={`Pareto: ${nv} estrategias vitales concentran ${cover}% del impacto`}>
             <defs><linearGradient id="vb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--accent)" /><stop offset="1" stopColor="var(--accent)" /></linearGradient></defs>
@@ -154,54 +141,53 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
             {r.map((x, i) => <circle key={x.id} cx={cx(i)} cy={yR(x.cum)} r="4.5" fill="var(--text)" style={{ stroke: 'var(--panel)' }} strokeWidth="2" />)}
             {vitals.length > 0 && <g><rect x={L + bw * nv + 10} y={T + 6} width="112" height="26" rx="13" fill="var(--text)" /><text x={L + bw * nv + 66} y={T + 23} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--bg)">{cover}% acumulado</text></g>}
           </svg>
-                  <p className="m-0 mt-1 text-xs text-stone-500">Pasa el cursor sobre una barra para ver su puntaje y % acumulado.</p>
+                  <p className="m-0 mt-1 text-xs text-[var(--muted)]">Pasa el cursor sobre una barra para ver su puntaje y % acumulado.</p>
         </div>
       )}
 
 
       {plan.length > 0 && selRow && tab === 'plan' && (
         <div id="cronograma" className={`${card} scroll-mt-4 overflow-hidden`}>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-3 sm:px-5">
-            <div className="flex items-center gap-2"><h3 className="font-[family-name:var(--display)] text-lg font-bold">Cronograma de estrategias vitales</h3>{years && <span className="rounded-full bg-[var(--accent)]/10 px-2.5 py-0.5 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">{years}</span>}</div>
-            <span className="text-xs text-stone-500">Toca una fila para ver su detalle · los rombos son hitos</span>
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--line)] px-4 py-3 sm:px-5">
+            <p className="m-0 text-sm text-[var(--muted)]">{years ? `${years}. ` : ''}Toca una fila para ver su detalle; los rombos son hitos.</p>
           </div>
 
           <div className="@container"><div className="grid @md:grid-cols-[minmax(0,1fr)_clamp(14rem,36%,21rem)]">
           <div className="min-w-0 space-y-2 px-4 py-4 sm:px-5">
-            <div className="relative mx-3 mb-2 h-6 text-[11px] font-semibold text-stone-500" aria-hidden="true">
-              <span className="absolute left-0 top-0 rounded bg-[var(--panel-3)] px-1.5 py-0.5 text-stone-700">{tickStart}</span>
-              <span className="absolute right-0 top-0 rounded bg-[var(--panel-3)] px-1.5 py-0.5 text-stone-700">{tickEnd}</span>
+            <div className="relative mx-3 mb-2 h-6 text-[11px] text-[var(--muted)]" aria-hidden="true">
+              <span className="absolute left-0 top-0 rounded bg-[var(--panel-3)] px-1.5 py-0.5">{tickStart}</span>
+              <span className="absolute right-0 top-0 rounded bg-[var(--panel-3)] px-1.5 py-0.5">{tickEnd}</span>
               {ticks.filter((t) => t.pos > 14 && t.pos < 86).map((t) => <span key={t.label} className="absolute top-0.5 whitespace-nowrap" style={{ left: `${t.pos}%`, transform: 'translateX(-50%)' }}>{t.label}</span>)}
             </div>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
               {rowsG.map(({ v, p, left, width }) => { if (!p) return null; const q = qOf(v.id), on = v.id === cur; return (
                 <div key={v.id} role="button" tabIndex={0} aria-pressed={on} onClick={() => setSel(v.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setSel(v.id))}
-                  className={`min-w-0 cursor-pointer space-y-2 rounded-xl p-3 outline-none transition-all focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${on ? 'bg-[var(--panel-2)] ring-2 ring-[var(--accent)]/40' : 'hover:bg-[var(--panel-2)]'}`}>
+                  className={`min-w-0 cursor-pointer space-y-2 rounded-xl p-3 outline-none transition-all focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${on ? 'bg-[var(--panel-2)]' : 'hover:bg-[var(--panel-2)]'}`}>
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex-none rounded-md px-2 py-1 font-mono text-xs font-bold text-[var(--accent-ink)]" style={{ background: q?.color }}>{fmtId(v.id)}</span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-semibold" title={name(v.id) || p.estrategia}>{name(v.id) || p.estrategia}</span>
-                    <span className="hidden flex-none text-[11px] font-semibold text-stone-500 sm:block">{q?.kind} · {r.find((x) => x.id === v.id)?.score}/25</span>
+                    <span className="w-11 flex-none font-mono text-xs font-semibold" style={{ color: q?.color }}>{fmtId(v.id)}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm" title={name(v.id) || p.estrategia}>{name(v.id) || p.estrategia}</span>
+                    <span className="hidden flex-none text-xs text-[var(--muted)] sm:block">{q?.kind}</span>
                   </div>
                   <div className="relative h-9 rounded-lg bg-[var(--panel-3)]" style={{ overflow: 'visible' }}>
                     {ticks.map((t) => <i key={t.label} className="absolute inset-y-0 w-px" style={{ left: `${t.pos}%`, background: 'var(--line-strong)' }} />)}
-                    <div className="absolute top-1 h-7 rounded-md shadow-sm" style={{ left: `${left}%`, width: `${Math.min(width, 100 - left)}%`, background: q?.color }} title={p.periodo || p.plazo}>
+                    <div className="absolute top-1 h-7 rounded-md" style={{ left: `${left}%`, width: `${Math.min(width, 100 - left)}%`, background: q?.color }} title={p.periodo || p.plazo}>
                       {p.hitos.map((h, k) => { const pos = p.hitos.length > 1 ? (k / (p.hitos.length - 1)) * 88 + 6 : 50; const key = `${v.id}-${k}`; return (
                         <span key={k} onMouseEnter={() => setHit(key)} onMouseLeave={() => setHit('')} aria-label={`Hito ${k + 1}: ${h}`}
-                          className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[3px] border-2 border-white bg-[var(--text)] transition-transform hover:scale-125" style={{ left: `${pos}%` }}>
-                          {hit === key && <span className="absolute bottom-5 left-1/2 z-20 w-52 -translate-x-1/2 -rotate-45 rounded-lg bg-[var(--text)] px-3 py-2 text-left text-xs font-semibold leading-snug text-[var(--bg)] shadow-xl">H{k + 1} · {h}</span>}
+                          className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[3px] border-2 border-[var(--panel)] bg-[var(--text)] transition-transform hover:scale-125" style={{ left: `${pos}%` }}>
+                          {hit === key && <span className="absolute bottom-5 left-1/2 z-20 w-52 -translate-x-1/2 -rotate-45 rounded-lg bg-[var(--text)] px-3 py-2 text-left text-xs leading-snug text-[var(--bg)] shadow-xl">H{k + 1} · {h}</span>}
                         </span>); })}
                     </div>
                   </div>
                 </div>); })}
             </div>
             {selRow.p && selRow.p.hitos.length > 0 && (
-              <div className="mt-2 rounded-xl border border-stone-200 p-3">
+              <div className="mt-3 border-t border-[var(--line)] pt-4">
                 <span className={`${lbl} mb-2.5`}>Hitos de {fmtId(selRow.v.id)}</span>
                 <ol className="m-0 grid list-none gap-2 p-0" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(9.5rem, 1fr))' }}>
                   {selRow.p.hitos.map((h, k) => (
                     <li key={k} className="flex items-start gap-2 rounded-lg bg-[var(--panel-2)] p-2.5">
-                      <span className="grid size-6 flex-none place-items-center rounded-full font-[family-name:var(--display)] text-[11px] font-bold text-[var(--accent-ink)]" style={{ background: selQ?.color }}>{k + 1}</span>
-                      <div className="min-w-0"><p className="m-0 text-[13px] leading-snug">{h}</p><span className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">Programado</span></div>
+                      <span className="w-4 flex-none text-sm text-[var(--faint)]">{k + 1}</span>
+                      <p className="m-0 min-w-0 text-[13px] leading-snug">{h}</p>
                     </li>
                   ))}
                 </ol>
@@ -211,27 +197,27 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
 
           {selRow.p && (() => {
             const p = selRow.p, [pk, pr] = plazoParts(p.plazo), per = p.periodo.split(/\s*[–—]\s*|\s+-\s+|\s+a\s+/).filter(Boolean), roles = splitRoles(p.responsable), deps = splitDeps(p.dependencia);
-            const box = 'rounded-xl bg-[var(--panel)] p-3';
+            const box = 'rounded-lg bg-[var(--panel)] p-3';
             return (
-              <aside className="space-y-2.5 bg-[var(--panel-2)] p-3 @md:border-l @md:border-l-stone-200">
+              <aside className="space-y-2.5 bg-[var(--panel-2)] p-3 @md:border-l @md:border-l-[var(--line)]">
                 <div className="flex flex-wrap items-start gap-3">
-                  <span className="rounded-md px-2 py-1 font-mono text-xs font-bold text-[var(--accent-ink)]" style={{ background: selQ?.color }}>{fmtId(selRow.v.id)}</span>
-                  <div className="min-w-0 flex-[1_1_20rem]"><span className={lbl}>Estrategia · {selQ?.kind}</span><p className="m-0 mt-1 text-sm font-semibold leading-snug">{name(selRow.v.id) || p.estrategia}</p></div>
+                  <span className="font-mono text-xs font-semibold" style={{ color: selQ?.color }}>{fmtId(selRow.v.id)}</span>
+                  <div className="min-w-0 flex-[1_1_20rem]"><span className={lbl}>{selQ?.kind}</span><p className="m-0 mt-1 text-sm leading-snug">{name(selRow.v.id) || p.estrategia}</p></div>
                 </div>
                 <div className="grid gap-2.5">
                   <div className={box}>
                     <span className={lbl}>Plazo</span>
-                    <div className="mt-2 flex flex-wrap items-center gap-2"><span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-[var(--accent-ink)]" style={{ background: selQ?.color }}>{pk || '—'}</span>{pr && <b className="text-sm">{pr}</b>}</div>
-                    {per.length > 0 && <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold">{per.map((x, k) => <span key={k} className="contents">{k > 0 && <span className="text-stone-400">→</span>}<span className="rounded-md bg-[var(--panel-2)] px-2 py-1 capitalize">{x}</span></span>)}</div>}
+                    <div className="mt-2 flex flex-wrap items-center gap-2"><span className="text-sm">{[pk, pr].filter(Boolean).join(' · ') || '—'}</span></div>
+                    {per.length > 0 && <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">{per.map((x, k) => <span key={k} className="contents">{k > 0 && <span className="text-stone-400">→</span>}<span className="capitalize text-[var(--muted)]">{x}</span></span>)}</div>}
                   </div>
                   <div className={box}>
                     <span className={lbl}>Responsable</span>
-                    <div className="mt-2 flex items-center gap-2.5"><span className="grid size-10 flex-none place-items-center rounded-full bg-[var(--text)] font-[family-name:var(--display)] text-xs font-bold text-[var(--bg)]">{initials(p.responsable)}</span><b className="text-sm leading-snug">{roles[0] || p.responsable || '—'}</b></div>
-                    {roles.length > 1 && <div className="mt-2.5 flex flex-wrap gap-1.5">{roles.slice(1).map((x, k) => <span key={k} className="rounded-full border border-stone-300 px-2.5 py-0.5 text-xs font-semibold text-stone-700">{x}</span>)}</div>}
+                    <div className="mt-2 flex items-center gap-2.5"><span className="text-sm leading-snug">{roles[0] || p.responsable || '—'}</span></div>
+                    {roles.length > 1 && <div className="mt-2.5 flex flex-wrap gap-1.5">{roles.slice(1).map((x, k) => <span key={k} className="text-xs text-[var(--muted)]">{x}</span>)}</div>}
                   </div>
                   <div className={box}>
                     <span className={lbl}>Dependencias</span>
-                    {deps.length ? <ul className="m-0 mt-2 grid list-none gap-2 p-0">{deps.map((d, k) => <li key={k} className="flex flex-col items-start gap-1"><span className="flex-none rounded-full bg-[var(--warn)]/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--warn)]">{depKind(d)}</span><span className="text-sm leading-snug">{d}</span></li>)}</ul> : <b className="mt-2 block text-sm">Sin dependencias declaradas</b>}
+                    {deps.length ? <ul className="m-0 mt-2 grid list-none gap-2 p-0">{deps.map((d, k) => <li key={k} className="flex flex-col items-start gap-1"><span className="text-xs text-[var(--warn)]">{depKind(d).charAt(0) + depKind(d).slice(1).toLowerCase()}</span><span className="text-sm leading-snug">{d}</span></li>)}</ul> : <span className="mt-2 block text-sm">Sin dependencias declaradas</span>}
                     {refs.length > 0 && <span className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-stone-600"><Ico d={I.link} size={13} />Depende de {refs.map((x) => <b key={x} className="rounded-full border border-stone-300 px-2 py-0.5">{fmtId(x)}</b>)}</span>}
                   </div>
                 </div>
@@ -242,9 +228,7 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--panel-2)] px-4 py-3 text-[var(--text)]">
-        <div className="min-w-0 flex-[1_1_22rem]"><b className="block font-[family-name:var(--display)] text-sm">Dictamen de despliegue</b><p className="m-0 mt-0.5 text-sm leading-snug text-[var(--text)]">{nv} {nv === 1 ? 'estrategia vital' : 'estrategias vitales'} ({vitals.map((v) => fmtId(v.id)).join(', ')}) concentran el {cover}% del impacto; el resto queda en seguimiento.</p></div>
-      </div>
+      <p className="m-0 max-w-[70ch] text-sm leading-relaxed text-[var(--muted)]">{nv} {nv === 1 ? 'estrategia vital' : 'estrategias vitales'} ({vitals.map((v) => fmtId(v.id)).join(', ')}) concentran el {cover}% del impacto.</p>
     </section>
   );
 }
