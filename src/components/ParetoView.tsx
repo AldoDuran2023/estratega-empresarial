@@ -113,7 +113,7 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
         <div className="min-w-0">
           
           <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Estrategias vitales</h2>
-          <p className="m-0 text-[13px] text-stone-600">{nv} de {r.length} estrategias ({r.length ? Math.round((nv / r.length) * 100) : 0}%) concentran el {cover}% del puntaje: son las que se calendarizan.</p>
+          <p className="m-0 mt-1 text-[13px] leading-snug text-[var(--muted)]">{nv} de {r.length} estrategias ({r.length ? Math.round((nv / r.length) * 100) : 0}%) concentran el {cover}% del puntaje: son las que se calendarizan.</p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           <span className="rounded-full bg-[var(--ok)]/15 px-2.5 py-1 text-[var(--ok)]">{cover}% concentrado</span>

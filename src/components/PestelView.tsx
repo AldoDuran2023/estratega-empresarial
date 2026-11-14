@@ -88,7 +88,7 @@ export function PestelView({ md }: { md: string }) {
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           
-          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight text-stone-900">Análisis PESTEL</h2>
+          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight ">Análisis PESTEL</h2>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{factors.length} factores</span>
@@ -162,7 +162,7 @@ export function PestelView({ md }: { md: string }) {
         <section key={dim.key} aria-label={`Dimensión ${dim.label}`} className={`${card} min-w-0 p-4 shadow-sm animate-[fadeInSlide_.3s_ease_both]`}>
           <div className="flex flex-wrap items-center gap-3">
             <span className="grid size-10 flex-none place-items-center rounded-xl bg-[var(--pc)]"><Ico d={dim.icon} size={22} c="var(--accent-ink)" /></span>
-            <h3 className="m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-lg font-bold text-stone-900">{dim.label} <span className="text-sm font-semibold text-stone-500">· {fs.length} {fs.length === 1 ? 'factor' : 'factores'}</span></h3>
+            <h3 className="m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-lg font-bold ">{dim.label} <span className="text-sm font-semibold text-stone-500">· {fs.length} {fs.length === 1 ? 'factor' : 'factores'}</span></h3>
             <span className={`rounded-lg px-2.5 py-1 text-xs font-bold ${senCls}`}>{sen.arrow} {sen.t}</span>
             {plazos.length > 0 && <span className="rounded-lg bg-[var(--panel-3)] px-2.5 py-1 text-xs font-semibold text-stone-700">Plazo: {plazos.join(' · ')}</span>}
           </div>
@@ -174,7 +174,7 @@ export function PestelView({ md }: { md: string }) {
                 <article key={f.id} className={`rounded-xl border p-3 ${k === 0 && magN(f) === 3 ? 'border-[var(--pc)] bg-[var(--pl)]' : 'border-stone-200/90 bg-stone-50/50'}`}>
                   <div className="flex flex-wrap items-center gap-2">
                     <code className="grid h-5 min-w-5 place-items-center rounded-md bg-stone-200 px-1 font-mono text-[11px] font-bold">{f.id}</code>
-                    <b className="min-w-32 flex-1 text-[14.5px] leading-snug text-stone-900">{f.factor}</b>
+                    <b className="min-w-32 flex-1 text-[14.5px] leading-snug ">{f.factor}</b>
                     <span className={chip(isOpp(f.oa))}>{isOpp(f.oa) ? '↗' : '↘'} {f.oa}</span>
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600"><Dots n={magN(f)} color={dim.color} />{magLabel(f)}</span>
                   </div>

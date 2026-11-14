@@ -63,7 +63,7 @@ function Inner({ cpm }: { cpm: NonNullable<ReturnType<typeof parseCpm>> }) {
         <div className="min-w-0 flex-[1_1_22rem]">
           
           <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Perfil competitivo</h2>
-          <div className="line-clamp-2 text-[13px] leading-snug text-stone-600">{read.pos[0] ? <Markdown text={read.pos[0]} /> : 'Calificación de 1 (debilidad mayor) a 4 (fortaleza mayor), ponderada por el peso de cada factor.'}</div>
+          <div className="mt-1 line-clamp-2 text-[13px] leading-snug text-[var(--muted)]">{read.pos[0] ? <Markdown text={read.pos[0]} /> : 'Calificación de 1 (debilidad mayor) a 4 (fortaleza mayor), ponderada por el peso de cada factor.'}</div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           {cpm.pre && <button onClick={() => setNote((v) => !v)} aria-expanded={note} className="flex cursor-pointer items-center gap-1 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d={I.info} size={13} />Metodología</button>}

@@ -25,7 +25,7 @@ function CompanyCard({ chatId, m }: { chatId: string; m: CompanyMsg }) {
             <div className="cand-main">
               <b>{e.razon_social || e.nombre_comercial || 'Sin nombre'}</b>
               {e.nombre_comercial && e.razon_social && <span className="muted"> ({e.nombre_comercial})</span>}
-              <div className="cand-meta">{e.ruc ? 'RUC ' + e.ruc : 'RUC no disponible en la fuente'}{e.estado ? ' · ' + e.estado : ''}{e.condicion ? ' · ' + e.condicion : ''}</div>
+              <div className="cand-tags"><span className="cand-ruc">{e.ruc ? 'RUC ' + e.ruc : 'RUC no disponible en la fuente'}</span>{[e.estado, e.condicion].filter(Boolean).map((t) => <span key={t} className={`cand-tag${/^(activo|habido)$/i.test(String(t).trim()) ? ' ok' : ' warn'}`}>{t}</span>)}</div>
               {e.direccion && <div className="cand-meta">{e.direccion}</div>}
               {e.giro && <div className="cand-meta">{e.giro}</div>}
               {e.url && <div className="cand-meta">{e.url}</div>}

@@ -63,7 +63,7 @@ function Inner({ p }: { p: NonNullable<ReturnType<typeof parsePorter>> }) {
         <div className="min-w-0">
           
           <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Cinco fuerzas de Porter</h2>
-          {(p.entity || p.industry) && <p className="m-0 text-[13px] text-stone-600">{p.entity && <b className="text-[var(--text)]">{p.entity}</b>}{p.entity && p.industry && ' · '}{p.industry}</p>}
+          {(p.entity || p.industry) && <p className="m-0 mt-1 text-[13px] leading-snug text-[var(--muted)]">{p.entity && <b className="text-[var(--text)]">{p.entity}</b>}{p.entity && p.industry && ' · '}{p.industry}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">Atractivo: <b style={{ color: 'var(--warn)' }}>{atractivo(avg)}</b></span>

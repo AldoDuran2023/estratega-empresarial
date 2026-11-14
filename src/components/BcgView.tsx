@@ -105,7 +105,7 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
         <div className="min-w-0 flex-[1_1_20rem]">
           
           <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Clasificación y balance del portafolio</h2>
-          <p className="m-0 text-[13px] text-stone-600">Crecimiento del mercado frente a la cuota relativa de cada unidad estratégica (UEN).</p>
+          <p className="m-0 mt-1 text-[13px] leading-snug text-[var(--muted)]">Crecimiento del mercado frente a la cuota relativa de cada unidad estratégica (UEN).</p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{rows.length} {rows.length === 1 ? 'UEN' : 'UENs'} · cobertura {Math.round((classified / rows.length) * 100)}%</span>
