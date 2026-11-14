@@ -26,7 +26,7 @@ import { EmptySection } from './EmptySection';
 import { InterpretView } from './InterpretView';
 import { ReferencesView } from './ReferencesView';
 import { isStepped, outline } from '../lib/quadrants';
-const GROUPS = ['Empresa', 'Documentos', 'Análisis', 'Referencias'];
+const GROUPS = ['Empresa', 'Documentos', 'Anexos', 'Referencias'];
 
 function Ficha({ e }: { e: Empresa }) {
   const shown = fichaRows(e);

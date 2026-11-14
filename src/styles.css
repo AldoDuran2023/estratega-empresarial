@@ -1374,3 +1374,28 @@ button:active:not(:disabled) { transform: scale(.97); }
 .cand-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
 .cand-tag.ok::before { background: var(--ok); }
 .cand-tag.warn::before { background: var(--warn); }
+
+/* ---------- documentos (Plan e Informe de gestión): lectura en la tipografía del sistema ---------- */
+.doc { --doc-font: var(--font); font-family: var(--font); border-radius: 16px; border-color: var(--line); }
+.doc-cover h2 { font-family: var(--display); font-size: clamp(24px, 3vw, 32px); margin: 0; }
+.doc-sub { margin: 4px 0 14px; font-size: 16px; font-weight: 600; color: var(--muted); }
+.doc-meta { gap: 6px 10px; padding-top: 14px; }
+.doc-meta > div { flex-direction: row; align-items: baseline; gap: 6px; padding: 3px 11px; border-radius: 999px; background: var(--panel-2); }
+.doc-meta dt { font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--muted); }
+.doc-meta dt::after { content: ":"; }
+.doc-meta dd { font-size: 13px; }
+.doc-all { border-radius: 999px; border-color: var(--line-strong); }
+.doc .table-block { border-radius: 12px; border-color: var(--line); }
+.doc-sec.exec { border-radius: 16px; border-color: var(--line); padding: 0 clamp(14px, 2vw, 22px); }
+.doc-h { font-family: var(--display); font-size: 19px; letter-spacing: -.01em; }
+.doc-n { font-family: var(--display); font-variant-numeric: tabular-nums; border-radius: 8px; background: var(--panel-3); color: var(--text); }
+.doc-tag { border-radius: 999px; background: var(--panel-3); color: var(--muted); letter-spacing: 0; text-transform: none; font-weight: 600; }
+.doc-body { font-size: 16px; }
+.doc-body > p, .doc-body > ul, .doc-body > ol, .doc-body > blockquote { max-width: 72ch; }
+.doc-body p, .doc-body li { line-height: 1.7; }
+.doc-body h4 { font-family: var(--display); }
+.doc-body h5 { letter-spacing: 0; text-transform: none; font-size: .95em; font-weight: 700; }
+.doc-body th { letter-spacing: 0; text-transform: none; font-size: 13px; }
+.doc-foot { border-top-color: var(--line); }
+
+.doc-sec.exec .doc-body { font-size: 16px; }

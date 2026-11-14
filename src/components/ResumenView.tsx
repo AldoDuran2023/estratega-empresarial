@@ -76,25 +76,31 @@ export function ResumenView({ name, tabs, onOpen }: { name: string; tabs: Tab[];
       )}
 
 
-      <section aria-label="Secciones del informe">
-        <h3 className="m-0 mb-2 font-[family-name:var(--display)] text-base font-bold">Secciones</h3>
-        <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
-          {sections.map((t) => {
-            const flag = t.failed ? 'No se generó' : t.empty ? 'Incompleta' : '';
-            return (
-              <li key={t.id}>
-                <button onClick={() => onOpen(t.id)} className="flex w-full cursor-pointer items-start justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--panel)] p-3 text-left transition-colors hover:bg-[var(--panel-2)]">
-                  <span className="min-w-0">
-                    <b className="block font-[family-name:var(--display)] text-[15px]">{t.label}</b>
-                    <span className="mt-0.5 block text-[13px] leading-snug text-[var(--muted)]">{ABOUT[t.id] ?? 'Análisis complementario.'}</span>
-                  </span>
-                  {flag && <span className="flex-none rounded-full bg-[var(--panel-3)] px-2 py-0.5 text-[11px] font-bold text-[var(--warn)]">{flag}</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      {[['Documentos para la dirección', [1]], ['Anexos de análisis', [2]], ['Referencias', [3]], ['Empresa', [0]]].map(([title, gs]) => {
+        const list = sections.filter((t) => (gs as number[]).includes(t.group ?? 2));
+        if (!list.length) return null;
+        return (
+          <section key={title as string} aria-label={title as string}>
+            <h3 className="m-0 mb-2 font-[family-name:var(--display)] text-base font-bold">{title as string}</h3>
+            <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+              {list.map((t) => {
+                const flag = t.failed ? 'No se generó' : t.empty ? 'Incompleta' : '';
+                return (
+                  <li key={t.id}>
+                    <button onClick={() => onOpen(t.id)} className="flex h-full w-full cursor-pointer items-start justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--panel)] p-3 text-left transition-colors hover:bg-[var(--panel-2)]">
+                      <span className="min-w-0">
+                        <b className="block font-[family-name:var(--display)] text-[15px]">{t.label}</b>
+                        <span className="mt-0.5 block text-[13px] leading-snug text-[var(--muted)]">{ABOUT[t.id] ?? 'Análisis complementario.'}</span>
+                      </span>
+                      {flag && <span className="flex-none rounded-full bg-[var(--panel-3)] px-2 py-0.5 text-[11px] font-bold text-[var(--warn)]">{flag}</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

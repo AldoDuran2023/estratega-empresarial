@@ -49,8 +49,8 @@ export function PlanView({ md, label, empresa, ruc, ts }: Props) {
   return (
     <article className="doc" aria-label={label}>
       <header className="doc-cover">
-        <span className="doc-kind">{label}</span>
-        <h2>{empresa || label}</h2>
+        <h2>{label}</h2>
+        {empresa && <p className="doc-sub">{empresa}</p>}
         <dl className="doc-meta">
           {ruc && <div><dt>RUC</dt><dd>{ruc}</dd></div>}
           {fecha && <div><dt>Emitido</dt><dd>{fecha}</dd></div>}
