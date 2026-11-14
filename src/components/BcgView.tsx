@@ -53,7 +53,7 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
       <div key={q} role="button" tabIndex={0} aria-pressed={on} aria-label={`Cuadrante ${c.title}: ${us.length} unidades`} onClick={() => setFocus(on ? '' : q)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setFocus(on ? '' : q))}
         className={`bcg-in group cursor-pointer rounded-lg bg-[var(--panel)]/95 p-3 outline-none backdrop-blur-sm transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${on ? 'z-10 scale-[1.02] shadow-xl' : off ? 'scale-[.98] opacity-40' : dim ? 'opacity-90 hover:opacity-100 hover:shadow-md' : 'shadow-sm hover:shadow-md'}`} style={{ animationDelay: `${i * 90}ms` }}>
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="grid size-8 flex-none place-items-center rounded-lg text-white " style={{ background: c.color }}><Ico d={c.icon} size={16} c="var(--accent-ink)" /></span>
+          <span className="grid size-8 flex-none place-items-center rounded-lg text-[var(--accent-ink)] " style={{ background: c.color }}><Ico d={c.icon} size={16} c="var(--accent-ink)" /></span>
           <b className="flex-1 whitespace-nowrap font-[family-name:var(--display)] text-[15px]">{c.title} <span className="font-semibold text-stone-500">· {us.length}</span></b>
           <span className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider" style={{ background: c.tint, color: c.ink }}>{c.act}</span>
         </div>
@@ -79,10 +79,10 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
     const c = Q[q], us = of(q);
     return (
       <div key={q} className="bcg-in grid overflow-hidden rounded-xl border border-stone-200 @md:grid-cols-[minmax(13rem,17rem)_1fr]" style={{ animationDelay: `${i * 70}ms` }}>
-        <div className="p-4 text-white" style={{ background: `linear-gradient(135deg, ${c.color}, ${c.ink})` }}>
-          <div className="flex items-center gap-2.5"><span className="grid size-9 flex-none place-items-center rounded-lg bg-white/20"><Ico d={c.icon} size={18} c="var(--accent-ink)" /></span><b className="min-w-0 flex-1 font-[family-name:var(--display)] text-base text-white">{c.title}</b></div>
+        <div className="p-4 text-[var(--accent-ink)]" style={{ background: `linear-gradient(135deg, ${c.color}, ${c.ink})` }}>
+          <div className="flex items-center gap-2.5"><span className="grid size-9 flex-none place-items-center rounded-lg bg-white/20"><Ico d={c.icon} size={18} c="var(--accent-ink)" /></span><b className="min-w-0 flex-1 font-[family-name:var(--display)] text-base text-[var(--accent-ink)]">{c.title}</b></div>
           <span className="mt-2 inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">{c.act}</span>
-          <p className="m-0 mt-2 text-[13px] leading-snug text-white/90">{c.def}</p>
+          <p className="m-0 mt-2 text-[13px] leading-snug text-[var(--accent-ink)]/90">{c.def}</p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">{AX[q].map((t) => <span key={t} className="rounded-full bg-black/20 px-2 py-0.5 text-[11px] font-semibold">{t}</span>)}</div>
         </div>
         <div className="p-4" style={{ background: `color-mix(in srgb, ${c.color} 7%, var(--panel))` }}>
@@ -152,7 +152,7 @@ function Inner({ b }: { b: NonNullable<ReturnType<typeof parseBcg>> }) {
           <div className="bcg-pop mt-3 rounded-xl bg-[var(--panel-2)] p-3.5">
             <div className="flex flex-wrap items-center gap-2"><b className="font-[family-name:var(--display)] text-sm">Simular: llevar «{selRow.name}» a…</b>
               <span className="ml-auto flex flex-wrap gap-1.5">{(['E', 'I', 'V', 'P'] as BcgQuad[]).map((q) => <button key={q} onClick={() => setMoved((m) => { const n = { ...m }; if (q === selRow.q) delete n[selRow.name]; else n[selRow.name] = q; return n; })} aria-pressed={eq(selRow) === q}
-                className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-bold transition-all ${eq(selRow) === q ? 'text-white shadow-md' : 'bg-[var(--panel)] hover:-translate-y-px'}`} style={eq(selRow) === q ? { background: Q[q].color, borderColor: Q[q].color } : { borderColor: Q[q].color, color: Q[q].ink }}>{Q[q].title}</button>)}</span></div>
+                className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-bold transition-all ${eq(selRow) === q ? 'text-[var(--accent-ink)] shadow-md' : 'bg-[var(--panel)] hover:-translate-y-px'}`} style={eq(selRow) === q ? { background: Q[q].color, borderColor: Q[q].color } : { borderColor: Q[q].color, color: Q[q].ink }}>{Q[q].title}</button>)}</span></div>
             <p className="m-0 mt-2 text-sm leading-snug text-stone-600">{moved[selRow.name] ? <>Con este cambio la estrategia pasaría de <b>{selRow.estrategia.replace(/\[Supuesto[^\]]*\]/gi, '').trim() || '—'}</b> a <b style={{ color: Q[moved[selRow.name]].ink }}>{Q[moved[selRow.name]].act}</b>. Es una prueba: no modifica el análisis.</> : 'Elige un cuadrante para ver cómo cambiaría la estrategia sugerida de esta unidad.'}</p>
           </div>
         )}

@@ -151,7 +151,7 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
             <line x1={L + bw * nv} x2={L + bw * nv} y1={T} y2={H - B} style={{ stroke: 'var(--faint)' }} strokeWidth="1.5" strokeDasharray="3 4" />
             <path d={line} fill="none" stroke="var(--ok)" strokeWidth="3" strokeLinejoin="round" />
             {r.map((x, i) => <circle key={x.id} cx={cx(i)} cy={yR(x.cum)} r="4.5" fill="var(--ok)" style={{ stroke: 'var(--panel)' }} strokeWidth="2" />)}
-            {vitals.length > 0 && <g><rect x={L + bw * nv + 10} y={T + 6} width="112" height="26" rx="13" fill="var(--text)" /><text x={L + bw * nv + 66} y={T + 23} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--accent-ink)">{cover}% acumulado</text></g>}
+            {vitals.length > 0 && <g><rect x={L + bw * nv + 10} y={T + 6} width="112" height="26" rx="13" fill="var(--text)" /><text x={L + bw * nv + 66} y={T + 23} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--bg)">{cover}% acumulado</text></g>}
           </svg>
                   <p className="m-0 mt-1 text-xs text-stone-500">Pasa el cursor sobre una barra para ver su puntaje y % acumulado.</p>
         </div>
@@ -177,7 +177,7 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
                 <div key={v.id} role="button" tabIndex={0} aria-pressed={on} onClick={() => setSel(v.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setSel(v.id))}
                   className={`min-w-0 cursor-pointer space-y-2 rounded-xl p-3 outline-none transition-all focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${on ? 'bg-[var(--panel-2)] ring-2 ring-[var(--accent)]/40' : 'hover:bg-[var(--panel-2)]'}`}>
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex-none rounded-md px-2 py-1 font-mono text-xs font-bold text-white" style={{ background: q?.color }}>{fmtId(v.id)}</span>
+                    <span className="flex-none rounded-md px-2 py-1 font-mono text-xs font-bold text-[var(--accent-ink)]" style={{ background: q?.color }}>{fmtId(v.id)}</span>
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold" title={name(v.id) || p.estrategia}>{name(v.id) || p.estrategia}</span>
                     <span className="hidden flex-none text-[11px] font-semibold text-stone-500 sm:block">{q?.kind} · {r.find((x) => x.id === v.id)?.score}/25</span>
                   </div>
@@ -187,7 +187,7 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
                       {p.hitos.map((h, k) => { const pos = p.hitos.length > 1 ? (k / (p.hitos.length - 1)) * 88 + 6 : 50; const key = `${v.id}-${k}`; return (
                         <span key={k} onMouseEnter={() => setHit(key)} onMouseLeave={() => setHit('')} aria-label={`Hito ${k + 1}: ${h}`}
                           className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[3px] border-2 border-white bg-[var(--text)] transition-transform hover:scale-125" style={{ left: `${pos}%` }}>
-                          {hit === key && <span className="absolute bottom-5 left-1/2 z-20 w-52 -translate-x-1/2 -rotate-45 rounded-lg bg-[var(--text)] px-3 py-2 text-left text-xs font-semibold leading-snug text-white shadow-xl">H{k + 1} · {h}</span>}
+                          {hit === key && <span className="absolute bottom-5 left-1/2 z-20 w-52 -translate-x-1/2 -rotate-45 rounded-lg bg-[var(--text)] px-3 py-2 text-left text-xs font-semibold leading-snug text-[var(--bg)] shadow-xl">H{k + 1} · {h}</span>}
                         </span>); })}
                     </div>
                   </div>
@@ -199,7 +199,7 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
                 <ol className="m-0 grid list-none gap-2 p-0" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(9.5rem, 1fr))' }}>
                   {selRow.p.hitos.map((h, k) => (
                     <li key={k} className="flex items-start gap-2 rounded-lg bg-[var(--panel-2)] p-2.5">
-                      <span className="grid size-6 flex-none place-items-center rounded-full font-[family-name:var(--display)] text-[11px] font-bold text-white" style={{ background: selQ?.color }}>{k + 1}</span>
+                      <span className="grid size-6 flex-none place-items-center rounded-full font-[family-name:var(--display)] text-[11px] font-bold text-[var(--accent-ink)]" style={{ background: selQ?.color }}>{k + 1}</span>
                       <div className="min-w-0"><p className="m-0 text-[13px] leading-snug">{h}</p><span className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">Programado</span></div>
                     </li>
                   ))}
@@ -214,18 +214,18 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
             return (
               <aside className="space-y-2.5 bg-[var(--panel-2)] p-3 @md:border-l @md:border-l-stone-200">
                 <div className="flex flex-wrap items-start gap-3">
-                  <span className="rounded-md px-2 py-1 font-mono text-xs font-bold text-white" style={{ background: selQ?.color }}>{fmtId(selRow.v.id)}</span>
+                  <span className="rounded-md px-2 py-1 font-mono text-xs font-bold text-[var(--accent-ink)]" style={{ background: selQ?.color }}>{fmtId(selRow.v.id)}</span>
                   <div className="min-w-0 flex-[1_1_20rem]"><span className={lbl}>Estrategia · {selQ?.kind}</span><p className="m-0 mt-1 text-sm font-semibold leading-snug">{name(selRow.v.id) || p.estrategia}</p></div>
                 </div>
                 <div className="grid gap-2.5">
                   <div className={box}>
                     <span className={lbl}>Plazo</span>
-                    <div className="mt-2 flex flex-wrap items-center gap-2"><span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: selQ?.color }}>{pk || '—'}</span>{pr && <b className="text-sm">{pr}</b>}</div>
+                    <div className="mt-2 flex flex-wrap items-center gap-2"><span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-[var(--accent-ink)]" style={{ background: selQ?.color }}>{pk || '—'}</span>{pr && <b className="text-sm">{pr}</b>}</div>
                     {per.length > 0 && <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold">{per.map((x, k) => <span key={k} className="contents">{k > 0 && <span className="text-stone-400">→</span>}<span className="rounded-md bg-[var(--panel-2)] px-2 py-1 capitalize">{x}</span></span>)}</div>}
                   </div>
                   <div className={box}>
                     <span className={lbl}>Responsable</span>
-                    <div className="mt-2 flex items-center gap-2.5"><span className="grid size-10 flex-none place-items-center rounded-full bg-[var(--text)] font-[family-name:var(--display)] text-xs font-bold text-white">{initials(p.responsable)}</span><b className="text-sm leading-snug">{roles[0] || p.responsable || '—'}</b></div>
+                    <div className="mt-2 flex items-center gap-2.5"><span className="grid size-10 flex-none place-items-center rounded-full bg-[var(--text)] font-[family-name:var(--display)] text-xs font-bold text-[var(--bg)]">{initials(p.responsable)}</span><b className="text-sm leading-snug">{roles[0] || p.responsable || '—'}</b></div>
                     {roles.length > 1 && <div className="mt-2.5 flex flex-wrap gap-1.5">{roles.slice(1).map((x, k) => <span key={k} className="rounded-full border border-stone-300 px-2.5 py-0.5 text-xs font-semibold text-stone-700">{x}</span>)}</div>}
                   </div>
                   <div className={box}>
@@ -242,7 +242,7 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[var(--head-bg)] px-4 py-2.5 text-[var(--head-ink)] shadow-md">
-        <div className="min-w-0 flex-[1_1_22rem]"><span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[var(--head-ink)]/70">Dictamen de despliegue</span><p className="m-0 mt-0.5 text-sm leading-snug text-white">{nv} {nv === 1 ? 'estrategia vital' : 'estrategias vitales'} ({vitals.map((v) => fmtId(v.id)).join(', ')}) concentran el {cover}% del impacto; el resto queda en seguimiento.</p></div>
+        <div className="min-w-0 flex-[1_1_22rem]"><span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[var(--head-ink)]/70">Dictamen de despliegue</span><p className="m-0 mt-0.5 text-sm leading-snug text-[var(--accent-ink)]">{nv} {nv === 1 ? 'estrategia vital' : 'estrategias vitales'} ({vitals.map((v) => fmtId(v.id)).join(', ')}) concentran el {cover}% del impacto; el resto queda en seguimiento.</p></div>
       </div>
     </section>
   );

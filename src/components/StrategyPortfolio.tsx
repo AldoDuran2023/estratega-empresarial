@@ -47,11 +47,11 @@ function Comps({ text }: { text: string }) {
   const chip = (t: string) => <span key={t} className="rounded-full border border-stone-300 bg-[var(--panel)] px-2 py-0.5 text-xs font-bold text-stone-700">{t}</span>;
   return <span className="flex flex-wrap items-center gap-1.5">{int.map(chip)}{int.length > 0 && ext.length > 0 && <b className="text-stone-500">×</b>}{ext.map(chip)}</span>;
 }
-const IdBadge = ({ id }: { id: string }) => { const q = Q[quadOf(id)]; return <span className="inline-block rounded-md px-2 py-1 font-mono text-xs font-bold text-white" style={{ background: q?.color ?? 'var(--muted)' }}>{fmtId(id)}</span>; };
+const IdBadge = ({ id }: { id: string }) => { const q = Q[quadOf(id)]; return <span className="inline-block rounded-md px-2 py-1 font-mono text-xs font-bold text-[var(--accent-ink)]" style={{ background: q?.color ?? 'var(--muted)' }}>{fmtId(id)}</span>; };
 const Bar = ({ v, max, c }: { v: number; max: number; c: string }) => <span className="block h-1.5 w-full overflow-hidden rounded-full bg-[var(--panel-3)]"><span className="block h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(100, (v / max) * 100)}%`, background: c }} /></span>;
 const Medal = ({ n }: { n: number }) => {
   const c = n === 1 ? 'var(--warn)' : n === 2 ? 'var(--faint)' : n === 3 ? 'var(--warn)' : '';
-  return c ? <span className="grid size-8 place-items-center rounded-full font-[family-name:var(--display)] text-sm font-bold text-white shadow-sm" style={{ background: c }}>{n}</span> : <span className="grid size-8 place-items-center font-[family-name:var(--display)] text-sm font-bold text-stone-500">#{n}</span>;
+  return c ? <span className="grid size-8 place-items-center rounded-full font-[family-name:var(--display)] text-sm font-bold text-[var(--accent-ink)] shadow-sm" style={{ background: c }}>{n}</span> : <span className="grid size-8 place-items-center font-[family-name:var(--display)] text-sm font-bold text-stone-500">#{n}</span>;
 };
 
 
@@ -152,7 +152,7 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
         </div>
         {(['', ...KS] as const).map((k) => (
           <button key={k || 'all'} onClick={() => setQuad(k)} aria-pressed={quad === k}
-            className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-bold transition-all ${quad === k ? 'border-transparent text-white shadow-md' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:-translate-y-px'}`}
+            className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-bold transition-all ${quad === k ? 'border-transparent text-[var(--accent-ink)] shadow-md' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:-translate-y-px'}`}
             style={quad === k ? { background: k ? Q[k].color : 'var(--text)' } : undefined}>{k ? `${k} (${count(k)})` : 'Todos'}</button>
         ))}
         <div className="relative ml-auto min-w-[12rem] flex-[1_1_14rem] sm:max-w-xs">
@@ -226,7 +226,7 @@ export function StrategyPortfolio({ catalog, ranking }: { catalog: StratCat[]; r
                   <td className="px-3 py-2 text-[13px] font-semibold leading-snug">{r.estrategia || '—'}</td>
                   <td className="px-3 py-2"><b className="font-[family-name:var(--display)]">{r.c1}</b><span className="text-xs text-stone-500"> / 5</span><Bar v={r.c1} max={5} c="var(--accent)" /></td>
                   <td className="px-3 py-2"><b className="font-[family-name:var(--display)]">{r.c2}</b><span className="text-xs text-stone-500"> / 5</span><Bar v={r.c2} max={5} c="var(--ok)" /></td>
-                  <td className="px-3 py-2"><span className="inline-block rounded-lg px-2.5 py-1 font-mono text-sm font-bold text-white" style={{ background: c }}>{sim ? r.val.toFixed(2) : r.score}</span></td>
+                  <td className="px-3 py-2"><span className="inline-block rounded-lg px-2.5 py-1 font-mono text-sm font-bold text-[var(--accent-ink)]" style={{ background: c }}>{sim ? r.val.toFixed(2) : r.score}</span></td>
                   <td className="px-3 py-2"><span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold" style={{ background: n.bg, color: n.c }}><i className={`size-2 rounded-full ${n.pulse ? 'animate-pulse' : ''}`} style={{ background: n.c }} />{r.nivel || '—'}</span></td>
                   <td className="px-3 py-2 text-right"><button onClick={() => setPrev(r.id)} aria-label={`Vista rápida de ${fmtId(r.id)}`} title="Vista rápida" className="grid size-9 cursor-pointer place-items-center rounded-lg border border-stone-200 hover:bg-[var(--panel-3)]"><Ico d={I.eye} size={18} /></button></td>
                 </tr>

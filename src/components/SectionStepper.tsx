@@ -54,7 +54,7 @@ export function SectionStepper({ panels }: { panels: StepPanel[] }) {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-3">
         {prev ? <button onClick={() => go(shown - 1)} className="flex cursor-pointer items-center gap-2 rounded-lg border border-stone-300 px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold hover:bg-[var(--panel-2)]"><span className="rotate-180"><Ico d="M5 12h14m0 0-6-6m6 6-6 6" size={16} /></span>{prev.title}</button> : <span />}
         <span className="text-xs font-semibold text-stone-500">{shown + 1} de {n}</span>
-        {next ? <button onClick={() => go(shown + 1)} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold text-white transition-all hover:brightness-110 active:scale-[.98]" style={{ background: next.color }}>Siguiente: {next.title}<Ico d="M5 12h14m0 0-6-6m6 6-6 6" size={16} c="var(--accent-ink)" /></button> : <span />}
+        {next ? <button onClick={() => go(shown + 1)} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold text-[var(--accent-ink)] transition-all hover:brightness-110 active:scale-[.98]" style={{ background: next.color }}>Siguiente: {next.title}<Ico d="M5 12h14m0 0-6-6m6 6-6 6" size={16} c="var(--accent-ink)" /></button> : <span />}
       </div>
     </div>
   );

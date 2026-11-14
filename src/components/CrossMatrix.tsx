@@ -55,7 +55,7 @@ function AxisHead({ axis, count, hot }: { axis: 'O' | 'A' | 'F' | 'D'; count: nu
   const a = AX[axis], on = hot.startsWith(axis);
   return (
     <div className={`flex items-center gap-2 rounded-xl border border-stone-200 bg-[var(--panel)] px-3 py-1.5 transition-all ${on ? 'shadow-md ring-2' : ''}`} style={{ ['--tw-ring-color' as string]: a.color }}>
-      <span className="grid size-6 flex-none place-items-center rounded-full text-xs font-bold text-white" style={{ background: a.color }}>{axis}</span>
+      <span className="grid size-6 flex-none place-items-center rounded-full text-xs font-bold text-[var(--accent-ink)]" style={{ background: a.color }}>{axis}</span>
       <h4 className="m-0 min-w-0 flex-1 truncate font-[family-name:var(--display)] text-sm font-bold" style={{ color: a.color }}>{a.name}</h4>
       {count > 0 && <span className="rounded-full bg-[var(--panel-2)] px-1.5 text-xs font-bold text-stone-500" title={`${count} factores en la matriz FODA`}>{count}</span>}
     </div>
@@ -74,7 +74,7 @@ function Initiative({ it, color, lookup, onHot }: { it: Item; color: string; loo
   return (
     <article className="rounded-lg bg-[var(--panel-2)] px-3 py-2 transition-colors hover:bg-[var(--panel-3)]">
       <button type="button" aria-expanded={open} disabled={!more} onClick={() => setOpen((o) => !o)} className="flex w-full enabled:cursor-pointer items-start gap-2.5 border-0 bg-transparent p-0 text-left text-inherit">
-        <span className="mt-0.5 flex-none rounded px-1.5 py-px font-mono text-[11px] font-bold text-white" style={{ background: color }}>{it.id}</span>
+        <span className="mt-0.5 flex-none rounded px-1.5 py-px font-mono text-[11px] font-bold text-[var(--accent-ink)]" style={{ background: color }}>{it.id}</span>
         <h5 className={`m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-[13.5px] font-bold leading-snug ${open ? '' : 'line-clamp-2'}`}>{it.title}</h5>
         {more && <span className="flex-none text-xs text-stone-500" aria-hidden="true">{open ? '▴' : '▾'}</span>}
       </button>

@@ -80,7 +80,7 @@ function Inner({ items, notes }: { items: Ref[]; notes: string[] }) {
         </div>
       </header>
 
-      {note && noteOpen && <div className="rounded-xl bg-[var(--head-bg)] px-4 py-3 text-sm leading-snug text-[var(--head-ink)]/90"><b className="mr-2 text-[11px] uppercase tracking-[.1em] text-[var(--head-ink)]/70">Nota metodológica</b>{note}{cut && <span className="ml-2 inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold text-white">Corte: {cut}</span>}</div>}
+      {note && noteOpen && <div className="rounded-xl bg-[var(--head-bg)] px-4 py-3 text-sm leading-snug text-[var(--head-ink)]/90"><b className="mr-2 text-[11px] uppercase tracking-[.1em] text-[var(--head-ink)]/70">Nota metodológica</b>{note}{cut && <span className="ml-2 inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold text-[var(--head-ink)]">Corte: {cut}</span>}</div>}
 
       <div className="flex flex-wrap items-center gap-1.5">
         {(['', ...PILLS] as const).filter((p) => !p || count(ORDER[PILLS.indexOf(p)])).map((p) => { const g = p ? ORDER[PILLS.indexOf(p)] : null; return (
@@ -95,7 +95,7 @@ function Inner({ items, notes }: { items: Ref[]; notes: string[] }) {
         <div className="grid place-items-center rounded-2xl border border-dashed border-stone-300 p-10 text-center"><b className="font-[family-name:var(--display)] text-lg">Sin coincidencias</b><button onClick={() => { setQ(''); setPill(''); }} className="mt-3 cursor-pointer rounded-lg bg-[var(--solid-bg)] px-4 py-2 text-[13px] font-semibold text-[var(--solid-ink)]">Limpiar filtros</button></div>
       ) : groups.map((g) => { const list = shown.filter((r) => r.group === g); if (!list.length) return null; const m = GM[g]; return (
         <div key={g}>
-          <div className="mb-1.5 flex flex-wrap items-center gap-2"><span className="grid size-6 flex-none place-items-center rounded-md font-[family-name:var(--display)] text-xs font-bold text-white" style={{ background: m.color }}>{m.letter}</span><h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">{m.name}</h3><span className="rounded-full px-2 text-xs font-bold" style={{ background: `${m.color}1f`, color: m.color }}>{list.length}</span></div>
+          <div className="mb-1.5 flex flex-wrap items-center gap-2"><span className="grid size-6 flex-none place-items-center rounded-md font-[family-name:var(--display)] text-xs font-bold text-[var(--accent-ink)]" style={{ background: m.color }}>{m.letter}</span><h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">{m.name}</h3><span className="rounded-full px-2 text-xs font-bold" style={{ background: `${m.color}1f`, color: m.color }}>{list.length}</span></div>
           <ul className="m-0 grid list-none gap-1.5 p-0 @3xl:grid-cols-2">{list.map((r, i) => (
             <li key={i} className="group flex items-start gap-2 rounded-lg bg-[var(--panel-2)]/70 px-3 py-2 transition-colors hover:bg-[var(--panel-2)]">
               <div className="min-w-0 flex-1">
@@ -106,7 +106,7 @@ function Inner({ items, notes }: { items: Ref[]; notes: string[] }) {
             </li>))}</ul>
         </div>); })}
 
-      {toast && <Portal><div role="status" className="fixed bottom-5 right-5 z-[120] rounded-xl bg-[var(--text)] px-4 py-3 text-sm font-semibold text-white shadow-2xl">{toast}</div></Portal>}
+      {toast && <Portal><div role="status" className="fixed bottom-5 right-5 z-[120] rounded-xl bg-[var(--text)] px-4 py-3 text-sm font-semibold text-[var(--bg)] shadow-2xl">{toast}</div></Portal>}
     </section>
   );
 }

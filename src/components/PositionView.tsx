@@ -100,7 +100,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
               {(['DO', 'FO', 'DA', 'FA'] as K[]).map((kk) => { const c = Q[kk], on = kk === k; return (
                 <div key={kk} className={`relative flex min-w-0 flex-col justify-start overflow-hidden rounded-xl p-2.5 transition-all sm:p-3 ${on ? 'bg-[var(--panel)] shadow-xl' : 'opacity-55'}`} style={{ border: on ? undefined : `1px dashed ${c.color}55` }}>
                   {on && <span className="absolute inset-x-0 top-0 h-1" style={{ background: c.color }} />}
-                  <div className="flex flex-wrap items-center gap-1.5"><span className="grid size-6 flex-none place-items-center rounded-full text-[11px] font-bold text-white" style={{ background: c.color }}>{kk}</span><b className="font-[family-name:var(--display)] text-[11px] leading-tight sm:text-xs" style={{ color: c.color }}>{c.mm}</b></div>
+                  <div className="flex flex-wrap items-center gap-1.5"><span className="grid size-6 flex-none place-items-center rounded-full text-[11px] font-bold text-[var(--accent-ink)]" style={{ background: c.color }}>{kk}</span><b className="font-[family-name:var(--display)] text-[11px] leading-tight sm:text-xs" style={{ color: c.color }}>{c.mm}</b></div>
                   <span className="mt-1 text-[11px] font-semibold text-stone-600 sm:text-xs">{c.kind}</span>
                   {on && lines(cells[kk])[1] && <span className="mt-0.5 hidden text-[11px] leading-snug text-stone-500 @5xl:block">{lines(cells[kk])[1]}</span>}
                   {on && <span className="mt-1 w-fit rounded-full bg-[var(--solid-bg)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--solid-ink)]">Posición actual</span>}
@@ -113,8 +113,8 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
             <span className="absolute right-1 top-1/2 -translate-y-1/2 rounded bg-[var(--panel)] px-1 text-[11px] font-bold text-stone-600 [writing-mode:vertical-rl]">+ X · Fortalezas</span>
             <div className="absolute z-10 -translate-x-1/2 -translate-y-1/2" style={{ left: `${left}%`, top: `${top}%` }} role="img" aria-label={`Posición ${hasAxes ? `X ${sgn(ix as number)}, Y ${sgn(ex as number)}` : q.mm}`}>
               {pulse && <span className="absolute inset-0 animate-ping rounded-full opacity-60" style={{ background: q.color }} />}
-              <span className="relative grid size-8 place-items-center rounded-full border-2 border-white bg-[var(--text)] text-white shadow-lg"><Ico d={I.target} size={16} c="var(--accent-ink)" /></span>
-              <span className="absolute left-1/2 top-9 -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--text)] px-2 py-0.5 font-mono text-[11px] font-bold text-white">{hasAxes ? `(${sgn(ix as number)}, ${sgn(ex as number)})` : q.mm}</span>
+              <span className="relative grid size-8 place-items-center rounded-full border-2 border-white bg-[var(--text)] text-[var(--bg)] shadow-lg"><Ico d={I.target} size={16} c="var(--bg)" /></span>
+              <span className="absolute left-1/2 top-9 -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--text)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--bg)]">{hasAxes ? `(${sgn(ix as number)}, ${sgn(ex as number)})` : q.mm}</span>
             </div>
           </div>
           <p className="m-0 mt-1.5 text-[11px] text-stone-500">X = fortalezas − debilidades · Y = oportunidades − amenazas. Origen (0, 0) en el centro; el punto se ubica en proporción a los valores de ambos ejes.</p>
@@ -139,7 +139,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
 
       <div className={`${card} p-3`}>
         <div className="mb-2 flex flex-wrap items-center gap-2.5">
-          <span className="grid size-8 flex-none place-items-center rounded-full bg-[var(--text)] text-white"><Ico d={I.gavel} size={16} c="var(--accent-ink)" /></span>
+          <span className="grid size-8 flex-none place-items-center rounded-full bg-[var(--text)] text-[var(--bg)]"><Ico d={I.gavel} size={16} c="var(--bg)" /></span>
           <h3 className="m-0 min-w-0 flex-1 font-[family-name:var(--display)] text-base font-bold">Dictamen estratégico</h3>
           <span className="flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold" style={{ background: q.tint, color: q.color }}><i className="size-2 animate-pulse rounded-full" style={{ background: q.color }} />Cuadrante: {q.mm} — {q.kind}</span>
         </div>
@@ -161,7 +161,7 @@ export function PositionView({ cells, active, swot, text, calc = '', catalog, ra
             <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(15rem, 1fr))' }}>
               {key.map((c, i) => { const r = rankOf(c.id); return (
                 <div key={c.id} className="rounded-lg bg-[var(--panel-2)] px-3 py-2">
-                  <div className="flex flex-wrap items-center gap-2"><b className="rounded px-1.5 py-0.5 font-mono text-[11px] text-white" style={{ background: q.color }}>{fmtId(c.id)}</b>{i === 0 && <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: q.color }}>Prioritaria</span>}{r && <span className="ml-auto text-[11px] font-bold text-stone-500">#{r.rank} · {r.score} pts</span>}</div>
+                  <div className="flex flex-wrap items-center gap-2"><b className="rounded px-1.5 py-0.5 font-mono text-[11px] text-[var(--accent-ink)]" style={{ background: q.color }}>{fmtId(c.id)}</b>{i === 0 && <span className="text-[11px] font-bold uppercase tracking-wide" style={{ color: q.color }}>Prioritaria</span>}{r && <span className="ml-auto text-[11px] font-bold text-stone-500">#{r.rank} · {r.score} pts</span>}</div>
                   <p className="m-0 mt-1 line-clamp-3 text-[13px] leading-snug">{c.estrategia}</p>
                 </div>); })}
             </div>

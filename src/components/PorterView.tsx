@@ -98,15 +98,15 @@ function Inner({ p }: { p: NonNullable<ReturnType<typeof parsePorter>> }) {
                 <text x={cx} y={cy + 16} textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--accent-ink)">Toca un sector</text>
               </svg>
               <div className="mt-2 grid grid-cols-5 gap-1 @4xl:hidden" role="group" aria-label="Seleccionar fuerza">
-                {forces.map((x, i) => <button key={i} onClick={() => setSel(i)} aria-pressed={i === sel} title={x.name} className={`flex cursor-pointer flex-col items-center rounded-lg border px-1 py-1 text-[11px] font-bold ${i === sel ? 'text-white' : 'border-stone-200 text-stone-600'}`} style={i === sel ? { background: colorOf(x).b, borderColor: 'transparent' } : undefined}>F{x.n}<span className="max-w-full truncate font-semibold">{short(x)}</span></button>)}
+                {forces.map((x, i) => <button key={i} onClick={() => setSel(i)} aria-pressed={i === sel} title={x.name} className={`flex cursor-pointer flex-col items-center rounded-lg border px-1 py-1 text-[11px] font-bold ${i === sel ? 'text-[var(--accent-ink)]' : 'border-stone-200 text-stone-600'}`} style={i === sel ? { background: colorOf(x).b, borderColor: 'transparent' } : undefined}>F{x.n}<span className="max-w-full truncate font-semibold">{short(x)}</span></button>)}
               </div>
             </div>
 
             <article key={sel} className={`${card} min-w-0 animate-[fadeInSlide_.3s_ease_both] p-4`}>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="grid size-10 flex-none place-items-center rounded-xl font-[family-name:var(--display)] text-base font-bold text-white" style={{ background: `linear-gradient(135deg, ${fc.a}, ${fc.b})` }}>{f.n}</span>
+                <span className="grid size-10 flex-none place-items-center rounded-xl font-[family-name:var(--display)] text-base font-bold text-[var(--accent-ink)]" style={{ background: `linear-gradient(135deg, ${fc.a}, ${fc.b})` }}>{f.n}</span>
                 <div className="min-w-0 flex-1"><span className={lbl}>{f.sector || short(f)}</span><h3 className="m-0 font-[family-name:var(--display)] text-base font-bold leading-tight">{f.name}</h3></div>
-                <span className="rounded-full px-2.5 py-1 text-xs font-bold text-white" style={{ background: LV[lvKey(f.level)] }}>{f.level} · {f.pressure}%</span>
+                <span className="rounded-full px-2.5 py-1 text-xs font-bold text-[var(--accent-ink)]" style={{ background: LV[lvKey(f.level)] }}>{f.level} · {f.pressure}%</span>
               </div>
               <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[var(--panel-3)]" role="progressbar" aria-valuenow={f.pressure} aria-valuemin={0} aria-valuemax={100} aria-label="Nivel de presión"><i className="block h-full rounded-full transition-all duration-500" style={{ width: `${f.pressure}%`, background: `linear-gradient(90deg, ${fc.a}, ${fc.b})` }} /></div>
               <div className="mt-3 rounded-xl bg-[var(--panel-2)] px-3.5 py-2.5"><span className={lbl}>Implicación estratégica</span><p className="m-0 mt-0.5 text-sm font-medium leading-snug">{f.impl}</p></div>
@@ -120,7 +120,7 @@ function Inner({ p }: { p: NonNullable<ReturnType<typeof parsePorter>> }) {
               <div className="mt-3 flex items-center justify-between gap-2 border-t border-stone-200 pt-3">
                 <button onClick={() => go(-1)} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-semibold hover:bg-[var(--panel-2)]"><span className="rotate-180"><Ico d={I.arrow} size={14} /></span>Anterior</button>
                 <span className="text-xs font-semibold text-stone-500">Fuerza {f.n} de {n} · ← →</span>
-                <button onClick={() => go(1)} className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white hover:brightness-110" style={{ background: fc.b }}>Siguiente<Ico d={I.arrow} size={14} c="var(--accent-ink)" /></button>
+                <button onClick={() => go(1)} className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] hover:brightness-110" style={{ background: fc.b }}>Siguiente<Ico d={I.arrow} size={14} c="var(--accent-ink)" /></button>
               </div>
             </article>
           </div>
@@ -138,8 +138,8 @@ function Inner({ p }: { p: NonNullable<ReturnType<typeof parsePorter>> }) {
               <thead><tr className="bg-[var(--panel-2)] text-left">{['Fuerza competitiva', 'Nivel', 'Puntos clave de diagnóstico', 'Evidencia / cita APA 7', `Implicación${p.entity ? ` ${p.entity}` : ''}`].map((h, i) => <th key={h} style={{ width: ['17%', '10%', '30%', '20%', '23%'][i] }} className="px-2.5 py-2 text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">{h}</th>)}</tr></thead>
               <tbody>{rows.map((x) => { const c = colorOf(x); return (
                 <tr key={x.n} className="group cursor-pointer border-t border-stone-200 align-top transition-colors hover:bg-[var(--panel-2)]" onClick={() => { setSel(x.n - 1); setTab('map'); }} title="Ver en el explorador" style={{ borderLeft: `4px solid ${c.b}` }}>
-                  <td className="px-2.5 py-2.5"><div className="flex items-start gap-2.5"><span className="grid size-8 flex-none place-items-center rounded-xl text-sm font-bold text-white" style={{ background: `linear-gradient(135deg, ${c.a}, ${c.b})` }}>{x.n}</span><span><b className="block leading-snug">{x.name}</b>{x.sector && !x.name.includes(`(${x.sector})`) && <small className="text-xs text-stone-500">{x.sector}</small>}</span></div></td>
-                  <td className="px-2.5 py-2.5"><span className="whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold text-white" style={{ background: LV[lvKey(x.level)] }}>{x.level}</span></td>
+                  <td className="px-2.5 py-2.5"><div className="flex items-start gap-2.5"><span className="grid size-8 flex-none place-items-center rounded-xl text-sm font-bold text-[var(--accent-ink)]" style={{ background: `linear-gradient(135deg, ${c.a}, ${c.b})` }}>{x.n}</span><span><b className="block leading-snug">{x.name}</b>{x.sector && !x.name.includes(`(${x.sector})`) && <small className="text-xs text-stone-500">{x.sector}</small>}</span></div></td>
+                  <td className="px-2.5 py-2.5"><span className="whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold text-[var(--accent-ink)]" style={{ background: LV[lvKey(x.level)] }}>{x.level}</span></td>
                   <td className="px-2.5 py-2.5"><ul className="m-0 grid list-disc gap-1.5 pl-4">{x.points.map((t, i) => <li key={i} className="leading-snug"><Pt t={t} /></li>)}</ul></td>
                   <td className="px-2.5 py-2.5"><div className="flex flex-wrap gap-1">{x.evidence.map((e, i) => <span key={i} className="rounded-full border border-stone-300 px-2 py-0.5 text-[11px] font-semibold">{e}</span>)}</div></td>
                   <td className="px-2.5 py-2.5 leading-snug">{x.impl}</td>
