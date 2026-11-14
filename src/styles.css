@@ -1094,6 +1094,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 .dt .table-scroll { max-width: 100%; }
 .dt table { width: 100%; min-width: 0; table-layout: auto; }
 .dt th, .dt td { min-width: 0; max-width: none; padding: 10px 11px; overflow-wrap: anywhere; }
+.dt th { overflow-wrap: normal; word-break: normal; min-width: 6.5rem; }
 .dt th:not(.num) { min-width: 72px; }
 .dt td:not(.num):not(.grp) { min-width: 92px; }
 .dt .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; width: 1%; }

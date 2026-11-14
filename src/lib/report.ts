@@ -48,5 +48,7 @@ export function missingParts(text: string, run?: Run): string[] {
 export function splitNotice(md: string): { notice: string; body: string } {
   const m = md.match(/^\s*((?:>[^\n]*\n?)+)/);
   if (!m || !/aviso/i.test(m[1])) return { notice: '', body: md };
-  return { notice: m[1].replace(/^>\s?/gm, '').replace(/\*\*/g, '').trim(), body: md.slice(m[0].length).trimStart() };
+  /* Las comprobaciones internas de coherencia/referencias no se muestran al usuario; el resto del aviso sí. */
+  const notice = m[1].replace(/^>\s?/gm, '').replace(/\*\*/g, '').replace(/\s*revisar (?:la coherencia|la sección)[^.]*(?:\([^)]*\))?[^.]*\./gi, '').replace(/^\s*Aviso:?\s*$/i, '').trim();
+  return { notice, body: md.slice(m[0].length).trimStart() };
 }

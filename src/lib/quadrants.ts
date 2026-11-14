@@ -21,6 +21,8 @@ const match = (set: [string, RegExp][], cell: string) => {
   return t.length <= 60 ? set.find(([, re]) => re.test(t))?.[0] : undefined;
 };
 /** Celda cuyo texto empieza con una etiqueta en negrita ("**Fortalezas** …"): devuelve su clave y el resto. */
+/** Cabecera de la matriz cruzada: admite el rótulo largo («ESTRATEGIAS FO (Maxi-Maxi: Fortalecer con Oportunidades)»). */
+const crossHead = (cell: string): string | undefined => match(CROSS, cell) ?? plain(cell).match(/^estrategias?\s+(fo|fa|do|da)\b/i)?.[1].toUpperCase();
 const labelled = (set: [string, RegExp][], cell: string): [string, string] | undefined => {
   const m = cell.trim().match(/^(?:\*\*|__)([^*_]{2,40})(?:\*\*|__)\s*[:\-–]?\s*(?:<br\s*\/?>)?\s*([\s\S]*)$/);
   const k = m && set.find(([, re]) => re.test(m[1].trim()))?.[0];
@@ -55,10 +57,13 @@ function extract(rows: string[][]): { kind: QuadKind; cells: Record<string, stri
   }
   /* Cuadrante estratégico: una fila por cuadrante (Maxi-Maxi, Maxi-Mini…) con su tipo y sus estrategias. */
   const byRow: Record<string, string> = {};
-  body.forEach((r) => { const k = match(CROSS, r[0] ?? '') ?? labelled(CROSS, r[0] ?? '')?.[0]; if (k) byRow[k] = r.slice(1).filter(Boolean).join('<br>'); });
+  body.forEach((r) => {
+    /* El nombre del cuadrante puede ir en la 1.ª celda («Maxi-Maxi», «FO: …») o en una de las siguientes (la 1.ª es «I (Superior derecho)»). */
+    const k = match(CROSS, r[0] ?? '') ?? labelled(CROSS, r[0] ?? '')?.[0] ?? (/cuadrante/i.test(head[0] ?? '') ? [r[1], r[2]].map((c) => match(CROSS, c ?? '')).find(Boolean) : undefined);
+    if (k) byRow[k] = r.slice(1).filter(Boolean).join('<br>'); });
   if (Object.keys(byRow).length === 4) return { kind: 'cross', cells: byRow, pos: true };
   const cross: Record<string, string> = {};
-  head.forEach((h, c) => { const k = match(CROSS, h); if (k) cross[k] = body.map((r) => r[c] ?? '').filter(Boolean).join('<br>'); });
+  head.forEach((h, c) => { const k = crossHead(h); if (k) cross[k] = body.map((r) => r[c] ?? '').filter(Boolean).join('<br>'); });
   if (Object.keys(cross).length) return { kind: 'cross', cells: cross };
   /* FODA: columnas con el nombre del cuadrante, o celdas que empiezan con su etiqueta en negrita. */
   const swot: Record<string, string> = {};
@@ -174,7 +179,7 @@ function bcg2x2(rows: string[][]): BcgUnit[] | null {
 
 /** Cuadrante en el que el texto ubica a la empresa («Cuadrante resultante: Maxi-Maxi (FO)»). */
 function activeQuadrant(after: string): string | undefined {
-  const m = after.match(/cuadrante[^a-z\n]{0,12}(?:resultante|estrat[eé]gico)?[^a-z\n]{0,6}(maxi|mini)\W*(maxi|mini)/i);
+  const m = after.match(/cuadrante[^a-z\n]{0,12}(?:resultante|principal|estrat[eé]gico)?[^a-z\n]{0,6}(maxi|mini)\W*(maxi|mini)/i);
   if (!m) return undefined;
   return ({ 'maxi-maxi': 'FO', 'maxi-mini': 'FA', 'mini-maxi': 'DO', 'mini-mini': 'DA' } as Record<string, string>)[`${m[1]}-${m[2]}`.toLowerCase()];
 }

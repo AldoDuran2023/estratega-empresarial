@@ -63,7 +63,7 @@ function reportError(chatId: string, e: unknown) {
   const { settings } = getState();
   const err = e as Error;
   const why = sig?.aborted
-    ? (sig.reason === 'timeout' ? `Se agotó el tiempo de espera (${settings.timeout} s). Puedes subirlo en Conexión y ajustes.` : 'Detenido por ti.')
+    ? (sig.reason === 'timeout' ? 'El análisis está tardando más de lo habitual y se detuvo antes de terminar. Vuelve a intentarlo; si la empresa tiene mucha información, puedes ampliar el tiempo máximo en Ajustes.' : 'Detenido por ti.')
     : (e instanceof TypeError ? `No se pudo conectar con ${settings.url}. Causas habituales: el workflow no está publicado, la URL es incorrecta o no permite CORS desde este dominio. Revisa la pestaña Ejecuciones en n8n para ver si la fase llegó a correr.` : err.message);
   addMsg(chatId, { role: 'error', text: why });
   if (isAnalysis(getChat(chatId))) setState({ chatPane: true, chatUnread: false });

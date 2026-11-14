@@ -30,7 +30,7 @@ export function KpiView({ md }: { md: string }) {
 }
 
 function Inner({ kpis }: { kpis: Kpi[] }) {
-  const [view, setView] = useState<'table' | 'cards' | 'time'>('table');
+  const [view, setView] = useState<'table' | 'cards' | 'time'>(() => (typeof window !== 'undefined' && window.innerWidth < 700 ? 'cards' : 'table'));
   const [flt, setFlt] = useState<'' | Persp>('');
   const [q, setQ] = useState('');
   const [audit, setAudit] = useState(false);

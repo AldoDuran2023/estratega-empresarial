@@ -168,7 +168,8 @@ export async function callPhase(s: Settings, sessionId: string, fase: Fase, payl
       await sleep(4000);
       if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
       try { r = await request(s, sessionId, 'estado', { job_id: jobId }, signal); fallos = 0; } catch (e) {
-        if (signal.aborted || !(e instanceof TypeError) || ++fallos > 5) throw e;
+        // El trabajo sigue corriendo en el servidor: un fallo puntual al consultar (red, 502/504 de la pasarela) no lo cancela.
+        if (signal.aborted || ++fallos > 30) throw e;
         continue;
       }
       if (r.status !== 'en_curso') break;

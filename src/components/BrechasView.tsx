@@ -18,7 +18,7 @@ function Radar({ data, active, onPick }: { data: BrechasPnt['objetivos']; active
   const pt = (i: number, f: number) => [c + Math.cos(ang(i)) * R * f, c + Math.sin(ang(i)) * R * f] as const;
   const poly = (f: (i: number) => number) => data.map((_, i) => pt(i, f(i)).join(',')).join(' ');
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Cumplimiento por objetivo prioritario de la PNTD" className="mx-auto block w-full max-w-[360px]">
+    <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Cumplimiento por objetivo prioritario de la PNTD" className="mx-auto block w-full max-w-[360px]" style={{ height: 'auto', stroke: 'none' }}>
       {[0.25, 0.5, 0.75, 1].map((f) => (
         <polygon key={f} points={poly(() => f)} fill="none" stroke="var(--line)" strokeWidth={f === 1 ? 1.5 : 1} strokeDasharray={f === 1 ? undefined : '3 3'} />
       ))}
@@ -88,7 +88,7 @@ export function BrechasView({ md, data }: { md: string; data?: BrechasPnt | null
       </div>
 
       <div className="grid gap-4 @container md:grid-cols-[minmax(240px,360px)_1fr]">
-        <div className="rounded-2xl bg-[var(--panel-2)] p-3">
+        <div className="self-start rounded-2xl bg-[var(--panel-2)] p-3 md:sticky md:top-2">
           <Radar data={objetivos} active={current?.op ?? ''} onPick={setOp} />
           <p className="m-0 mt-1 text-center text-[11px] text-[var(--muted)]">Cumplimiento por objetivo prioritario (100 % = lineamientos con nivel Alto)</p>
         </div>
@@ -112,7 +112,7 @@ export function BrechasView({ md, data }: { md: string; data?: BrechasPnt | null
                   <li key={l.codigo} className={`rounded-xl bg-[var(--panel)] p-2.5 ${l.aplica ? '' : 'opacity-60'}`}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[13px] font-semibold"><span className="mr-1.5 text-[var(--muted)]">{l.codigo}</span>{l.nombre}</span>
-                      <span className="flex items-center gap-2"><LevelBar l={l} /><span className="w-[88px] text-right text-[11px] font-semibold" style={{ color: LEVEL_INK[l.nivel] }}>{l.nivel}</span></span>
+                      <span className="flex shrink-0 items-center gap-2 whitespace-nowrap"><LevelBar l={l} /><span className="w-[84px] text-[11px] font-semibold" style={{ color: LEVEL_INK[l.nivel] }}>{l.nivel}</span></span>
                     </div>
                     {l.situacion && <p className="m-0 mt-1 text-[12px] leading-snug text-[var(--muted)]">{l.situacion}</p>}
                   </li>
@@ -139,7 +139,7 @@ export function BrechasView({ md, data }: { md: string; data?: BrechasPnt | null
                   <b className="text-[13px]">{b.id}</b>
                   <Chip ink={MAG_INK[b.magnitud] ?? 'var(--muted)'}>{b.magnitud}</Chip>
                   {b.lineamiento && <span className="text-[12px] text-[var(--muted)]">Lineamiento {b.lineamiento}</span>}
-                  {b.vital && !/sin vital/i.test(b.vital) && <span className="rounded-full bg-[var(--panel-3)] px-2 py-0.5 text-[11px] font-semibold">Vital {b.vital}</span>}
+                  {b.vital && !/sin (vital|estrategia)/i.test(b.vital) && <span className="rounded-full bg-[var(--panel-3)] px-2 py-0.5 text-[11px] font-semibold">{/^(FO|FA|DO|DA)\d/i.test(b.vital) ? 'Vital' : 'Estrategia'} {b.vital}</span>}
                 </div>
                 <p className="m-0 mt-1.5 text-[13px] leading-snug">{b.brecha}</p>
                 {b.accion && <p className="m-0 mt-1.5 text-[12px] leading-snug text-[var(--muted)]"><b className="text-[var(--text)]">Acción:</b> {b.accion}</p>}

@@ -70,7 +70,7 @@ export function SettingsDialog() {
   useEffect(() => { if (open) setF(settings); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => setState({ settingsDialog: false });
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setF((p) => ({ ...p, [k]: v }));
-  const clean = (): Settings => ({ ...f, url: f.url.trim(), headerName: f.headerName.trim(), timeout: Math.min(900, Math.max(10, +f.timeout || 600)), maxMb: Math.min(50, Math.max(1, +f.maxMb || 10)) });
+  const clean = (): Settings => ({ ...f, url: f.url.trim(), headerName: f.headerName.trim(), timeout: Math.min(3600, Math.max(10, +f.timeout || 600)), maxMb: Math.min(50, Math.max(1, +f.maxMb || 10)) });
 
   const save = (e: FormEvent) => {
     e.preventDefault();
@@ -95,7 +95,7 @@ export function SettingsDialog() {
             <input type="url" value={f.url} onChange={(e) => set('url', e.target.value)} placeholder="https://tu-n8n.app.n8n.cloud/webhook/estratega" inputMode="url" />
             <small>Déjala vacía para usar el <b>modo demo</b> (respuestas simuladas, no se envía nada). El workflow debe estar publicado.</small></label>
           <div className="grid2">
-            <label className="field"><span>Tiempo máximo de espera (s)</span><input type="number" min={10} max={900} value={f.timeout} onChange={(e) => set('timeout', +e.target.value)} inputMode="numeric" /></label>
+            <label className="field"><span>Tiempo máximo de espera (s)</span><input type="number" min={10} max={3600} value={f.timeout} onChange={(e) => set('timeout', +e.target.value)} inputMode="numeric" /></label>
             <label className="field"><span>Tamaño máx. por archivo (MB)</span><input type="number" min={1} max={50} value={f.maxMb} onChange={(e) => set('maxMb', +e.target.value)} inputMode="numeric" /></label>
           </div>
           <p className="note"><b>Privacidad:</b> la empresa y los documentos se envían a la URL que configures. El historial y los datos extraídos de tus documentos se guardan solo en este navegador; el flujo no los comparte con otros usuarios.</p>
