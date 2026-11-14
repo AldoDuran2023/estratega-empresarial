@@ -72,7 +72,7 @@ export function EmpresaView({ emp, md, refs = '' }: { emp: Empresa; md: string; 
   const rows = Object.fromEntries(fichaRows(emp));
   const name = rows['Razón social'] || rows['Nombre comercial'] || 'Empresa';
   const parts = useMemo(() => parseMvv(md.replace(/^##[^\n]*\n+/, '')), [md]);
-  const [live, setLive] = useState(true);
+  const [live, setLive] = useState(false);
   const [open, setOpen] = useState<string>('');
   const [shot, setShot] = useState(0);
   const [loaded, setLoaded] = useState(false);
