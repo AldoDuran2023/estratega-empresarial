@@ -23,10 +23,21 @@ import { KpiView } from './KpiView';
 import { TecnologiaView } from './TecnologiaView';
 import { BrechasView } from './BrechasView';
 import { EmptySection } from './EmptySection';
+import { AnnexCard, ANNEX } from './AnnexCard';
 import { InterpretView } from './InterpretView';
 import { ReferencesView } from './ReferencesView';
 import { isStepped, outline } from '../lib/quadrants';
+import { Ico } from './PestelView';
 const GROUPS = ['Empresa', 'Documentos', 'Anexos', 'Referencias'];
+/** Icono de cada sección en el navegador del informe. */
+const TAB_ICON: Record<string, string> = {
+  overview: 'M4 5h16v14H4zM4 10h16M9 10v9', empresa: 'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2', plan: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3', gestion: 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',
+  mvv: 'M12 3l2.5 5.5 6 .8-4.4 4.1 1.1 6L12 16.6 6.8 19.4l1.1-6L3.5 9.3l6-.8L12 3Z', pest: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  porter: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3ZM12 12l8-4.5M12 12v9M12 12 4 7.5', foda: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', competitivo: 'M16 20v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 20v-2a3 3 0 0 0-2-2.8',
+  bcg: 'M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7M4 13h7v7', kpi: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 12h.01', tec: 'M4 5h16v11H4zM8 20h8M12 16v4',
+  brechas: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 12l4-4M12 7v5', interp: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z',
+  fuentes: 'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h10', x: 'M5 5h14v14H5z',
+};
 
 function Ficha({ e }: { e: Empresa }) {
   const shown = fichaRows(e);
@@ -127,7 +138,6 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
   const [ready, setReady] = useState(animate ? 1 : tabs.length);
   const count = useRef(1);
   const bar = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState({ l: false, r: false });
   const panel = useRef<HTMLDivElement>(null);
   const run = msg.meta?.run;
   const other = foreignRuc(text, run);
@@ -159,14 +169,14 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
 
   const idx = Math.max(0, tabs.findIndex((t) => t.id === active));
   const cur = tabs[idx];
-  /* La pestaña elegida se centra en la barra (sin cortarse en los bordes) y se atenúan los extremos donde aún hay más pestañas. */
-  const measureEdge = () => { const b = bar.current; if (b) setEdge((p) => { const l = b.scrollLeft > 2, r = b.scrollLeft + b.clientWidth < b.scrollWidth - 2; return p.l === l && p.r === r ? p : { l, r }; }); };
+  /* La sección elegida se mantiene visible dentro del navegador. */
+  /* Solo se desplaza el menú: scrollIntoView movería también la página y rompería el marco fijo. */
   useEffect(() => {
     const b = bar.current, el = b?.querySelector<HTMLElement>(`[data-tab="${cur.id}"]`);
-    if (b && el) b.scrollTo({ left: Math.max(0, el.offsetLeft - (b.clientWidth - el.offsetWidth) / 2), behavior: 'smooth' });
+    if (!b || !el) return;
+    const r = el.getBoundingClientRect(), br = b.getBoundingClientRect();
+    if (r.top < br.top) b.scrollTop += r.top - br.top - 8; else if (r.bottom > br.bottom) b.scrollTop += r.bottom - br.bottom + 8;
   }, [cur.id, ready]);
-  useEffect(() => { measureEdge(); window.addEventListener('resize', measureEdge); return () => window.removeEventListener('resize', measureEdge); }, [ready, tabs.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  const fade = `linear-gradient(to right, ${edge.l ? 'transparent, #000 32px' : '#000, #000'}, ${edge.r ? '#000 calc(100% - 32px), transparent' : '#000, #000'})`;
   /* Plan estratégico e Informe de gestión son entregables: un solo documento largo, con su índice por desplazamiento y sin los cuadros de las demás pestañas. */
   const isDoc = cur.id === 'plan' || cur.id === 'gestion';
   /* El título de la pestaña del navegador sigue a la sección abierta (ubicación, historial y lectores de pantalla). */
@@ -175,6 +185,9 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
   const items = useMemo(() => (cur.id === 'pest' || cur.id === 'empresa' || cur.id === 'competitivo' || cur.id === 'porter' || cur.id === 'bcg' || cur.id === 'kpi' || cur.id === 'tec' || cur.id === 'interp' || cur.id === 'brechas' || cur.id === 'fuentes' || stepped ? [] : outline(cur.md, isDoc)), [cur.id, cur.md, stepped, isDoc]);
   const steps = useSyncExternalStore(stepStore.subscribe, stepStore.get);
   const [spy, setSpy] = useState('');
+  /* Secciones cuyas subsecciones el usuario contrajo (se recuerda en el navegador). */
+  const [shutSubs, setShutSubs] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('estratega.shutSubs') || '[]'); } catch { return []; } });
+  const toggleSubs = (id: string) => setShutSubs((v) => { const n = v.includes(id) ? v.filter((x) => x !== id) : [...v, id]; try { localStorage.setItem('estratega.shutSubs', JSON.stringify(n)); } catch { /* sin almacenamiento */ } return n; });
   useEffect(() => { panel.current?.scrollTo({ top: 0 }); setSpy(''); }, [active]);
   /* Se desplaza solo el panel: scrollIntoView también movería los contenedores superiores y descuadraría el diseño (segundo scroll). */
   const jump = (id: string) => {
@@ -192,13 +205,21 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
     setSpy(cur);
   };
   const at = spy || items[0]?.id || '';
-  const pos = Math.max(0, items.findIndex((it) => it.id === at));
   const go = (i: number) => {
     const t = tabs[(i + tabs.length) % tabs.length];
     setActive(t.id);
     requestAnimationFrame(() => bar.current?.querySelector<HTMLElement>(`[data-tab="${t.id}"]`)?.focus());
   };
 
+  const view = (
+    <>
+              {cur.id === 'overview' && <ResumenView name={title} tabs={tabs} onOpen={setActive} />}
+              {cur.id === 'empresa' && <EmpresaView emp={emp} md={cur.md} refs={tabs.find((t) => t.id === 'fuentes')?.md ?? ''} />}
+              {cur.id !== 'empresa' && cur.ficha && <Ficha e={emp} />}
+              {cur.id !== 'empresa' && cur.md && cur.empty && <EmptySection label={cur.label} failed={cur.failed} onRetry={run ? () => regenerate(chatId, msg.id) : undefined} />}
+              {cur.id !== 'empresa' && cur.md && !cur.empty && (cur.id === 'pest' ? <PestelView md={cur.md} /> : cur.id === 'competitivo' ? <CompetitiveView md={cur.md} /> : cur.id === 'porter' ? <PorterView md={cur.md} /> : cur.id === 'bcg' ? <BcgView md={cur.md} /> : cur.id === 'kpi' ? <KpiView md={cur.md} /> : cur.id === 'tec' ? <TecnologiaView md={cur.md} /> : cur.id === 'brechas' ? <BrechasView md={cur.md} data={msg.meta?.estructura?.brechas_pnt} /> : cur.id === 'fuentes' ? <ReferencesView md={cur.md} /> : cur.id === 'interp' ? <InterpretView md={cur.md} extra={tabs.find((t) => t.id === 'foda')?.md} /> : isDoc ? <PlanView md={cur.md} label={cur.label} empresa={title} ruc={emp.ruc || run?.ruc} ts={msg.ts} /> : <div className="md"><ReportBody md={cur.md} /></div>)}
+    </>
+  );
   const exportMenu = <ExportMenu groups={[
                 { title: 'Esta sección', subtitle: docOf(cur)?.label, items: docOf(cur) ? [
                   { icon: 'file-text', label: 'PDF', hint: 'Imprimir o guardar como PDF', run: () => exportDoc(docOf(cur)!, 'pdf') },
@@ -223,69 +244,65 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
           {run && <button className="btn solid sm" onClick={() => regenerate(chatId, msg.id)}><Icon name="refresh" />Regenerar</button>}
         </div>
       )}
-      <div className="flex flex-none items-center gap-3 border-b border-stone-200/90 bg-[var(--bg)] px-[clamp(12px,2vw,28px)]">
-        <select aria-label="Sección del informe" value={cur.id} onChange={(e) => setActive(e.target.value)} className="order-1 min-w-0 flex-1 cursor-pointer rounded-xl border border-[var(--line-strong)] bg-[var(--panel)] px-3 py-2 text-[13px] font-semibold md:hidden">
+      <div className="rep-grid">
+      <nav className="rep-nav" aria-label="Secciones del informe">
+        <select aria-label="Sección del informe" value={cur.id} onChange={(e) => setActive(e.target.value)} className="rep-select">
           {tabs.map((t, i) => <option key={t.id} value={t.id} disabled={i >= ready}>{t.label}</option>)}
         </select>
-        <div className="relative order-1 hidden min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 py-2.5 md:flex [scrollbar-width:none]" style={{ maskImage: fade, WebkitMaskImage: fade }} onScroll={measureEdge} onWheel={(e) => { const b = bar.current; if (b && b.scrollWidth > b.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) b.scrollLeft += e.deltaY; }} role="tablist" aria-label="Secciones del informe" ref={bar}
+        <div className="rep-list" role="tablist" aria-label="Secciones del informe" aria-orientation="vertical" ref={bar}
           onKeyDown={(e) => {
-            if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); }
-            else if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
+            if (e.key === 'ArrowDown') { e.preventDefault(); go(idx + 1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); go(idx - 1); }
             else if (e.key === 'Home') { e.preventDefault(); go(0); }
             else if (e.key === 'End') { e.preventDefault(); go(tabs.length - 1); }
           }}>
           {tabs.map((t, i) => {
-            const on = i === idx, wait = i >= ready, newGroup = i > 0 && t.group !== tabs[i - 1].group;
+            const on = i === idx, wait = i >= ready, newGroup = i === 0 || t.group !== tabs[i - 1].group;
+            const open = !shutSubs.includes(t.id);
+            const allSubs = on && steps.metas.length > 1 && !isDoc ? steps.metas : [];
+            const hasSubs = allSubs.length > 0 || (on && isDoc && items.length > 1);
+            const subs = open ? allSubs : [];
             return (
-              <div key={t.id} className="flex items-center gap-1.5">
-                {newGroup && <span className="mx-1 h-6 w-px bg-stone-300" aria-hidden="true" title={GROUPS[t.group ?? 2]} />}
-                <button role="tab" id={`tab-${t.id}`} aria-controls="panel-ws" data-tab={t.id} aria-selected={on} tabIndex={on ? 0 : -1} title={`${GROUPS[t.group ?? 2]} · ${t.label}`} onClick={() => setActive(t.id)}
-                  className={`flex flex-none cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors duration-200 ${wait ? 'border-dashed border-stone-300 text-stone-400' : on ? 'border-transparent bg-[var(--solid-bg)] text-[var(--solid-ink)]' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:bg-[var(--panel-2)]'}${animate && i > 0 && i === ready - 1 ? ' animate-pulse' : ''}`}
-                  >{t.short ?? t.label}
+              <div key={t.id} className="rep-item">
+                {newGroup && <span className="rep-group">{GROUPS[t.group ?? 2]}</span>}
+                <div className="rep-row">
+                <button role="tab" id={`tab-${t.id}`} aria-controls="panel-ws" data-tab={t.id} aria-selected={on} tabIndex={on ? 0 : -1} onClick={() => setActive(t.id)} disabled={wait}
+                  className={`rep-tab${on ? ' on' : ''}${wait ? ' wait' : ''}${t.failed || t.empty ? ' bad' : ''}${animate && i > 0 && i === ready - 1 ? ' fresh' : ''}`}>
+                  <span className="rep-ico" aria-hidden="true"><Ico d={TAB_ICON[t.id] ?? TAB_ICON.x} size={16} /></span>
+                  <span className="rep-lbl">{t.label}</span>
+                  {(t.failed || t.empty) && <i className="rep-warn" title="Sección incompleta" />}
                 </button>
+                {hasSubs && <button type="button" className="rep-fold" onClick={() => toggleSubs(t.id)} aria-expanded={open} aria-label={`${open ? 'Contraer' : 'Expandir'} subsecciones de ${t.label}`} title={open ? 'Contraer subsecciones' : 'Expandir subsecciones'}><svg viewBox="0 0 24 24" aria-hidden="true" style={{ transform: open ? undefined : 'rotate(-90deg)' }}><path d="m6 9 6 6 6-6" /></svg></button>}
+                </div>
+                {subs.length > 0 && (
+                  <ol className="rep-subs" aria-label={`Subsecciones de ${t.label}`}>
+                    {subs.map((m, k) => { const cur2 = k === steps.shown, seen = steps.seen.includes(k); return (
+                      <li key={m.key}><button type="button" className={`${cur2 ? 'on' : ''}${seen && !cur2 ? ' seen' : ''}`} aria-current={cur2 ? 'step' : undefined} onClick={() => stepStore.go(k)}><i>{seen && !cur2 ? '✓' : k + 1}</i><span>{m.title}</span></button></li>); })}
+                  </ol>
+                )}
+                {open && on && isDoc && items.length > 1 && (
+                  <ol className="rep-subs" aria-label={`Contenido de ${t.label}`}>
+                    {items.map((it) => <li key={it.id} className={`l${it.level}`}><button type="button" className={at === it.id ? 'on' : ''} aria-current={at === it.id ? 'location' : undefined} onClick={() => jump(it.id)}><span>{it.text}</span></button></li>)}
+                  </ol>
+                )}
               </div>
             );
           })}
         </div>
-      </div>
-      <div className="ws-panel" id="panel-ws" role="tabpanel" aria-labelledby={`tab-${cur.id}`} ref={panel} onScroll={onScroll}>
+      </nav>
+      <div className="rep-main">
+      <div className={`ws-panel${idx < ready && ANNEX[cur.id] && cur.md && !cur.empty ? ' ax-mode' : ''}`} id="panel-ws" role="tabpanel" aria-labelledby={`tab-${cur.id}`} ref={panel} onScroll={onScroll}>
         {idx >= ready ? (
           <div className="skel"><p><Icon name="search" />Preparando «{cur.label}»…</p><i /><i /><i /><i className="blk" /><i /><i /></div>
         ) : (
-          <div className={`sec-wrap${items.length > 1 || stepped ? ' has-idx' : ''}${isDoc ? ' is-doc' : ''}`} key={cur.id}>
+          <div className={`sec-wrap${isDoc ? ' is-doc' : ''}`} key={cur.id}>
             <div className="sec">
-              {cur.id === 'overview' && <ResumenView name={title} tabs={tabs} onOpen={setActive} />}
-              {cur.id === 'empresa' && <EmpresaView emp={emp} md={cur.md} refs={tabs.find((t) => t.id === 'fuentes')?.md ?? ''} />}
-              {cur.id !== 'empresa' && cur.ficha && <Ficha e={emp} />}
-              {cur.id !== 'empresa' && cur.md && cur.empty && <EmptySection label={cur.label} failed={cur.failed} onRetry={run ? () => regenerate(chatId, msg.id) : undefined} />}
-              {cur.id !== 'empresa' && cur.md && !cur.empty && (cur.id === 'pest' ? <PestelView md={cur.md} /> : cur.id === 'competitivo' ? <CompetitiveView md={cur.md} /> : cur.id === 'porter' ? <PorterView md={cur.md} /> : cur.id === 'bcg' ? <BcgView md={cur.md} /> : cur.id === 'kpi' ? <KpiView md={cur.md} /> : cur.id === 'tec' ? <TecnologiaView md={cur.md} /> : cur.id === 'brechas' ? <BrechasView md={cur.md} data={msg.meta?.estructura?.brechas_pnt} /> : cur.id === 'fuentes' ? <ReferencesView md={cur.md} /> : cur.id === 'interp' ? <InterpretView md={cur.md} extra={tabs.find((t) => t.id === 'foda')?.md} /> : isDoc ? <PlanView md={cur.md} label={cur.label} empresa={title} ruc={emp.ruc || run?.ruc} ts={msg.ts} /> : <div className="md"><ReportBody md={cur.md} /></div>)}
+              {ANNEX[cur.id] && cur.md && !cur.empty ? <AnnexCard id={cur.id} md={cur.md} tabs={tabs} onOpen={setActive}>{view}</AnnexCard> : view}
             </div>
-            {stepped && steps.metas.length > 1 && (
-              <nav className="idx" aria-label="Secciones del análisis">
-                <div className="mb-2 flex items-baseline justify-between gap-2"><b className="!mb-0">En esta sección</b><span className="text-[11px] font-bold text-[var(--faint)]">{steps.shown + 1} de {steps.metas.length}</span></div>
-                <div className="mb-3 h-1 overflow-hidden rounded-full bg-[var(--panel-3)]" aria-hidden="true"><i className="block h-full rounded-full transition-all duration-300" style={{ width: `${((steps.shown + 1) / steps.metas.length) * 100}%`, background: 'var(--muted)' }} /></div>
-                <ol>{steps.metas.map((m, i) => { const on = i === steps.shown, seen = steps.seen.includes(i); return (
-                  <li key={m.key} className={on ? 'on' : ''}>
-                    <button onClick={() => stepStore.go(i)} aria-current={on ? 'step' : undefined} className="flex items-center gap-2.5">
-                      <span className="grid size-5 flex-none place-items-center rounded-full text-[11px] font-black" style={on ? { background: 'var(--solid-bg)', color: 'var(--solid-ink)' } : seen ? { background: 'var(--panel-3)', color: 'var(--muted)' } : { border: '1px dashed var(--faint)', color: 'var(--faint)' }}>{seen && !on ? '✓' : i + 1}</span>
-                      <span className="min-w-0 flex-1">{m.title}</span>
-                    </button>
-                  </li>); })}</ol>
-              </nav>
-            )}
-            {items.length > 1 && (
-              <nav className="idx" aria-label="Contenido de la sección">
-                <div className="mb-2 flex items-baseline justify-between gap-2"><b className="!mb-0">En esta sección</b><span className="text-[11px] font-bold text-[var(--faint)]">{pos + 1} de {items.length}</span></div>
-                <div className="mb-3 h-1 overflow-hidden rounded-full bg-[var(--panel-3)]" aria-hidden="true"><i className="block h-full rounded-full bg-[var(--muted)] transition-all duration-300" style={{ width: `${((pos + 1) / items.length) * 100}%` }} /></div>
-                <ol>{items.map((it) => (
-                  <li key={it.id} className={`l${it.level}${at === it.id ? ' on' : ''}`}>
-                    <button onClick={() => jump(it.id)} aria-current={at === it.id ? 'location' : undefined} >{it.text}</button>
-                  </li>
-                ))}</ol>
-              </nav>
-            )}
           </div>
         )}
+      </div>
+      </div>
       </div>
     </div>
   );

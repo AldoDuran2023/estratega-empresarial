@@ -1,0 +1,136 @@
+/* Anexos (FODA, Tablero KPI, Brechas PNTD, Interpretación y Fuentes): paleta «Laguna» propia y todo el contenido agrupado en una tarjeta.
+   Sin capa @layer: gana sobre las utilidades de Tailwind dentro de `.ax`. */
+:root {
+  /* Los anexos usan la paleta global (styles.css); estos alias solo nombran sus roles. */
+  --ax-card: var(--panel); --ax-card-2: var(--panel-2); --ax-card-3: var(--panel-3);
+  --ax-line: var(--line); --ax-line-strong: var(--line-strong);
+  --ax-ink: var(--text); --ax-muted: var(--muted);
+  --ax-accent: var(--accent); --ax-accent-ink: var(--accent-ink);
+  --ax-f: var(--c-green); --ax-o: var(--c-blue); --ax-d: var(--c-amber); --ax-a: var(--c-red); --ax-violet: var(--c-violet);
+  --ax-glow: color-mix(in srgb, var(--accent) 12%, transparent);
+  --ax-shadow: var(--shadow);
+}
+
+/* La tarjeta del anexo: un solo contenedor con bordes suaves; el contenido ya no flota sobre el fondo. */
+.ax {
+  /* Los tokens del resto de la app se reasignan aquí: todas las vistas internas heredan la paleta sin tocar su código. */
+  --panel: var(--ax-card); --panel-2: var(--ax-card-2); --panel-3: var(--ax-card-3);
+  --hover: var(--ax-card-3); --hover-2: var(--ax-line-strong);
+  --line: var(--ax-line); --line-strong: var(--ax-line-strong);
+  --text: var(--ax-ink); --muted: var(--ax-muted); --faint: var(--ax-muted);
+  --accent: var(--ax-accent); --accent-ink: var(--ax-accent-ink);
+  --c-green: var(--ax-f); --c-blue: var(--ax-o); --c-amber: var(--ax-d); --c-red: var(--ax-a); --c-violet: var(--ax-violet); --c-teal: var(--ax-accent);
+  --color-stone-50: var(--ax-card-2); --color-stone-100: var(--ax-card-3); --color-stone-200: var(--ax-line); --color-stone-300: var(--ax-line-strong);
+  --color-stone-400: var(--ax-muted); --color-stone-500: var(--ax-muted); --color-stone-600: var(--ax-muted); --color-stone-700: var(--ax-ink);
+  --color-stone-800: var(--ax-ink); --color-stone-900: var(--ax-ink);
+  position: relative; max-width: 1400px; margin: 0 auto; color: var(--ax-ink);
+  background: var(--ax-card); border: 1px solid var(--ax-line); border-radius: 24px; box-shadow: var(--ax-shadow);
+  animation: ax-in .45s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes ax-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* progreso de lectura: franja fija en el borde superior de la tarjeta */
+.ax-progress { position: sticky; top: 0; z-index: 20; height: 3px; margin: 0 24px; border-radius: 0 0 4px 4px; background: transparent; overflow: hidden; }
+.ax-progress i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, var(--ax-accent), var(--ax-o)); transition: transform .12s linear; }
+
+/* cabecera */
+.ax-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; padding: 22px 28px 18px; border-bottom: 1px solid var(--ax-line); border-radius: 24px 24px 0 0; background: linear-gradient(180deg, var(--ax-glow), transparent 85%); }
+.ax-ico { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 14px; color: var(--ax-accent-ink); background: var(--ax-accent); box-shadow: 0 6px 16px -6px var(--ax-accent); }
+.ax-ico svg { width: 24px; height: 24px; stroke: currentColor; }
+.ax-title { min-width: 0; flex: 1 1 18rem; }
+.ax-eyebrow { display: block; margin: 0 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ax-accent); }
+.ax-title h2 { margin: 0; font: 700 clamp(20px, 2.4vw, 26px)/1.2 var(--display); letter-spacing: -.01em; color: var(--ax-ink); border: 0; padding: 0; }
+.ax-title p { margin: 4px 0 0; max-width: 70ch; font-size: 13.5px; line-height: 1.5; color: var(--ax-muted); }
+.ax-pos { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--ax-muted); background: var(--ax-card-2); border: 1px solid var(--ax-line); }
+.ax-body { padding: 22px 28px 26px; }
+
+/* dentro de la tarjeta, los bloques son teselas suaves, sin sombra ni borde duro */
+.ax .tw-iso .rounded-2xl, .ax .tw-iso .rounded-xl, .ax .quad, .ax .ficha, .ax .dt, .ax .idx { box-shadow: none; }
+.ax .tw-iso article.rounded-2xl, .ax .tw-iso section.rounded-2xl { border-radius: 18px; border-color: var(--ax-line); }
+.ax .tw-iso article, .ax .tw-iso li.rounded-xl, .ax .tw-iso .rounded-xl { transition: transform .18s ease, border-color .18s ease, background-color .18s ease, box-shadow .18s ease; }
+.ax .tw-iso article.rounded-2xl:hover { border-color: var(--ax-line-strong); transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .45); }
+.ax .table-scroll, .ax .md table { border-radius: 14px; }
+.ax .btn.ghost { border-radius: 999px; }
+.ax .btn.ghost:hover { background: var(--ax-card-3); }
+.ax .sec-wrap.has-idx { gap: 24px; }
+.ax .idx { border-left: 0; background: var(--ax-card-2); border-radius: 16px; padding: 14px; }
+.ax .idx li.on button { background: var(--ax-accent); color: var(--ax-accent-ink); }
+.ax :focus-visible { outline: 2px solid var(--ax-accent); outline-offset: 2px; }
+
+/* pie: navegación entre anexos */
+.ax-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 28px 24px; }
+.ax-nav { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 16px; text-align: left; border: 1px solid var(--ax-line); border-radius: 16px; background: var(--ax-card-2); color: var(--ax-ink); cursor: pointer; transition: border-color .18s, transform .18s, background-color .18s; }
+.ax-nav:hover { border-color: var(--ax-accent); background: var(--ax-card-3); transform: translateY(-2px); }
+.ax-nav small { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ax-accent); }
+.ax-nav b { font: 650 14.5px/1.3 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ax-nav.next { text-align: right; grid-column: 2; }
+.ax-nav.prev { grid-column: 1; }
+.ax-top { position: sticky; bottom: 16px; z-index: 25; display: flex; justify-content: flex-end; height: 0; padding: 0 20px; pointer-events: none; }
+.ax-top button { pointer-events: auto; transform: translateY(-48px); display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--ax-accent-ink); background: var(--ax-accent); box-shadow: var(--ax-shadow); transition: transform .18s, opacity .18s; }
+.ax-top button:hover { transform: translateY(-51px); }
+.ax-top[data-show="false"] button { opacity: 0; pointer-events: none; }
+
+@media (max-width: 720px) {
+  .ax { border-radius: 18px; }
+  .ax-head { padding: 16px 16px 14px; border-radius: 18px 18px 0 0; }
+  .ax-body { padding: 16px 14px 20px; }
+  .ax-foot { padding: 0 14px 16px; grid-template-columns: 1fr; }
+  .ax-nav.next, .ax-nav.prev { grid-column: 1; text-align: left; }
+  .ax-progress { margin: 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax, .ax .tw-iso article, .ax-nav, .ax-top button { animation: none; transition: none; }
+  .ax .tw-iso article.rounded-2xl:hover, .ax-nav:hover { transform: none; }
+}
+@media print { .ax { box-shadow: none; border: 0; } .ax-progress, .ax-foot, .ax-top { display: none; } }
+
+/* Índice lateral (pasos del FODA): fuera de la tarjeta, pero con la misma paleta */
+.sec-wrap:has(.ax) .idx { --panel-3: var(--ax-card-3); --line: var(--ax-line); --text: var(--ax-ink); --muted: var(--ax-muted); --faint: var(--ax-muted);
+  border-left: 0; background: var(--ax-card); border: 1px solid var(--ax-line); border-radius: 18px; padding: 14px; box-shadow: var(--ax-shadow); }
+.sec-wrap:has(.ax) .idx li.on button { background: var(--ax-accent); color: var(--ax-accent-ink); }
+.sec-wrap:has(.ax) .idx button:hover { background: var(--ax-card-3); color: var(--ax-ink); }
+.sec-wrap:has(.ax) .idx li.on button:hover { background: var(--ax-accent); color: var(--ax-accent-ink); }
+
+/* ===== Marco estable: la tarjeta ocupa siempre el mismo espacio; solo el cuerpo se desplaza por dentro ===== */
+.ws-panel.ax-mode { overflow: hidden; display: flex; flex-direction: column; padding-bottom: clamp(12px, 2vw, 24px); }
+.ax-mode > .sec-wrap, .ax-mode > .sec-wrap > .sec { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1400px; margin: 0 auto; }
+.ax-mode > .sec-wrap { display: flex; flex-direction: column; }
+.ax-mode > .sec-wrap > .sec { display: flex; flex-direction: column; gap: 0; }
+.ax-mode .idx, .ax-mode .step-mini { display: none !important; }
+.ax-mode .ax { flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; display: flex; flex-direction: column; overflow: hidden; }
+.ax-mode .ax-head, .ax-mode .ax-steps, .ax-mode .ax-foot { flex: none; }
+.ax-mode .ax-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.ax-progress { position: absolute; top: 0; left: 24px; right: 24px; margin: 0; }
+.ax-top { position: absolute; right: 24px; bottom: 96px; height: auto; padding: 0; }
+.ax-top button { transform: none; }
+.ax-top button:hover { transform: translateY(-2px); }
+
+/* acento propio por anexo: se reconoce dónde estás por el color */
+.ax[data-annex="foda"] { --ax-accent: var(--ax-f); }
+.ax[data-annex="kpi"] { --ax-accent: var(--ax-o); }
+.ax[data-annex="brechas"] { --ax-accent: var(--ax-violet); }
+.ax[data-annex="interp"] { --ax-accent: var(--ax-d); }
+.ax[data-annex="fuentes"] { --ax-accent: var(--ax-accent-fuentes, var(--ax-o)); }
+.ax { --ax-glow: color-mix(in srgb, var(--ax-accent) 14%, transparent); --ok: var(--ax-f); --warn: var(--ax-d); --danger: var(--ax-a); }
+
+/* cifras clave de la cabecera */
+.ax-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ax-facts li { display: flex; align-items: baseline; gap: 7px; padding: 6px 14px; border-radius: 14px; --c: var(--ax-accent); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); transition: transform .18s, background-color .18s; }
+.ax-facts li:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--c) 22%, transparent); }
+.ax-facts li[data-c="f"] { --c: var(--ax-f); } .ax-facts li[data-c="o"] { --c: var(--ax-o); } .ax-facts li[data-c="d"] { --c: var(--ax-d); } .ax-facts li[data-c="a"] { --c: var(--ax-a); }
+.ax-facts b { font: 800 22px/1 var(--display); color: var(--c); font-variant-numeric: tabular-nums; min-width: 1.2ch; }
+.ax-facts span { font-size: 12px; font-weight: 700; color: var(--ax-ink); }
+
+/* pasos internos como pestañas dentro de la tarjeta */
+.ax-steps { display: flex; gap: 6px; padding: 10px 28px; overflow-x: auto; border-bottom: 1px solid var(--ax-line); background: var(--ax-card-2); scrollbar-width: none; }
+.ax-steps button { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 6px 14px 6px 6px; border-radius: 999px; font-size: 13px; font-weight: 650; color: var(--ax-muted); border: 1px solid transparent; white-space: nowrap; transition: background-color .18s, color .18s, transform .18s; }
+.ax-steps button i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 800 11px var(--display); font-style: normal; background: var(--ax-card-3); color: var(--ax-muted); }
+.ax-steps button:hover { color: var(--ax-ink); background: var(--ax-card-3); transform: translateY(-1px); }
+.ax-steps button.seen i { background: color-mix(in srgb, var(--ax-accent) 25%, transparent); color: var(--ax-accent); }
+.ax-steps button[aria-selected="true"] { color: var(--ax-accent-ink); background: var(--ax-accent); }
+.ax-steps button[aria-selected="true"] i { background: color-mix(in srgb, var(--ax-accent-ink) 22%, transparent); color: var(--ax-accent-ink); }
+
+/* prioridad y peso: el color indica el valor (alto = verde, medio = ámbar, bajo = neutro) */
+.ax .ax-lv[data-lv="hi"] { background: color-mix(in srgb, var(--ax-f) 20%, transparent); color: var(--ax-f); }
+.ax .ax-lv[data-lv="mid"] { background: color-mix(in srgb, var(--ax-d) 20%, transparent); color: var(--ax-d); }
+@media (max-width: 720px) { .ax-steps { padding: 8px 14px; } .ax-progress { left: 14px; right: 14px; } .ax-top { right: 14px; bottom: 150px; } }

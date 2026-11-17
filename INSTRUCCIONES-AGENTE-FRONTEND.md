@@ -4,7 +4,7 @@ Contexto: el backend (workflow n8n «Estratega - Router v2») cambió bastante. 
 
 ## 1. Regla de colores (obligatoria)
 
-- Los únicos colores permitidos son los **tokens de `:root` y `:root[data-theme="light"]`** de `src/styles.css`: `--bg --panel --panel-2 --panel-3 --hover --hover-2 --stripe --line --line-strong --text --muted --faint --accent --accent-ink --ok --ok-ink --warn --danger --user --err-* --solid-* --head-* --switch-off --scrim`. Son una paleta **monocromática (grises/blanco/negro)**; el comentario de cabecera de `styles.css` que habla de «azul marino/azul vivo» está obsoleto: mandan los tokens.
+- Los únicos colores permitidos son los **tokens de `:root` y `:root[data-theme="light"]`** de `src/styles.css`: `--bg --panel --panel-2 --panel-3 --hover --hover-2 --stripe --line --line-strong --text --muted --faint --accent --accent-ink --ok --ok-ink --warn --danger --user --err-* --solid-* --head-* --switch-off --scrim`. Desde el rediseño «Mesa de mando» la paleta es **azul noche + cobalto** con tonos de valor `--c-green/blue/amber/red/violet/teal`; mandan los tokens de `styles.css` (incluidos `--rail-*` para el riel lateral).
 - `--ok`, `--warn` y `--danger` son **solo para estados** (correcto, advertencia, error). No los uses para decorar secciones.
 - Prohibido escribir `#hex`, `rgb()` o `hsl()` fuera de los dos bloques de tokens. Se permite `color-mix(in srgb, var(--token) N%, var(--otro))` mezclando únicamente tokens existentes, y `rgba(0,0,0,.x)` solo para velos/sombras (como `--scrim`).
 - Prohibidos los emoji (🐄 🐕…): traen colores propios. Usa texto, los glifos monocromos (★ ?) o `Icon`.
