@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { HIDE_SETTINGS } from '../lib/constants';
+import { addFiles } from '../lib/flow';
 import { historyJson, importHistory, newChat, openChat, setState, toast, useStore } from '../lib/store';
 import { download } from '../lib/utils';
 import type { Chat } from '../lib/types';
@@ -27,6 +28,9 @@ export function Sidebar() {
   const activeId = useStore((s) => s.activeId);
   const open = useStore((s) => s.sidebarOpen);
   const url = useStore((s) => s.settings.url);
+  const collapsed = useStore((s) => s.sidebarHidden);
+  const nFiles = useStore((s) => s.draft.files.length);
+  const attach = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState('');
   const importer = useRef<HTMLInputElement>(null);
   const saveHistory = () => {
@@ -53,12 +57,14 @@ export function Sidebar() {
 
   return (
     <>
-      <aside className={`sidebar${open ? ' open' : ''}`} aria-label="Historial">
+      <aside className={`sidebar${open ? ' open' : ''}${collapsed ? ' collapsed' : ''}`} aria-label="Historial">
         <div className="side-head">
           <div className="brand"><span className="logo" aria-hidden="true"><Pentagon /></span><span className="brand-t"><b>Estratega</b><small>Análisis estratégico</small></span></div>
-          <button className="icon-btn" onClick={() => setState({ sidebarOpen: false, sidebarHidden: true })} aria-label="Ocultar barra lateral" title="Ocultar barra lateral"><Icon name="panel-close" /></button>
+          <button className="icon-btn side-collapse" onClick={() => setState({ sidebarOpen: false, sidebarHidden: !collapsed })} aria-label={collapsed ? 'Expandir barra lateral' : 'Colapsar barra lateral'} aria-expanded={!collapsed} title={`${collapsed ? 'Expandir' : 'Colapsar'} barra lateral (Ctrl B)`}><Icon name="panel-close" /></button>
         </div>
         <button className="side-item primary" onClick={newChat} aria-keyshortcuts="Control+K" title="Analizar empresa nueva (Ctrl+K)"><Icon name="plus" /><span className="grow">Analizar empresa nueva</span><kbd>Ctrl K</kbd></button>
+        <button className="side-item" onClick={() => attach.current?.click()} title="Adjuntar documentos (PDF con texto, TXT, CSV, MD o JSON) para un análisis privado"><Icon name="paperclip" /><span className="grow">Adjuntar documentos</span>{nFiles > 0 && <em className="side-badge">{nFiles}</em>}</button>
+        <input ref={attach} type="file" multiple hidden accept=".pdf,.txt,.md,.csv,.json" onChange={(e) => { if (e.target.files?.length) { addFiles(e.target.files); toast('Documentos adjuntos: se usarán al analizar la empresa.'); } e.target.value = ''; }} />
         {(withMsgs.length >= 1 || q) && (
           <label className="side-search"><Icon name="search" /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar conversaciones" aria-label="Buscar conversaciones" autoComplete="off" />{q && <button type="button" className="side-clear" onClick={() => setQ('')} aria-label="Borrar búsqueda"><Icon name="close" /></button>}</label>
         )}

@@ -94,138 +94,180 @@ export function ParetoView({ pareto, plan, catalog }: { pareto: ParetoRow[]; pla
     download('pareto-hoja-de-ruta.md', `## Pareto 80/20 y hoja de ruta\n\n${a}${b}`);
   };
   const cur = sel || vitals[0]?.id || '';
-  const card = 'rounded-xl border border-[var(--line)] bg-[var(--panel)]';
-  const lbl = 'block text-xs text-[var(--muted)]';
+  const card = 'rounded-2xl border border-[var(--line)] bg-[var(--panel)]';
+  const lbl = 'block text-[11px] font-bold uppercase tracking-[.1em] text-[var(--muted)]';
+  const tint = (c: string, n = 14) => `color-mix(in srgb, ${c} ${n}%, transparent)`;
   const rowsG = vitals.map((v, i) => {
     const p = planOf(v.id, i);
     const sp = (p && norm[real.indexOf(spans[i] as Span)]) || { a: t0, b: t1 };
     return { v, p, left: ((sp.a - t0) / tw) * 100, width: Math.max(8, ((sp.b - sp.a) / tw) * 100) };
   });
-  const selRow = rowsG.find((r) => r.v.id === cur) ?? rowsG[0];
-  const selQ = selRow ? qOf(selRow.v.id) : undefined;
+  const selRow = rowsG.find((r) => r.v.id === cur);
+  const ficha = r.find((x) => x.id === cur) ?? vitals[0];
+  const selQ = ficha ? qOf(ficha.id) : undefined;
+  const isVital = !!ficha && vitals.some((v) => v.id === ficha.id);
   const refs = selRow?.p ? [...new Set((selRow.p.dependencia.toUpperCase().match(/\b(FO|FA|DO|DA)\s*-?\s*\d\b/g) ?? []).map((x) => x.replace(/[\s-]/g, '')))].filter((x) => x !== selRow.v.id) : [];
+  const idx = ficha ? r.findIndex((x) => x.id === ficha.id) : -1;
+  const hop = (d: number) => { const n = r[idx + d]; if (n) setSel(n.id); };
 
   return (
-    <section id="sec-pareto" className="tw-iso my-2 scroll-mt-4 space-y-5 text-[var(--text)]" aria-label="Análisis de Pareto 80/20">
+    <section id="sec-pareto" className="tw-iso my-2 scroll-mt-4 space-y-4 text-[var(--text)]" aria-label="Análisis de Pareto 80/20">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-semibold tracking-tight">Estrategias vitales</h2>
-          <p className="m-0 mt-1 max-w-[60ch] text-sm leading-snug text-[var(--muted)]">{nv} de {r.length} estrategias concentran el {cover}% del puntaje. Son las que se calendarizan; el resto queda en seguimiento.</p>
+          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Estrategias vitales</h2>
+          <p className="m-0 mt-1 max-w-[62ch] text-sm leading-snug text-[var(--muted)]">Pareto 80/20: {nv} de {r.length} estrategias concentran el {cover}% del puntaje. Esas se calendarizan; el resto queda en seguimiento.</p>
         </div>
         <button onClick={exportMd} className="btn ghost sm"><Ico d={I.dl} size={14} />Exportar</button>
       </header>
 
-      {plan.length > 0 && (
-        <div className="inline-flex gap-0.5 rounded-lg bg-[var(--panel-3)] p-0.5" role="tablist" aria-label="Vistas de Pareto">
-          {([['chart', 'Diagrama'], ['plan', 'Cronograma']] as const).map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`cursor-pointer rounded-md px-3 py-1.5 text-[13px] transition-colors ${tab === k ? 'bg-[var(--panel)] text-[var(--text)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>{l}</button>
-          ))}
-        </div>
-      )}
+      {/* Las vitales, a la vista */}
+      <ol className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2 xl:grid-cols-4" aria-label="Estrategias vitales">
+        {vitals.map((v, i) => {
+          const q = qOf(v.id), on = v.id === cur, c = q?.color ?? 'var(--accent)';
+          return (
+            <li key={v.id}>
+              <button type="button" onClick={() => setSel(v.id)} aria-pressed={on} className="flex h-full w-full cursor-pointer flex-col gap-2 rounded-2xl border p-3.5 text-left transition-all duration-150 hover:-translate-y-0.5"
+                style={{ background: tint(c, on ? 15 : 7), borderColor: on ? c : tint(c, 30), boxShadow: on ? `0 0 0 2px ${tint(c, 30)}` : undefined }}>
+                <span className="flex items-center gap-2">
+                  <span className="grid size-6 flex-none place-items-center rounded-full text-[11px] font-extrabold" style={{ background: c, color: 'var(--accent-ink)' }}>{i + 1}</span>
+                  <b className="rounded-md px-1.5 py-0.5 font-mono text-[11px]" style={{ background: tint(c, 22), color: c }}>{fmtId(v.id)}</b>
+                  <span className="ml-auto text-[11px] font-bold uppercase tracking-wide" style={{ color: c }}>{q?.kind}</span>
+                </span>
+                <span className="line-clamp-3 text-[13.5px] font-semibold leading-snug">{name(v.id) || fmtId(v.id)}</span>
+                <span className="mt-auto flex items-baseline justify-between gap-2 pt-1">
+                  <span><b className="font-[family-name:var(--display)] text-2xl font-extrabold tabular-nums" style={{ color: c }}>{v.pct.toFixed(1)}%</b><span className="ml-1 text-[11px] text-[var(--muted)]">del total</span></span>
+                  <span className="text-[11px] font-semibold tabular-nums text-[var(--muted)]">acum. {v.cum}%</span>
+                </span>
+                <span className="block h-1.5 overflow-hidden rounded-full bg-[var(--panel-3)]"><i className="block h-full rounded-full" style={{ width: `${Math.min(100, v.cum)}%`, background: c }} /></span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="inline-flex gap-0.5 rounded-xl bg-[var(--panel-3)] p-0.5" role="tablist" aria-label="Vistas de Pareto">
+        {([['chart', 'Diagrama de Pareto'], ...(plan.length ? [['plan', 'Cronograma']] : [])] as const).map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k as 'chart' | 'plan')} className={`cursor-pointer rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors ${tab === k ? 'bg-[var(--panel)] text-[var(--text)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}>{l}</button>
+        ))}
+      </div>
 
       {(tab === 'chart' || !plan.length) && (
         <div className={`${card} p-3 sm:p-4`}>
           <div className="mb-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
-            <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-[var(--faint)]" />Individual (color = cuadrante)</span>
+            <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-[var(--accent)]" />Vital</span>
+            <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-[var(--faint)] opacity-50" />En seguimiento</span>
             <span className="flex items-center gap-1.5"><i className="h-0.5 w-3.5 bg-[var(--text)]" />Acumulado</span>
             <span className="flex items-center gap-1.5"><i className="w-3.5 border-t-2 border-dashed border-[var(--danger)]" />80%</span>
           </div>
           <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block h-auto max-h-72 w-full stroke-none" role="img" aria-label={`Pareto: ${nv} estrategias vitales concentran ${cover}% del impacto`}>
-            <defs><linearGradient id="vb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--accent)" /><stop offset="1" stopColor="var(--accent)" /></linearGradient></defs>
             {[0, 25, 50, 75, 100].map((g) => <g key={g}><line x1={L} x2={W - R} y1={yR(g)} y2={yR(g)} style={{ stroke: 'var(--line)' }} strokeWidth="1" /><text x={W - R + 8} y={yR(g) + 4} fontSize="12" style={{ fill: 'var(--faint)' }}>{g}%</text><text x={L - 8} y={yL((g / 100) * maxP) + 4} fontSize="12" textAnchor="end" style={{ fill: 'var(--faint)' }}>{Math.round((g / 100) * maxP)}%</text></g>)}
-            <rect x={L} y={T} width={bw * nv} height={H - T - B} fill="var(--accent)" opacity=".08" />
-            {r.map((x, i) => <g key={x.id}><title>{`${fmtId(x.id)} · puntaje ${x.score} · ${x.pct.toFixed(1)}% del total · ${x.cum}% acumulado`}</title><rect x={cx(i) - bw * 0.3} y={yL(x.pct)} width={bw * 0.6} height={H - B - yL(x.pct)} rx="4" fill={catVar(codeCat(fmtId(x.id).replace('-', '')))} opacity={i < nv ? 1 : 0.4} /><text x={cx(i)} y={yL(x.pct) - 6} textAnchor="middle" fontSize="12" fontWeight="700" style={{ fill: 'var(--text)' }}>{x.pct.toFixed(1)}%</text><text x={cx(i)} y={H - B + 20} textAnchor="middle" fontSize="12" fontWeight="700" style={{ fill: i < nv ? 'var(--text)' : 'var(--faint)' }}>{fmtId(x.id)}</text></g>)}
+            <rect x={L} y={T} width={bw * nv} height={H - T - B} fill="var(--accent)" opacity=".09" rx="6" />
+            {r.map((x, i) => { const on = x.id === cur; return (
+              <g key={x.id} className="cursor-pointer" onClick={() => setSel(x.id)}><title>{`${fmtId(x.id)} · puntaje ${x.score} · ${x.pct.toFixed(1)}% del total · ${x.cum}% acumulado`}</title>
+                <rect x={cx(i) - bw * 0.36} y={T} width={bw * 0.72} height={H - T - B + 28} fill="transparent" />
+                <rect x={cx(i) - bw * 0.3} y={yL(x.pct)} width={bw * 0.6} height={H - B - yL(x.pct)} rx="4" fill={catVar(codeCat(fmtId(x.id).replace('-', '')))} opacity={i < nv ? 1 : 0.4} style={on ? { stroke: 'var(--text)' } : undefined} strokeWidth={on ? 2.5 : 0} />
+                <text x={cx(i)} y={yL(x.pct) - 6} textAnchor="middle" fontSize="12" fontWeight="700" style={{ fill: 'var(--text)' }}>{x.pct.toFixed(1)}%</text>
+                <text x={cx(i)} y={H - B + 20} textAnchor="middle" fontSize="12" fontWeight={on ? 800 : 700} style={{ fill: i < nv || on ? 'var(--text)' : 'var(--faint)' }}>{fmtId(x.id)}</text></g>); })}
             <line x1={L} x2={W - R} y1={yR(80)} y2={yR(80)} stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="6 5" />
             <line x1={L + bw * nv} x2={L + bw * nv} y1={T} y2={H - B} style={{ stroke: 'var(--faint)' }} strokeWidth="1.5" strokeDasharray="3 4" />
             <path d={line} fill="none" stroke="var(--text)" strokeWidth="3" strokeLinejoin="round" />
             {r.map((x, i) => <circle key={x.id} cx={cx(i)} cy={yR(x.cum)} r="4.5" fill="var(--text)" style={{ stroke: 'var(--panel)' }} strokeWidth="2" />)}
             {vitals.length > 0 && <g><rect x={L + bw * nv + 10} y={T + 6} width="112" height="26" rx="13" fill="var(--text)" /><text x={L + bw * nv + 66} y={T + 23} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--bg)">{cover}% acumulado</text></g>}
           </svg>
-                  <p className="m-0 mt-1 text-xs text-[var(--muted)]">Pasa el cursor sobre una barra para ver su puntaje y % acumulado.</p>
+          {r.length > nv && (
+            <div className="mt-2 border-t border-[var(--line)] pt-3">
+              <span className={`${lbl} mb-2`}>En seguimiento · {r.length - nv}</span>
+              <div className="flex flex-wrap gap-1.5">{r.slice(nv).map((x) => { const c = qOf(x.id)?.color ?? 'var(--muted)', on = x.id === cur; return (
+                <button key={x.id} type="button" onClick={() => setSel(x.id)} aria-pressed={on} title={name(x.id)} className="cursor-pointer rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors" style={on ? { background: c, color: 'var(--accent-ink)', borderColor: c } : { background: tint(c, 10), color: c, borderColor: tint(c, 30) }}>{fmtId(x.id)} <span className="font-normal opacity-80">{x.pct.toFixed(1)}%</span></button>); })}</div>
+            </div>
+          )}
+          <p className="m-0 mt-2 text-xs text-[var(--muted)]">Pulsa una barra o una estrategia en seguimiento para ver su ficha.</p>
         </div>
       )}
 
-
-      {plan.length > 0 && selRow && tab === 'plan' && (
-        <div id="cronograma" className={`${card} scroll-mt-4 overflow-hidden`}>
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--line)] px-4 py-3 sm:px-5">
-            <p className="m-0 text-sm text-[var(--muted)]">{years ? `${years}. ` : ''}Toca una fila para ver su detalle; los rombos son hitos.</p>
+      {plan.length > 0 && rowsG.length > 0 && tab === 'plan' && (
+        <div id="cronograma" className={`${card} scroll-mt-4 p-4 sm:p-5`}>
+          <p className="m-0 mb-3 text-sm text-[var(--muted)]">{years ? `${years}. ` : ''}Pulsa una fila para ver su ficha; los rombos son hitos.</p>
+          <div className="relative mx-3 mb-2 h-6 text-[11px] text-[var(--muted)]" aria-hidden="true">
+            <span className="absolute left-0 top-0 rounded bg-[var(--panel-3)] px-1.5 py-0.5">{tickStart}</span>
+            <span className="absolute right-0 top-0 rounded bg-[var(--panel-3)] px-1.5 py-0.5">{tickEnd}</span>
+            {ticks.filter((t) => t.pos > 14 && t.pos < 86).map((t) => <span key={t.label} className="absolute top-0.5 whitespace-nowrap" style={{ left: `${t.pos}%`, transform: 'translateX(-50%)' }}>{t.label}</span>)}
           </div>
-
-          <div className="@container"><div className="grid @md:grid-cols-[minmax(0,1fr)_clamp(14rem,36%,21rem)]">
-          <div className="min-w-0 space-y-2 px-4 py-4 sm:px-5">
-            <div className="relative mx-3 mb-2 h-6 text-[11px] text-[var(--muted)]" aria-hidden="true">
-              <span className="absolute left-0 top-0 rounded bg-[var(--panel-3)] px-1.5 py-0.5">{tickStart}</span>
-              <span className="absolute right-0 top-0 rounded bg-[var(--panel-3)] px-1.5 py-0.5">{tickEnd}</span>
-              {ticks.filter((t) => t.pos > 14 && t.pos < 86).map((t) => <span key={t.label} className="absolute top-0.5 whitespace-nowrap" style={{ left: `${t.pos}%`, transform: 'translateX(-50%)' }}>{t.label}</span>)}
-            </div>
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
-              {rowsG.map(({ v, p, left, width }) => { if (!p) return null; const q = qOf(v.id), on = v.id === cur; return (
-                <div key={v.id} role="button" tabIndex={0} aria-pressed={on} onClick={() => setSel(v.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setSel(v.id))}
-                  className={`min-w-0 cursor-pointer space-y-2 rounded-xl p-3 outline-none transition-all focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${on ? 'bg-[var(--panel-2)]' : 'hover:bg-[var(--panel-2)]'}`}>
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="w-11 flex-none font-mono text-xs font-semibold" style={{ color: q?.color }}>{fmtId(v.id)}</span>
-                    <span className="min-w-0 flex-1 truncate text-sm" title={name(v.id) || p.estrategia}>{name(v.id) || p.estrategia}</span>
-                    <span className="hidden flex-none text-xs text-[var(--muted)] sm:block">{q?.kind}</span>
+          <div className="grid gap-2">
+            {rowsG.map(({ v, p, left, width }) => { if (!p) return null; const q = qOf(v.id), on = v.id === cur; return (
+              <div key={v.id} role="button" tabIndex={0} aria-pressed={on} onClick={() => setSel(v.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setSel(v.id))}
+                className={`min-w-0 cursor-pointer space-y-2 rounded-xl p-3 outline-none transition-all focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${on ? 'bg-[var(--panel-2)]' : 'hover:bg-[var(--panel-2)]'}`}>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <b className="flex-none rounded-md px-1.5 py-0.5 font-mono text-[11px]" style={{ background: tint(q?.color ?? 'var(--muted)', 20), color: q?.color }}>{fmtId(v.id)}</b>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium" title={name(v.id) || p.estrategia}>{name(v.id) || p.estrategia}</span>
+                  <span className="hidden flex-none text-xs text-[var(--muted)] sm:block">{p.periodo || p.plazo}</span>
+                </div>
+                <div className="relative h-9 rounded-lg bg-[var(--panel-3)]" style={{ overflow: 'visible' }}>
+                  {ticks.map((t) => <i key={t.label} className="absolute inset-y-0 w-px" style={{ left: `${t.pos}%`, background: 'var(--line-strong)' }} />)}
+                  <div className="absolute top-1 h-7 rounded-md" style={{ left: `${left}%`, width: `${Math.min(width, 100 - left)}%`, background: q?.color }} title={p.periodo || p.plazo}>
+                    {p.hitos.map((h, k) => { const pos = p.hitos.length > 1 ? (k / (p.hitos.length - 1)) * 88 + 6 : 50; const key = `${v.id}-${k}`; return (
+                      <span key={k} onMouseEnter={() => setHit(key)} onMouseLeave={() => setHit('')} aria-label={`Hito ${k + 1}: ${h}`}
+                        className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[3px] border-2 border-[var(--panel)] bg-[var(--text)] transition-transform hover:scale-125" style={{ left: `${pos}%` }}>
+                        {hit === key && <span className="absolute bottom-5 left-1/2 z-20 w-52 -translate-x-1/2 -rotate-45 rounded-lg bg-[var(--text)] px-3 py-2 text-left text-xs leading-snug text-[var(--bg)] shadow-xl">H{k + 1} · {h}</span>}
+                      </span>); })}
                   </div>
-                  <div className="relative h-9 rounded-lg bg-[var(--panel-3)]" style={{ overflow: 'visible' }}>
-                    {ticks.map((t) => <i key={t.label} className="absolute inset-y-0 w-px" style={{ left: `${t.pos}%`, background: 'var(--line-strong)' }} />)}
-                    <div className="absolute top-1 h-7 rounded-md" style={{ left: `${left}%`, width: `${Math.min(width, 100 - left)}%`, background: q?.color }} title={p.periodo || p.plazo}>
-                      {p.hitos.map((h, k) => { const pos = p.hitos.length > 1 ? (k / (p.hitos.length - 1)) * 88 + 6 : 50; const key = `${v.id}-${k}`; return (
-                        <span key={k} onMouseEnter={() => setHit(key)} onMouseLeave={() => setHit('')} aria-label={`Hito ${k + 1}: ${h}`}
-                          className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[3px] border-2 border-[var(--panel)] bg-[var(--text)] transition-transform hover:scale-125" style={{ left: `${pos}%` }}>
-                          {hit === key && <span className="absolute bottom-5 left-1/2 z-20 w-52 -translate-x-1/2 -rotate-45 rounded-lg bg-[var(--text)] px-3 py-2 text-left text-xs leading-snug text-[var(--bg)] shadow-xl">H{k + 1} · {h}</span>}
-                        </span>); })}
+                </div>
+              </div>); })}
+          </div>
+        </div>
+      )}
+
+      {/* Ficha de la estrategia elegida */}
+      {ficha && (
+        <article className={`${card} overflow-hidden`} style={{ borderColor: tint(selQ?.color ?? 'var(--line)', 45) }} aria-label="Ficha de la estrategia" aria-live="polite">
+          <div className="flex flex-wrap items-center gap-2.5 px-4 py-3 sm:px-5" style={{ background: tint(selQ?.color ?? 'var(--accent)', 12) }}>
+            <b className="rounded-md px-2 py-0.5 font-mono text-xs" style={{ background: selQ?.color, color: 'var(--accent-ink)' }}>{fmtId(ficha.id)}</b>
+            <span className="text-xs font-bold uppercase tracking-wide" style={{ color: selQ?.color }}>{selQ?.kind}</span>
+            <span className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide" style={isVital ? { background: 'var(--accent)', color: 'var(--accent-ink)' } : { background: 'var(--panel-3)', color: 'var(--muted)' }}>{isVital ? `Vital · n.º ${ficha.rank}` : `En seguimiento · n.º ${ficha.rank}`}</span>
+            <span className="ml-auto flex items-center gap-1.5">
+              <button type="button" className="btn ghost sm" disabled={idx <= 0} onClick={() => hop(-1)} aria-label="Estrategia anterior">←</button>
+              <button type="button" className="btn ghost sm" disabled={idx < 0 || idx >= r.length - 1} onClick={() => hop(1)} aria-label="Estrategia siguiente">→</button>
+            </span>
+          </div>
+          <div className="grid gap-4 p-4 sm:p-5" key={ficha.id}>
+            <p className="m-0 max-w-[75ch] text-[15px] font-semibold leading-snug">{name(ficha.id) || selRow?.p?.estrategia || fmtId(ficha.id)}</p>
+            <div className="grid grid-cols-3 gap-2">
+              {([['Puntaje', String(ficha.score)], ['% del total', `${ficha.pct.toFixed(1)}%`], ['Acumulado', `${ficha.cum}%`]] as const).map(([l, v]) => (
+                <div key={l} className="rounded-xl bg-[var(--panel-2)] p-3"><span className={lbl}>{l}</span><b className="mt-0.5 block font-[family-name:var(--display)] text-xl tabular-nums" style={{ color: selQ?.color }}>{v}</b></div>
+              ))}
+            </div>
+            {selRow?.p && (() => {
+              const p = selRow.p, [pk, pr] = plazoParts(p.plazo), per = p.periodo.split(/\s*[–—]\s*|\s+-\s+|\s+a\s+/).filter(Boolean), roles = splitRoles(p.responsable), deps = splitDeps(p.dependencia);
+              const box = 'rounded-xl border border-[var(--line)] p-3';
+              return (
+                <>
+                  <div className="grid gap-2.5 md:grid-cols-3">
+                    <div className={box}><span className={lbl}>Plazo</span><p className="m-0 mt-1.5 text-sm font-semibold">{[pk, pr].filter(Boolean).join(' · ') || '—'}</p>{per.length > 0 && <p className="m-0 mt-1 text-xs capitalize text-[var(--muted)]">{per.join(' → ')}</p>}</div>
+                    <div className={box}><span className={lbl}>Responsable</span><p className="m-0 mt-1.5 text-sm font-semibold">{roles[0] || p.responsable || '—'}</p>{roles.length > 1 && <p className="m-0 mt-1 text-xs text-[var(--muted)]">{roles.slice(1).join(' · ')}</p>}</div>
+                    <div className={box}><span className={lbl}>Dependencias</span>
+                      {deps.length ? <ul className="m-0 mt-1.5 grid list-none gap-1.5 p-0">{deps.map((d, k) => <li key={k} className="text-[13px] leading-snug"><b className="mr-1.5 text-[11px] font-bold uppercase" style={{ color: 'var(--c-amber)' }}>{depKind(d).charAt(0) + depKind(d).slice(1).toLowerCase()}</b>{d}</li>)}</ul> : <p className="m-0 mt-1.5 text-sm text-[var(--muted)]">Sin dependencias declaradas</p>}
+                      {refs.length > 0 && <span className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[var(--muted)]"><Ico d={I.link} size={13} />Depende de {refs.map((x) => <button key={x} type="button" onClick={() => setSel(x)} className="cursor-pointer rounded-full border border-[var(--line-strong)] px-2 py-0.5 hover:bg-[var(--panel-2)]">{fmtId(x)}</button>)}</span>}
                     </div>
                   </div>
-                </div>); })}
-            </div>
-            {selRow.p && selRow.p.hitos.length > 0 && (
-              <div className="mt-3 border-t border-[var(--line)] pt-4">
-                <span className={`${lbl} mb-2.5`}>Hitos de {fmtId(selRow.v.id)}</span>
-                <ol className="m-0 grid list-none gap-2 p-0" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(9.5rem, 1fr))' }}>
-                  {selRow.p.hitos.map((h, k) => (
-                    <li key={k} className="flex items-start gap-2 rounded-lg bg-[var(--panel-2)] p-2.5">
-                      <span className="w-4 flex-none text-sm text-[var(--faint)]">{k + 1}</span>
-                      <p className="m-0 min-w-0 text-[13px] leading-snug">{h}</p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
+                  {p.hitos.length > 0 && (
+                    <div>
+                      <span className={`${lbl} mb-2`}>Hitos</span>
+                      <ol className="m-0 grid list-none gap-2 p-0" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(11rem, 1fr))' }}>
+                        {p.hitos.map((h, k) => (
+                          <li key={k} className="flex items-start gap-2.5 rounded-xl bg-[var(--panel-2)] p-3">
+                            <span className="grid size-6 flex-none place-items-center rounded-full text-[11px] font-extrabold" style={{ background: selQ?.color, color: 'var(--accent-ink)' }}>{k + 1}</span>
+                            <p className="m-0 min-w-0 text-[13px] leading-snug">{h}</p>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
+            {!selRow?.p && <p className="m-0 text-sm text-[var(--muted)]">{isVital ? 'Esta vital aún no tiene cronograma.' : 'No es vital: se mantiene en seguimiento y no tiene cronograma propio.'}</p>}
           </div>
-
-          {selRow.p && (() => {
-            const p = selRow.p, [pk, pr] = plazoParts(p.plazo), per = p.periodo.split(/\s*[–—]\s*|\s+-\s+|\s+a\s+/).filter(Boolean), roles = splitRoles(p.responsable), deps = splitDeps(p.dependencia);
-            const box = 'rounded-lg bg-[var(--panel)] p-3';
-            return (
-              <aside className="space-y-2.5 bg-[var(--panel-2)] p-3 @md:border-l @md:border-l-[var(--line)]">
-                <div className="flex flex-wrap items-start gap-3">
-                  <span className="font-mono text-xs font-semibold" style={{ color: selQ?.color }}>{fmtId(selRow.v.id)}</span>
-                  <div className="min-w-0 flex-[1_1_20rem]"><span className={lbl}>{selQ?.kind}</span><p className="m-0 mt-1 text-sm leading-snug">{name(selRow.v.id) || p.estrategia}</p></div>
-                </div>
-                <div className="grid gap-2.5">
-                  <div className={box}>
-                    <span className={lbl}>Plazo</span>
-                    <div className="mt-2 flex flex-wrap items-center gap-2"><span className="text-sm">{[pk, pr].filter(Boolean).join(' · ') || '—'}</span></div>
-                    {per.length > 0 && <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">{per.map((x, k) => <span key={k} className="contents">{k > 0 && <span className="text-stone-400">→</span>}<span className="capitalize text-[var(--muted)]">{x}</span></span>)}</div>}
-                  </div>
-                  <div className={box}>
-                    <span className={lbl}>Responsable</span>
-                    <div className="mt-2 flex items-center gap-2.5"><span className="text-sm leading-snug">{roles[0] || p.responsable || '—'}</span></div>
-                    {roles.length > 1 && <div className="mt-2.5 flex flex-wrap gap-1.5">{roles.slice(1).map((x, k) => <span key={k} className="text-xs text-[var(--muted)]">{x}</span>)}</div>}
-                  </div>
-                  <div className={box}>
-                    <span className={lbl}>Dependencias</span>
-                    {deps.length ? <ul className="m-0 mt-2 grid list-none gap-2 p-0">{deps.map((d, k) => <li key={k} className="flex flex-col items-start gap-1"><span className="text-xs text-[var(--warn)]">{depKind(d).charAt(0) + depKind(d).slice(1).toLowerCase()}</span><span className="text-sm leading-snug">{d}</span></li>)}</ul> : <span className="mt-2 block text-sm">Sin dependencias declaradas</span>}
-                    {refs.length > 0 && <span className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-stone-600"><Ico d={I.link} size={13} />Depende de {refs.map((x) => <b key={x} className="rounded-full border border-stone-300 px-2 py-0.5">{fmtId(x)}</b>)}</span>}
-                  </div>
-                </div>
-              </aside>
-            );
-          })()}
-          </div></div>
-        </div>
+        </article>
       )}
 
       <p className="m-0 max-w-[70ch] text-sm leading-relaxed text-[var(--muted)]">{nv} {nv === 1 ? 'estrategia vital' : 'estrategias vitales'} ({vitals.map((v) => fmtId(v.id)).join(', ')}) concentran el {cover}% del impacto.</p>

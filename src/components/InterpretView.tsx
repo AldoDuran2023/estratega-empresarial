@@ -1,10 +1,9 @@
-import { codeCat } from '../lib/cat';
+import { catVar, codeCat } from '../lib/cat';
 import { useMemo, useState } from 'react';
 import { parseInterp } from '../lib/interp';
 import { splitQuadrants } from '../lib/quadrants';
 import { download } from '../lib/utils';
 import { Ico } from './PestelView';
-import { DialogBox } from './Portal';
 import { ReportBody } from './ReportBody';
 
 type K = 'FO' | 'FA' | 'DO' | 'DA';
@@ -39,6 +38,10 @@ export function InterpretView({ md, extra }: { md: string; extra?: string }) {
   return <Inner md={md} extra={extra} p={p} />;
 }
 
+const tint = (c: string, n = 14) => `color-mix(in srgb, ${c} ${n}%, transparent)`;
+const lbl = 'block text-[11px] font-bold uppercase tracking-[.1em] text-[var(--muted)]';
+const codeColor = (c: string) => (codeCat(c) ? catVar(codeCat(c)) : 'var(--accent)');
+
 function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<ReturnType<typeof parseInterp>> }) {
   const [more, setMore] = useState(false);
   const [flt, setFlt] = useState<'' | K>('');
@@ -46,7 +49,6 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
   const [simOpen, setSimOpen] = useState(false);
   const baseI = p.ix ?? 0, baseE = p.ex ?? 0;
   const [pos, setPos] = useState<[number, number]>([baseI, baseE]); // [interno, externo] aplicados
-  const [draft, setDraft] = useState<[number, number]>([baseI, baseE]);
   const stated = MM.find(([re]) => re.test(p.quadText))?.[1];
   const qOf = (i: number, e: number) => quadOf(i, e, stated);
   const active = qOf(pos[0], pos[1]);
@@ -60,104 +62,169 @@ function Inner({ md, extra, p }: { md: string; extra?: string; p: NonNullable<Re
   const rows = useMemo(() => { const o: Record<string, { tipo: string; ej: string[] }> = {}; [...md.matchAll(/^\|\s*\**\s*(?:Maxi|Mini)-(?:Maxi|Mini)\s*\(([A-Z]{2})\)\s*\**\s*\|\s*([^|]*)\|[^|]*\|\s*([^|]*)\|/gm)].forEach((m) => { o[m[1]] = { tipo: m[2].trim(), ej: m[3].match(/[A-Z]{2}\d/g) ?? [] }; }); return o; }, [md]);
   const ids = (k: K) => rows[k]?.ej ?? [1, 2, 3].map((n) => `${k}${n}`);
   const total = KS.reduce((s, k) => s + ids(k).length, 0);
-  const card = 'rounded-2xl border border-stone-200 bg-[var(--panel)] shadow-sm';
-  const lbl = 'block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-500';
   const vital = Object.keys(p.impacts);
   const star = p.bcg.find((b) => b.q === 'estrella'), quest = p.bcg.find((b) => b.q === 'interrogante');
   const sums = p.sums;
-  /* Lectura del analista (cuadrante, perfil competitivo, portafolio): sirve a cualquier empresa. */
-  const reading = ([[I.target, 'Cuadrante', p.quadText], [I.users, 'Posición competitiva', p.cpmText], [I.pin, 'Portafolio de negocio', p.bcgText], [I.shield, 'Brechas de política digital', p.brechasText]] as const).filter((x) => x[2]);
+  /* Lectura del analista (cuadrante, perfil competitivo, portafolio, brechas): sirve a cualquier empresa. */
+  const reading = ([[I.target, 'Cuadrante', p.quadText, 'var(--c-green)'], [I.users, 'Posición competitiva', p.cpmText, 'var(--c-blue)'], [I.pin, 'Portafolio de negocio', p.bcgText, 'var(--c-amber)'], [I.shield, 'Brechas de política digital', p.brechasText, 'var(--c-violet)']] as const).filter((x) => x[2]);
   const exportMd = () => download('interpretacion-estrategica.md', md.trim() + '\n');
   const q = Q[active];
+  const adv = p.cpm.main != null && p.cpm.rival != null ? p.cpm.main - p.cpm.rival : null;
+  const seg = (on: boolean) => `cursor-pointer rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors ${on ? 'bg-[var(--panel)] text-[var(--text)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]'}`;
+  const card = 'rounded-2xl border border-[var(--line)] bg-[var(--panel)]';
+  const facts = ([[I.shield, 'Licencia SUNEDU', p.facts.licencia && `${p.facts.licencia} años`], [I.build, 'Estructura académica', p.facts.facultades && `${p.facts.facultades} facultades`], [I.users, 'Planta docente', p.facts.docentes], [I.trend, 'Entorno regional', p.facts.pbi]] as const).filter((x) => x[2]);
+  /* Eje divergente: el relleno parte del centro hacia el lado que gana. */
+  const Gauge = ({ title, a, b, la, lb, res, ca, cb }: { title: string; a: number | null; b: number | null; la: string; lb: string; res: number | null; ca: string; cb: string }) => {
+    const half = Math.min(50, (Math.abs(res ?? 0) / Math.max(1, Math.abs(res ?? 0) * 1.4, 5)) * 50), up = (res ?? 0) >= 0;
+    return (
+      <div className={`${card} p-4`}>
+        <div className="flex items-baseline justify-between gap-2"><span className={lbl}>{title}</span>{res != null && <b className="font-[family-name:var(--display)] text-3xl font-extrabold tabular-nums" style={{ color: up ? ca : cb }}>{sg(res)}</b>}</div>
+        <div className="relative mt-3 h-3 rounded-full bg-[var(--panel-3)]"><i className="absolute inset-y-0 left-1/2 w-px bg-[var(--line-strong)]" />{res != null && <i className="absolute inset-y-0 rounded-full transition-all duration-500" style={up ? { left: '50%', width: `${half}%`, background: ca } : { right: '50%', width: `${half}%`, background: cb }} />}</div>
+        <div className="mt-2 flex justify-between text-xs font-semibold"><span style={{ color: cb }}>← {lb}{b != null ? ` · ${b}` : ''}</span><span style={{ color: ca }}>{la}{a != null ? ` · ${a}` : ''} →</span></div>
+        {a != null && b != null && <p className="m-0 mt-2 text-xs text-[var(--muted)]">{la} {a} − {lb} {b} = <b className="text-[var(--text)]">{a - b}</b></p>}
+      </div>
+    );
+  };
 
   return (
-    <section className="tw-iso @container my-2 space-y-3 text-[var(--text)]" aria-label="Interpretación estratégica">
-      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+    <section className="tw-iso @container my-2 space-y-4 text-[var(--text)]" aria-label="Interpretación estratégica">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-[1_1_20rem]">
           <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Interpretación estratégica</h2>
+          <p className="m-0 mt-1 max-w-[62ch] text-sm leading-snug text-[var(--muted)]">La lectura de alta dirección: qué estrategia seguir, qué recomienda el análisis y cómo se sostiene con los números.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-          <span className="rounded-full px-2.5 py-1 font-bold" style={{ background: q.tint, color: q.ink }} title={`Interno ${sg(pos[0])} | Externo ${sg(pos[1])}`}>{q.mm} ({active}) · postura {q.sim.toLowerCase()}</span>
-          {p.cpm.main != null && <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1" title={[p.cpm.rival != null && `Rival ${p.cpm.rival.toFixed(2)}`, p.cpm.sector != null && `Sector ${p.cpm.sector.toFixed(2)}`].filter(Boolean).join(' · ')}>MPC {p.cpm.main.toFixed(2)} / 4{p.cpm.rival != null && p.cpm.main > p.cpm.rival ? ' · ventaja' : ''}</span>}
-          {star && <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">★ {star.name}{quest ? ` · ? ${quest.name}` : ''}</span>}
-          {vital.length > 0 && <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1" title={vital.map((v) => `${v} ${p.impacts[v]}%`).join(' · ')}>{vital.length} vitales</span>}
-          <button onClick={() => { setDraft(pos); setSimOpen(true); }} className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--solid-bg)] px-3 py-1 text-[var(--solid-ink)] hover:bg-[var(--solid-hover)]"><Ico d={I.tune} size={14} />Simulador</button>
-          <button onClick={exportMd} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d={I.dl} size={14} />Descargar lectura</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button onClick={() => setSimOpen((o) => !o)} aria-expanded={simOpen} className="btn solid sm"><Ico d={I.tune} size={14} />Simulador</button>
+          <button onClick={exportMd} className="btn ghost sm"><Ico d={I.dl} size={14} />Descargar lectura</button>
         </div>
       </header>
 
-      <div className="inline-flex flex-wrap gap-0.5 rounded-xl bg-[var(--panel-3)] p-0.5" role="tablist" aria-label="Secciones de la interpretación">
-        {([['syn', 'Estrategia general'], ['recs', `Recomendaciones${p.recs.length ? ` · ${p.recs.length}` : ''}`], ['tows', 'Matriz TOWS'], ['rigor', 'Rigor cuantitativo']] as const).map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`cursor-pointer rounded-lg px-3 py-1.5 font-[family-name:var(--display)] text-[13px] font-semibold transition-all ${tab === k ? 'bg-[var(--panel)] shadow-sm' : 'text-stone-500 hover:text-[var(--text)]'}`}>{l}</button>
-        ))}
+      {/* Simulador de sensibilidad, en línea */}
+      {simOpen && (
+        <div className="rounded-2xl border p-4 sm:p-5" style={{ background: tint(q.color, 7), borderColor: tint(q.color, 40) }}>
+          <div className="flex flex-wrap items-start justify-between gap-2"><div><b className="font-[family-name:var(--display)] text-base">Simulador de sensibilidad</b><p className="m-0 mt-0.5 text-sm text-[var(--muted)]">Mueve los ejes y mira en qué cuadrante caería la institución. Todo el informe se actualiza al instante.</p></div>
+            <button onClick={() => setSimOpen(false)} aria-label="Cerrar simulador" className="cursor-pointer text-[var(--muted)] hover:text-[var(--text)]"><Ico d={I.x} size={18} /></button></div>
+          <div className="mt-4 grid gap-4 @2xl:grid-cols-2">{([['Eje interno (Fortalezas − Debilidades)', 0, 'var(--c-green)'], ['Eje externo (Oportunidades − Amenazas)', 1, 'var(--c-blue)']] as const).map(([l, i, c]) => (
+            <label key={l} className="block text-sm font-semibold"><span className="flex justify-between"><span>{l}</span><b className="font-mono" style={{ color: c }}>{sg(pos[i])}</b></span>
+              <input type="range" min={-5} max={5} step={0.5} value={pos[i]} onChange={(e) => setPos((d) => (i === 0 ? [+e.target.value, d[1]] : [d[0], +e.target.value]))} className="mt-2 w-full cursor-pointer" style={{ accentColor: c }} /></label>))}</div>
+          <div className="mt-4 flex flex-wrap items-center gap-3"><span className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: tint(q.color, 20), color: q.color }}>{q.mm} ({active}) · {q.sim}</span>
+            {active !== qOf(baseI, baseE) && <span className="rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase" style={{ background: tint('var(--warn)', 20), color: 'var(--warn)' }}>Distinto del análisis base</span>}
+            <button onClick={() => setPos([baseI, baseE])} className="btn ghost sm ml-auto">Restablecer ({sg(baseI)}, {sg(baseE)})</button></div>
+        </div>
+      )}
+
+      {/* Indicadores clave */}
+      <div className="grid grid-cols-1 gap-2.5 @2xl:grid-cols-2 @5xl:grid-cols-4">
+        <button type="button" onClick={() => setTab('rigor')} className="cursor-pointer rounded-2xl border p-3.5 text-left transition-transform hover:-translate-y-0.5" style={{ background: tint(q.color, 10), borderColor: tint(q.color, 40) }} title={`Interno ${sg(pos[0])} | Externo ${sg(pos[1])}`}>
+          <span className={lbl}>Cuadrante</span>
+          <span className="mt-1.5 flex items-center gap-2.5"><span className="grid size-10 flex-none place-items-center rounded-xl font-[family-name:var(--display)] text-base font-extrabold" style={{ background: q.color, color: 'var(--accent-ink)' }}>{active}</span><span className="min-w-0"><b className="block font-[family-name:var(--display)] text-[15px] leading-tight">{q.mm}</b><span className="block text-xs text-[var(--muted)]">Postura {q.sim.toLowerCase()}</span></span></span>
+        </button>
+        {p.cpm.main != null && (
+          <div className={`${card} p-3.5`} title={[p.cpm.rival != null && `Rival ${p.cpm.rival.toFixed(2)}`, p.cpm.sector != null && `Sector ${p.cpm.sector.toFixed(2)}`].filter(Boolean).join(' · ')}>
+            <span className={lbl}>Posición competitiva (MPC)</span>
+            <div className="mt-1 flex items-baseline gap-1.5"><b className="font-[family-name:var(--display)] text-3xl font-extrabold tabular-nums" style={{ color: adv == null ? 'var(--accent)' : adv > 0 ? 'var(--c-green)' : 'var(--c-red)' }}>{p.cpm.main.toFixed(2)}</b><span className="text-sm text-[var(--muted)]">/ 4</span>{adv != null && <span className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ background: tint(adv > 0 ? 'var(--c-green)' : 'var(--c-red)', 16), color: adv > 0 ? 'var(--c-green)' : 'var(--c-red)' }}>{adv > 0 ? 'Ventaja' : adv < 0 ? 'Desventaja' : 'Empate'} {adv > 0 ? '+' : ''}{adv.toFixed(2)}</span>}</div>
+            <div className="relative mt-2 h-2 rounded-full bg-[var(--panel-3)]"><i className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(p.cpm.main / 4) * 100}%`, background: 'var(--accent)' }} />{p.cpm.rival != null && <i className="absolute -top-1 h-4 w-0.5 rounded bg-[var(--text)]" style={{ left: `${(p.cpm.rival / 4) * 100}%` }} title={`Rival ${p.cpm.rival.toFixed(2)}`} />}</div>
+            <span className="mt-1 block text-[11px] text-[var(--muted)]">{p.cpm.rival != null ? `Marca vertical = rival (${p.cpm.rival.toFixed(2)})` : 'Perfil competitivo'}</span>
+          </div>
+        )}
+        {(star || quest) && (
+          <div className={`${card} p-3.5`}>
+            <span className={lbl}>Portafolio BCG</span>
+            <div className="mt-2 grid gap-1.5">{star && <span className="flex items-center gap-2 text-sm font-semibold"><span className="grid size-6 place-items-center rounded-lg text-sm" style={{ background: tint('var(--c-amber)', 22), color: 'var(--c-amber)' }}>★</span>{star.name}<small className="font-normal text-[var(--muted)]">Estrella</small></span>}{quest && <span className="flex items-center gap-2 text-sm font-semibold"><span className="grid size-6 place-items-center rounded-lg text-sm" style={{ background: tint('var(--c-blue)', 22), color: 'var(--c-blue)' }}>?</span>{quest.name}<small className="font-normal text-[var(--muted)]">Interrogante</small></span>}</div>
+          </div>
+        )}
+        {vital.length > 0 && (
+          <div className={`${card} p-3.5`}>
+            <span className={lbl}>{vital.length} estrategias vitales</span>
+            <div className="mt-2 grid gap-1.5">{vital.map((v) => <span key={v} className="flex items-center gap-2 text-xs"><span className="cchip" data-c={codeCat(v) ?? undefined}>{v}</span><span className="block h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--panel-3)]"><i className="block h-full rounded-full" style={{ width: `${Math.min(100, p.impacts[v] * 2)}%`, background: codeColor(v) }} /></span><b className="w-10 text-right tabular-nums">{p.impacts[v]}%</b></span>)}</div>
+          </div>
+        )}
       </div>
 
-      {tab === 'syn' && p.statement && (
-        <div className={`${card} p-4`}>
-          <div className="flex flex-wrap items-start gap-3"><span className="grid size-9 flex-none place-items-center rounded-xl bg-[var(--head-bg)] text-[var(--head-ink)]"><Ico d={I.bulb} size={18} c="var(--head-ink)" /></span>
-            <div className="min-w-0 flex-[1_1_20rem]"><h3 className="m-0 font-[family-name:var(--display)] text-base font-bold">Declaración de estrategia general</h3>{p.statementTitle && <span className="mt-1.5 inline-flex items-center gap-2 rounded-full bg-[var(--accent)]/10 px-3 py-1 text-xs font-bold text-[var(--accent)]"><i className="size-2 animate-pulse rounded-full bg-[var(--accent)]" />{p.statementTitle}</span>}</div></div>
-          <div className="mt-2.5 rounded-lg bg-[var(--panel-2)] px-4 py-3 text-sm leading-relaxed"><p className={`m-0 max-w-[75ch] ${more ? '' : 'line-clamp-5'}`}><Rich t={p.statement} /></p>{p.statement.length > 420 && <button type="button" onClick={() => setMore((v) => !v)} className="mt-1.5 cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold underline underline-offset-2">{more ? 'Ver menos' : 'Leer declaración completa'}</button>}</div>{vital.length > 0 && <div className="mt-2.5 flex flex-wrap items-center gap-1.5"><span className={lbl}>Estrategias vitales</span>{vital.map((v) => <span key={v} className="rounded-full bg-[var(--panel-3)] px-2.5 py-1 text-xs font-semibold"><span className="cchip" data-c={codeCat(v) ?? undefined}>{v}</span> · {p.impacts[v]} %</span>)}</div>}
-          {(p.facts.licencia || p.facts.facultades || p.facts.docentes || p.facts.pbi) && <div className="mt-2.5 grid grid-cols-2 gap-2 @3xl:grid-cols-4">{([[I.shield, 'Licencia SUNEDU', p.facts.licencia && `${p.facts.licencia} años`], [I.build, 'Estructura académica', p.facts.facultades && `${p.facts.facultades} facultades`], [I.users, 'Planta docente', p.facts.docentes], [I.trend, 'Entorno regional', p.facts.pbi]] as const).filter((x) => x[2]).map(([ic, l, v]) => <div key={l} className="flex items-center gap-2.5 rounded-xl border border-stone-200 p-3"><span className="text-[var(--accent)]"><Ico d={ic} size={20} /></span><div className="min-w-0"><span className={lbl}>{l}</span><b className="text-sm leading-snug">{v}</b></div></div>)}</div>}
+      <div className="inline-flex flex-wrap gap-0.5 rounded-xl bg-[var(--panel-3)] p-0.5" role="tablist" aria-label="Secciones de la interpretación">
+        {([['syn', 'Estrategia general'], ['recs', `Recomendaciones${p.recs.length ? ` · ${p.recs.length}` : ''}`], ['tows', 'Matriz TOWS'], ['rigor', 'Rigor cuantitativo']] as const).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={seg(tab === k)}>{l}</button>)}
+      </div>
+
+      {tab === 'syn' && (
+        <div className="space-y-4">
+          {p.statement && (
+            <div className={`${card} overflow-hidden`}>
+              <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5" style={{ background: tint('var(--accent)', 10) }}>
+                <span className="grid size-9 flex-none place-items-center rounded-xl" style={{ background: tint('var(--accent)', 22), color: 'var(--accent)' }}><Ico d={I.bulb} size={18} c="var(--accent)" /></span>
+                <div className="min-w-0 flex-1"><span className={lbl}>Declaración de estrategia general</span>{p.statementTitle && <b className="block font-[family-name:var(--display)] text-lg font-bold leading-snug">{p.statementTitle}</b>}</div>
+              </div>
+              <div className="space-y-3 p-4 sm:p-5">
+                <p className={`m-0 max-w-[78ch] text-[15px] leading-relaxed ${more ? '' : 'line-clamp-5'}`}><Rich t={p.statement} /></p>
+                {p.statement.length > 420 && <button type="button" onClick={() => setMore((v) => !v)} className="cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-[var(--accent)] underline underline-offset-2">{more ? 'Ver menos' : 'Leer declaración completa'}</button>}
+                {facts.length > 0 && <div className="grid grid-cols-2 gap-2 pt-1 @3xl:grid-cols-4">{facts.map(([ic, l, v]) => <div key={l} className="flex items-center gap-2.5 rounded-xl bg-[var(--panel-2)] p-3"><span style={{ color: 'var(--accent)' }}><Ico d={ic} size={20} /></span><div className="min-w-0"><span className={lbl}>{l}</span><b className="text-sm leading-snug">{v}</b></div></div>)}</div>}
+              </div>
+            </div>
+          )}
+          {reading.length > 0 && (
+            <div>
+              <h3 className="m-0 mb-2 font-[family-name:var(--display)] text-sm font-bold">Lectura de posicionamiento</h3>
+              <div className="grid gap-2.5 @3xl:grid-cols-2">
+                {reading.map(([ic, l, v, c]) => <div key={l} className="flex flex-col gap-2 rounded-2xl border p-3.5" style={{ background: tint(c, 6), borderColor: tint(c, 30) }}><div className="flex items-center gap-2.5"><span className="grid size-8 flex-none place-items-center rounded-lg" style={{ background: tint(c, 22), color: c }}><Ico d={ic} size={16} c={c} /></span><span className="text-[11px] font-bold uppercase tracking-[.1em]" style={{ color: c }}>{l}</span></div><p className="m-0 text-[13.5px] leading-relaxed"><Rich t={v} /></p></div>)}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
       {tab === 'tows' && (
-      <div className={`${card} p-3`}>
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">Matriz TOWS</h3>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtro de cuadrantes">{(['', ...KS] as const).map((k) => <button key={k || 'all'} onClick={() => setFlt(k)} aria-pressed={flt === k} className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-bold transition-all ${flt === k ? 'border-transparent text-[var(--accent-ink)] shadow-md' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:bg-[var(--panel-2)]'}`} style={flt === k ? { background: k ? Q[k].color : 'var(--text)' } : undefined}>{k ? `${k} · ${Q[k].kind} (${ids(k).length})` : `Todos (${total})`}</button>)}</div></div>
-        <div className="mb-1 grid grid-cols-2 gap-3 text-center text-[11px] font-bold uppercase tracking-wider text-stone-500"><span>Oportunidades (+)</span><span>Amenazas (−)</span></div>
-        <div className="grid gap-2 @md:grid-cols-2">
-          {(['FO', 'FA', 'DO', 'DA'] as K[]).map((k) => { const c = Q[k], on = k === active, dim = !!flt && flt !== k; return (
-            <div key={k} className={`rounded-xl p-3 transition-all duration-300 ${on ? 'border-2 shadow-lg ring-4' : 'border border-stone-200'} ${dim ? 'scale-[.98] opacity-35' : ''}`} style={{ borderColor: on ? c.color : undefined, background: on ? 'var(--panel)' : 'var(--panel-2)', ['--tw-ring-color' as string]: `color-mix(in srgb, ${c.color} 20%, transparent)` }}>
-              {on && <div className="mb-2 flex flex-wrap items-center gap-2 rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--accent-ink)]" style={{ background: c.color }}><i className="size-2 animate-pulse rounded-full bg-white" />Posición institucional actual: {c.mm} ({k}) <span className="font-mono normal-case">[X: {sg(pos[1])} · Y: {sg(pos[0])}]</span></div>}
-              <div className="flex items-center gap-2"><span className="rounded-md px-2 py-0.5 font-mono text-xs font-bold text-[var(--accent-ink)]" style={{ background: c.color }}>{k}</span><b className="font-[family-name:var(--display)] text-base">{c.mm}</b><span className="ml-auto text-xs font-semibold" style={{ color: c.ink }}>{rows[k]?.tipo || c.kind}</span></div>
-              <p className="m-0 mt-1 text-xs leading-snug text-stone-600">{c.desc}</p>
-              <ul className="m-0 mt-2 grid list-none gap-1 p-0">{ids(k).map((id) => <li key={id} className="flex items-center gap-2 rounded-lg bg-[var(--panel)] px-2.5 py-1 text-[13px] shadow-sm"><span className="grid h-6 min-w-8 flex-none place-items-center rounded-md px-1 font-mono text-[11px] font-bold text-[var(--accent-ink)]" style={{ background: c.color }}>{id}</span><span className="min-w-0 leading-snug">{names[id] ?? '—'}</span>{vital.includes(id) && <span className="ml-auto flex-none rounded-full bg-[var(--warn)]/20 px-1.5 py-0.5 text-[11px] font-bold uppercase text-[var(--warn)]">vital</span>}</li>)}</ul>
-            </div>); })}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">Matriz TOWS · {total} estrategias</h3>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtro de cuadrantes">{(['', ...KS] as const).map((k) => <button key={k || 'all'} onClick={() => setFlt(k)} aria-pressed={flt === k} className="cursor-pointer rounded-full border px-2.5 py-1 text-xs font-bold transition-colors" style={flt === k ? { background: k ? Q[k].color : 'var(--solid-bg)', color: k ? 'var(--accent-ink)' : 'var(--solid-ink)', borderColor: 'transparent' } : { background: 'var(--panel)', borderColor: 'var(--line-strong)', color: 'var(--muted)' }}>{k ? `${k} · ${Q[k].kind} (${ids(k).length})` : `Todos (${total})`}</button>)}</div></div>
+          <div className="grid grid-cols-2 gap-3 text-center text-[11px] font-bold uppercase tracking-wider max-md:hidden"><span style={{ color: 'var(--c-blue)' }}>Oportunidades (+)</span><span style={{ color: 'var(--c-red)' }}>Amenazas (−)</span></div>
+          <div className="grid gap-3 @md:grid-cols-2">
+            {(['FO', 'FA', 'DO', 'DA'] as K[]).map((k) => { const c = Q[k], on = k === active, dim = !!flt && flt !== k; return (
+              <section key={k} className={`rounded-2xl border p-3.5 transition-all duration-300 ${dim ? 'scale-[.98] opacity-35' : ''}`} style={{ background: tint(c.color, on ? 13 : 6), borderColor: on ? c.color : tint(c.color, 32), boxShadow: on ? `0 0 0 2px ${tint(c.color, 30)}` : undefined }} aria-label={`${c.mm} (${k})`}>
+                <div className="flex items-center gap-2.5"><span className="grid size-9 flex-none place-items-center rounded-xl font-[family-name:var(--display)] text-sm font-extrabold" style={{ background: c.color, color: 'var(--accent-ink)' }}>{k}</span><div className="min-w-0 flex-1"><b className="block font-[family-name:var(--display)] text-[15px] leading-tight">{c.mm}</b><span className="text-xs font-semibold" style={{ color: c.ink }}>{rows[k]?.tipo || c.kind}</span></div>
+                  {on && <span className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide" style={{ background: c.color, color: 'var(--accent-ink)' }}>Posición actual</span>}</div>
+                <p className="m-0 mt-1.5 text-xs leading-snug text-[var(--muted)]">{c.desc}</p>
+                {on && <p className="m-0 mt-1.5 font-mono text-[11px] font-bold" style={{ color: c.color }}>X: {sg(pos[1])} · Y: {sg(pos[0])}</p>}
+                <ul className="m-0 mt-2.5 grid list-none gap-1.5 p-0">{ids(k).map((id) => <li key={id} className="flex items-center gap-2 rounded-xl bg-[var(--panel)] px-2.5 py-1.5 text-[13px]"><span className="cchip" data-c={codeCat(id) ?? undefined}>{id}</span><span className="min-w-0 flex-1 leading-snug">{names[id] ?? '—'}</span>{vital.includes(id) && <span className="flex-none rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase" style={{ background: tint('var(--c-green)', 20), color: 'var(--c-green)' }}>vital</span>}</li>)}</ul>
+              </section>); })}
+          </div>
+          <p className="m-0 text-xs font-semibold text-[var(--muted)]">{KS.map((k) => `${k}: ${Math.round((ids(k).length / total) * 100)}%`).join(' · ')} del catálogo de estrategias</p>
         </div>
-        <p className="m-0 mt-2 text-xs font-semibold text-stone-500">{KS.map((k) => `${k}: ${Math.round((ids(k).length / total) * 100)}%`).join(' · ')} del catálogo de estrategias</p>
-      </div>
       )}
 
       {tab === 'rigor' && (
-        <div className={`${card} p-4`}>
-          <h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">Rigor cuantitativo</h3>
-          <div className="mt-3 grid gap-3 @3xl:grid-cols-3">
-            {([['Eje interno · Y (Fortalezas − Debilidades)', sums.F, sums.D, 'Fortalezas', 'Debilidades', p.ix], ['Eje externo · X (Oportunidades − Amenazas)', sums.O, sums.A, 'Oportunidades', 'Amenazas', p.ex]] as const).map(([t, a, b, la, lb, r]) => (
-              <div key={t} className="flex flex-col justify-between gap-2 rounded-xl bg-[var(--panel-2)] p-3.5"><b className="font-[family-name:var(--display)] text-sm">{t}</b>
-                {r != null && <span className="font-[family-name:var(--display)] text-2xl font-bold" style={{ color: r >= 0 ? 'var(--ok)' : 'var(--danger)' }}>{sg(r)} <span className="text-sm">{r >= 0 ? 'Favorable' : 'Desfavorable'}</span></span>}
-                {a != null && b != null && <p className="m-0 text-sm text-stone-600">{la} {a} − {lb} {b} = <b className="text-[var(--text)]">{a - b}</b></p>}</div>))}
-            {p.ix != null && p.ex != null && <div className="flex flex-col justify-between gap-2 rounded-xl bg-[var(--head-bg)] p-4 text-[var(--head-ink)]"><span className="block font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[var(--head-ink)]/70">Coordenadas vectoriales finales</span><b className="font-mono text-lg text-[var(--head-ink)]">(X: {sg(p.ix)}, Y: {sg(p.ex)})</b><span className="text-sm text-[var(--head-ink)]/80">Cuadrante {Q[qOf(p.ix, p.ex)].mm}</span></div>}
+        <div className="space-y-3">
+          <div className="grid gap-3 @3xl:grid-cols-2">
+            <Gauge title="Eje interno · fortalezas − debilidades" a={sums.F} b={sums.D} la="Fortalezas" lb="Debilidades" res={p.ix} ca="var(--c-green)" cb="var(--c-amber)" />
+            <Gauge title="Eje externo · oportunidades − amenazas" a={sums.O} b={sums.A} la="Oportunidades" lb="Amenazas" res={p.ex} ca="var(--c-blue)" cb="var(--c-red)" />
           </div>
-        </div>
-      )}
-      {tab === 'syn' && reading.length > 0 && (
-          <div className={`${card} p-4`}>
-            <h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">Lectura de posicionamiento</h3>
-            <div className={`mt-3 grid gap-3 ${reading.length > 1 ? '@3xl:grid-cols-3' : ''}`}>
-              {reading.map(([ic, l, v]) => <div key={l} className="flex flex-col gap-1.5 rounded-xl bg-[var(--panel-2)] px-3.5 py-3"><div className="flex items-center gap-2.5"><span className="grid size-8 flex-none place-items-center rounded-lg bg-[var(--head-bg)] text-[var(--head-ink)]"><Ico d={ic} size={16} c="var(--head-ink)" /></span><span className={lbl}>{l}</span></div><p className="m-0 text-[13px] leading-snug text-stone-700"><Rich t={v} /></p></div>)}
+          {p.ix != null && p.ex != null && (
+            <div className="flex flex-wrap items-center gap-4 rounded-2xl border p-4" style={{ background: tint(Q[qOf(p.ix, p.ex)].color, 10), borderColor: tint(Q[qOf(p.ix, p.ex)].color, 40) }}>
+              <span className="grid size-12 flex-none place-items-center rounded-2xl font-[family-name:var(--display)] text-lg font-extrabold" style={{ background: Q[qOf(p.ix, p.ex)].color, color: 'var(--accent-ink)' }}>{qOf(p.ix, p.ex)}</span>
+              <div className="min-w-0 flex-1"><span className={lbl}>Coordenadas vectoriales finales</span><b className="font-mono text-lg">(X: {sg(p.ix)}, Y: {sg(p.ex)})</b><span className="block text-sm text-[var(--muted)]">Cuadrante {Q[qOf(p.ix, p.ex)].mm}</span></div>
+              <button onClick={() => setSimOpen(true)} className="btn ghost sm"><Ico d={I.tune} size={14} />Probar otros valores</button>
             </div>
-          </div>
-      )}
-
-      {tab === 'recs' && p.recs.length > 0 && (
-        <div>
-          <div className="mb-2 flex flex-wrap items-center gap-2"><h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">Recomendaciones de alta dirección</h3>{p.years && <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-0.5 text-[11px] font-bold text-stone-600">Horizonte {p.years}</span>}</div>
-          <div className="grid gap-3 @3xl:grid-cols-3">{p.recs.map((r) => <article key={r.n} className={`${card} flex flex-col overflow-hidden`}>            <div className="flex flex-1 flex-col gap-2 p-3"><div className="flex flex-wrap items-center gap-1.5">{r.codes.map((c) => <span key={c} className="rounded-md bg-[var(--panel-3)] px-1.5 py-0.5 font-mono text-[11px] font-bold">{c}</span>)}{r.impact != null && <span className="ml-auto rounded-full bg-[var(--ok)]/10 px-2 py-0.5 text-[11px] font-bold uppercase text-[var(--ok)]">Impacto {r.impact}%</span>}</div>
-              <h4 className="m-0 font-[family-name:var(--display)] text-base font-bold leading-snug">{r.n}. {r.title}</h4>{r.period && <span className="flex w-fit items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-0.5 text-[11px] font-bold"><Ico d={I.cal} size={12} />{r.period}</span>}
-              <p className="m-0 line-clamp-5 text-[13px] leading-snug text-stone-600" title={r.body}><Rich t={r.body.replace(/\s*Hito:.*$/i, '').replace(/\s*Objetivo:.*$/i, '')} /></p>
-              {(r.hito || r.goal) && <div className="mt-auto grid gap-1.5 text-xs">{r.hito && <p className="m-0 rounded-lg bg-[var(--panel-2)] p-2.5"><b>Hito:</b> {r.hito}</p>}{r.goal && <p className="m-0 rounded-lg bg-[var(--panel-2)] p-2.5"><b>Objetivo:</b> {r.goal}</p>}</div>}</div></article>)}</div>
+          )}
         </div>
       )}
 
-      {simOpen && (() => { const dq = qOf(draft[0], draft[1]), dc = Q[dq]; return (
-        <DialogBox label="Simulador de sensibilidad" width="32rem" onClose={() => setSimOpen(false)}>
-          <div className="w-full max-w-lg rounded-2xl bg-[var(--panel)] p-5 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-start gap-3"><span className="grid size-10 flex-none place-items-center rounded-xl bg-[var(--head-bg)] text-[var(--head-ink)]"><Ico d={I.tune} size={20} c="var(--head-ink)" /></span><div className="min-w-0 flex-1"><h3 className="m-0 font-[family-name:var(--display)] text-lg font-bold">Simulador de sensibilidad</h3><p className="m-0 mt-0.5 text-sm text-stone-600">Mueve los ejes y mira en qué cuadrante caería la institución.</p></div><button onClick={() => setSimOpen(false)} aria-label="Cerrar" className="cursor-pointer text-stone-500 hover:text-[var(--text)]"><Ico d={I.x} size={20} /></button></div>
-            <div className="mt-4 grid gap-4">{([['Eje interno (Fortalezas − Debilidades)', 0], ['Eje externo (Oportunidades − Amenazas)', 1]] as const).map(([l, i]) => <label key={l} className="block text-sm font-semibold"><span className="flex justify-between"><span>{l}</span><b className="font-mono">{sg(draft[i])}</b></span><input type="range" min={-5} max={5} step={0.5} value={draft[i]} onChange={(e) => setDraft((d) => (i === 0 ? [+e.target.value, d[1]] : [d[0], +e.target.value]))} className="mt-1.5 w-full cursor-pointer" style={{ accentColor: dc.color }} /></label>)}</div>
-            <div className="mt-4 rounded-xl p-4 transition-colors" style={{ background: dc.tint }}><span className="block text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Cuadrante resultante</span><b className="font-[family-name:var(--display)] text-xl" style={{ color: dc.ink }}>{dc.mm} · {dc.sim}</b><p className="m-0 mt-1 text-sm leading-snug text-stone-700">{dc.desc}</p>{dq !== qOf(baseI, baseE) && <span className="mt-2 inline-block rounded-full bg-[var(--warn)]/20 px-2.5 py-0.5 text-[11px] font-bold uppercase text-[var(--warn)]">Distinto del análisis base</span>}</div>
-            <div className="mt-4 flex flex-wrap justify-between gap-2"><button onClick={() => setDraft([baseI, baseE])} className="cursor-pointer rounded-lg border border-stone-300 px-3.5 py-2 text-[13px] font-semibold hover:bg-[var(--panel-2)]">Restablecer basal ({sg(baseI)}, {sg(baseE)})</button><button onClick={() => { setPos(draft); setSimOpen(false); }} className="cursor-pointer rounded-lg bg-[var(--solid-bg)] px-4 py-2 text-[13px] font-semibold text-[var(--solid-ink)]">Aplicar a la vista</button></div>
-          </div></DialogBox>); })()}
+      {tab === 'recs' && (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2"><h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">Recomendaciones de alta dirección</h3>{p.years && <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--muted)]">Horizonte {p.years}</span>}</div>
+          {p.recs.length === 0 ? <p className="m-0 rounded-2xl border border-dashed border-[var(--line-strong)] p-8 text-center text-sm text-[var(--muted)]">El informe no trae recomendaciones.</p> : (
+            <ol className="m-0 grid list-none gap-3 p-0 @3xl:grid-cols-3">
+              {p.recs.map((r) => { const c = codeColor(r.codes[0] ?? ''); return (
+                <li key={r.n}><article className="flex h-full flex-col gap-2.5 rounded-2xl border bg-[var(--panel)] p-4" style={{ borderColor: tint(c, 35) }}>
+                  <div className="flex items-center gap-2"><span className="grid size-8 flex-none place-items-center rounded-xl font-[family-name:var(--display)] text-sm font-extrabold" style={{ background: c, color: 'var(--accent-ink)' }}>{r.n}</span>
+                    <span className="flex flex-wrap gap-1">{r.codes.map((cd) => <span key={cd} className="cchip" data-c={codeCat(cd) ?? undefined}>{cd}</span>)}</span>
+                    {r.impact != null && <span className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold uppercase" style={{ background: tint('var(--c-green)', 18), color: 'var(--c-green)' }}>Impacto {r.impact}%</span>}</div>
+                  <h4 className="m-0 font-[family-name:var(--display)] text-[15.5px] font-bold leading-snug">{r.title}</h4>
+                  {r.period && <span className="flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold" style={{ background: tint('var(--c-blue)', 16), color: 'var(--c-blue)' }}><Ico d={I.cal} size={12} />{r.period}</span>}
+                  <p className="m-0 line-clamp-5 text-[13px] leading-relaxed text-[var(--muted)]" title={r.body}><Rich t={r.body.replace(/\s*Hito:.*$/i, '').replace(/\s*Objetivo:.*$/i, '')} /></p>
+                  {(r.hito || r.goal) && <div className="mt-auto grid gap-1.5 text-xs">{r.hito && <p className="m-0 rounded-xl p-2.5" style={{ background: tint('var(--c-amber)', 11) }}><b style={{ color: 'var(--c-amber)' }}>Hito:</b> {r.hito}</p>}{r.goal && <p className="m-0 rounded-xl p-2.5" style={{ background: tint('var(--c-green)', 11) }}><b style={{ color: 'var(--c-green)' }}>Objetivo:</b> {r.goal}</p>}</div>}
+                </article></li>); })}
+            </ol>
+          )}
+        </div>
+      )}
     </section>
   );
 }

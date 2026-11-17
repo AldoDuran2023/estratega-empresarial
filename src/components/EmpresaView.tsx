@@ -82,93 +82,99 @@ export function EmpresaView({ emp, md, refs = '' }: { emp: Empresa; md: string; 
   const site = sites[Math.min(pick, sites.length - 1)];
   const href = site?.url ?? '';
   const estado = rows['Estado'], cond = rows['Condición'];
-  const chip = (v: string) => `rounded-full px-2.5 py-0.5 text-[11px] font-bold ${good(v) ? 'bg-[var(--ok)]/15 text-[var(--ok)]' : bad(v) ? 'bg-[var(--danger)]/15 text-[var(--danger)]' : 'bg-[var(--panel-3)] text-stone-600'}`;
+  const tint = (c: string, n = 14) => `color-mix(in srgb, ${c} ${n}%, transparent)`;
+  const lbl = 'block text-[11px] font-bold uppercase tracking-[.1em] text-[var(--muted)]';
+  const chip = (v: string) => { const c = good(v) ? 'var(--c-green)' : bad(v) ? 'var(--c-red)' : 'var(--muted)'; return { className: 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold', style: { background: tint(c, 16), color: c } }; };
+  const facts = ([['Giro', rows['Giro'], IC.brief, 'var(--c-blue)'], ['Dirección', rows['Dirección'], IC.pin, 'var(--c-red)'], ['Dato SUNAT del', rows['Dato SUNAT del'], IC.cal, 'var(--c-teal)']] as const).filter((x) => x[1]);
+  const card = 'rounded-2xl border border-[var(--line)] bg-[var(--panel)]';
+  const body = md.replace(/^##[^\n]*\n+/, '');
 
   return (
-    <div className="tw-iso space-y-3 text-[var(--text)]">
-      <section className="rounded-2xl border border-stone-200 bg-[var(--panel)] p-3 sm:px-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="grid size-12 flex-none place-items-center rounded-2xl bg-[var(--panel-3)] font-[family-name:var(--display)] text-2xl font-bold" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>
+    <div className="tw-iso @container space-y-4 text-[var(--text)]">
+      {/* Identidad */}
+      <section className="overflow-hidden rounded-2xl border" style={{ borderColor: tint('var(--accent)', 35), background: tint('var(--accent)', 7) }}>
+        <div className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
+          <span className="grid size-16 flex-none place-items-center rounded-2xl font-[family-name:var(--display)] text-3xl font-extrabold" style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }} aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>
           <div className="min-w-0 flex-[1_1_18rem]">
-            
-            <h2 className="m-0 break-words font-[family-name:var(--display)] text-xl font-bold leading-tight tracking-tight sm:text-2xl">{name}</h2>
-            {rows['Nombre comercial'] && rows['Nombre comercial'] !== name && <p className="m-0 mt-0.5 text-sm text-stone-600">Nombre comercial: <b className="text-[var(--text)]">{rows['Nombre comercial']}</b></p>}
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              {rows['RUC'] && <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-0.5 font-mono text-[12px] font-bold">RUC {rows['RUC']}</span>}
-              {estado && <span className={chip(estado)}>● {estado}</span>}
-              {cond && <span className={chip(cond)}>● {cond}</span>}
+            <span className={lbl}>Empresa analizada</span>
+            <h2 className="m-0 break-words font-[family-name:var(--display)] text-2xl font-bold leading-tight tracking-tight">{name}</h2>
+            {rows['Nombre comercial'] && rows['Nombre comercial'] !== name && <p className="m-0 mt-0.5 text-sm text-[var(--muted)]">Nombre comercial: <b className="text-[var(--text)]">{rows['Nombre comercial']}</b></p>}
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              {rows['RUC'] && <span className="rounded-full bg-[var(--panel)] px-2.5 py-0.5 font-mono text-[12px] font-bold ring-1 ring-[var(--line-strong)]">RUC {rows['RUC']}</span>}
+              {estado && <span {...chip(estado)}><i className="size-1.5 rounded-full" style={{ background: 'currentColor' }} />{estado}</span>}
+              {cond && <span {...chip(cond)}><i className="size-1.5 rounded-full" style={{ background: 'currentColor' }} />{cond}</span>}
             </div>
           </div>
-          {href && <a href={href} target="_blank" rel="noreferrer noopener" className="flex flex-none items-center gap-2 rounded-lg bg-[var(--solid-bg)] px-4 py-2.5 font-[family-name:var(--display)] text-[13px] font-semibold text-[var(--solid-ink)] hover:bg-[var(--solid-hover)]"><Ico d={IC.link} size={16} />{site?.label === 'Sitio oficial' ? 'Sitio oficial' : 'Abrir sitio'}<Ico d="M14 4h6v6M20 4 10 14" size={14} /></a>}
+          {href && <a href={href} target="_blank" rel="noreferrer noopener" className="flex flex-none items-center gap-2 rounded-xl bg-[var(--solid-bg)] px-4 py-2.5 font-[family-name:var(--display)] text-[13px] font-semibold text-[var(--solid-ink)] hover:bg-[var(--solid-hover)]"><Ico d={IC.link} size={16} />{site?.label === 'Sitio oficial' ? 'Sitio oficial' : 'Abrir sitio'}<Ico d="M14 4h6v6M20 4 10 14" size={14} /></a>}
         </div>
-      </section>
-
-      <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-        <div className="flex min-w-0 flex-col gap-3">
-          {(rows['Giro'] || rows['Dirección'] || rows['Dato SUNAT del']) && <dl className="m-0 grid content-start gap-2 rounded-2xl border border-stone-200 bg-[var(--panel)] p-3">
-            {([['Giro', rows['Giro'], IC.brief], ['Dirección', rows['Dirección'], IC.pin], ['Dato SUNAT del', rows['Dato SUNAT del'], IC.cal]] as const).filter((x) => x[1]).map(([l, v, ic]) => (
-              <div key={l} className="flex items-start gap-3">
-                <span className="mt-0.5 grid size-7 flex-none place-items-center rounded-lg bg-[var(--panel-3)] text-stone-600"><Ico d={ic} size={16} /></span>
-                <div className="min-w-0"><dt className="text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">{l}</dt><dd className="m-0 text-sm font-semibold leading-snug">{v}</dd></div>
+        {facts.length > 0 && (
+          <dl className="m-0 grid gap-px border-t border-[var(--line)] bg-[var(--line)] @2xl:grid-cols-3">
+            {facts.map(([l, v, ic, c]) => (
+              <div key={l} className="flex items-start gap-3 bg-[var(--panel)] p-3.5">
+                <span className="grid size-9 flex-none place-items-center rounded-xl" style={{ background: tint(c, 16), color: c }}><Ico d={ic} size={18} c={c} /></span>
+                <div className="min-w-0"><dt className={lbl}>{l}</dt><dd className="m-0 text-sm font-semibold leading-snug">{v}</dd></div>
               </div>
             ))}
-          </dl>}
-              {md.trim() && (parts ? (
-                <div className="flex flex-col gap-3" aria-label="Misión, visión y valores">
-                  {parts.map((p) => {
-                    const long = p.md.length > 200, expanded = open === p.key;
-                    return (
-                      <article key={p.key} className="flex min-w-0 flex-col rounded-2xl border border-stone-200 bg-[var(--panel)] p-3">
-                        <div className="mb-1 flex items-center gap-2.5">
-                          <span className="grid size-8 place-items-center rounded-full" style={{ background: p.tint, color: p.color }}><Ico d={p.icon} size={17} /></span>
-                          <h4 className="m-0 font-[family-name:var(--display)] text-base font-bold">{p.title}</h4>
-                        </div>
-                        <div className="relative">
-                          <div className={`text-sm leading-relaxed [&_li]:marker:text-[var(--faint)] [&_p]:mb-1.5 [&_ul]:list-disc [&_ul]:space-y-0.5 [&_ul]:pl-5 ${expanded ? '' : 'max-h-[5.6rem] overflow-hidden'}`}><Markdown text={p.md} /></div>
-                          {!expanded && long && <span className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[var(--panel)] to-transparent" />}
-                        </div>
-                        {long && <button onClick={() => setOpen(expanded ? '' : p.key)} aria-expanded={expanded} className="mt-1 cursor-pointer self-start text-xs font-bold text-stone-600 hover:underline">{expanded ? 'Ver menos' : 'Leer completo'}</button>}
-                      </article>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-stone-200 bg-[var(--panel)] p-3.5 text-sm"><Markdown text={md.replace(/^##[^\n]*\n+/, '')} /></div>
-              ))}
+          </dl>
+        )}
+      </section>
 
-        </div>
-          <section className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-stone-200 bg-[var(--panel)]" aria-label="Sitio oficial de la empresa">
-            <div className="flex items-center gap-2 border-b border-stone-200 bg-[var(--panel-2)] px-3 py-2">
-              <span className="flex gap-1" aria-hidden="true"><i className="size-2.5 rounded-full bg-stone-300" /><i className="size-2.5 rounded-full bg-stone-300" /><i className="size-2.5 rounded-full bg-stone-300" /></span>
-              <span className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md border border-stone-200 bg-[var(--panel)] px-2.5 py-1 text-xs text-stone-600"><Ico d={IC.link} size={12} />
-                {sites.length > 1 ? (
-                  <select aria-label="Sitio a mostrar" value={pick} onChange={(e) => { setPick(+e.target.value); setShot(0); setLoaded(false); }} className="min-w-0 flex-1 cursor-pointer truncate border-0 bg-transparent p-0 text-xs text-stone-700 outline-none">
-                    {sites.map((x, i) => <option key={x.url} value={i}>{domainOf(x.url)} · {x.label === domainOf(x.url) ? x.origin : x.label}</option>)}
-                  </select>
-                ) : <span className="truncate">{href ? domainOf(href) : 'Sin sitio web registrado'}</span>}</span>
-              {href && <button onClick={() => setLive((v) => !v)} aria-pressed={live} className="cursor-pointer rounded-md border border-stone-300 px-2 py-0.5 text-xs font-semibold hover:bg-[var(--panel-3)]">{live ? 'Ver captura' : 'Ver en vivo'}</button>}
-            </div>
-            <div className="relative min-h-[18rem] w-full flex-1 bg-[var(--panel-3)] lg:min-h-[26rem]">
-              {href && live ? (
-                <iframe src={href} title={`Sitio de ${name}`} loading="lazy" referrerPolicy="no-referrer" sandbox="allow-scripts allow-popups" className="absolute inset-0 size-full border-0 bg-white" />
-              ) : href && shot < 2 ? (
-                <>
-                  {!loaded && <div className="absolute inset-0 animate-pulse bg-[var(--panel-3)]" aria-hidden="true" />}
-                  <img key={`${href}-${shot}`} src={shot === 0 ? `https://image.thum.io/get/width/1200/crop/760/${href}` : `https://api.microlink.io/?url=${encodeURIComponent(href)}&screenshot=true&meta=false&embed=screenshot.url`}
-                    alt={`Página principal de ${name}`} loading="lazy" referrerPolicy="no-referrer" onLoad={() => setLoaded(true)} onError={() => { setLoaded(false); setShot((n) => n + 1); }}
-                    className={`absolute inset-0 size-full object-cover object-top transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`} />
-                </>
-              ) : (
-                <div className="absolute inset-0 grid place-items-center p-4 text-center">
-                  <div><span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[var(--panel)] font-[family-name:var(--display)] text-3xl font-bold" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>
-                    <b className="mt-2 block font-[family-name:var(--display)] text-base">{name}</b>
-                    <p className="m-0 mt-1 text-xs text-stone-500">{href ? 'No se pudo obtener la captura del sitio. Ábrelo o prueba la vista en vivo.' : 'No hay un sitio web en la ficha, las referencias ni la sección Empresa.'}</p></div>
+      {/* Misión, visión y valores */}
+      {body.trim() && (parts ? (
+        <section aria-label="Misión, visión y valores" className="grid gap-3 @3xl:grid-cols-3">
+          {parts.map((p) => {
+            const long = p.md.length > 260, expanded = open === p.key;
+            return (
+              <article key={p.key} className="flex min-w-0 flex-col rounded-2xl border p-4" style={{ background: tint(p.color, 6), borderColor: tint(p.color, 35) }}>
+                <div className="mb-2 flex items-center gap-2.5">
+                  <span className="grid size-10 flex-none place-items-center rounded-xl" style={{ background: tint(p.color, 20), color: p.color }}><Ico d={p.icon} size={20} c={p.color} /></span>
+                  <h4 className="m-0 font-[family-name:var(--display)] text-lg font-bold" style={{ color: p.color }}>{p.title}</h4>
                 </div>
-              )}
+                <div className="relative">
+                  <div className={`text-[14px] leading-relaxed [&_li]:marker:text-[var(--faint)] [&_p]:mb-1.5 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 ${expanded ? '' : 'max-h-[8.5rem] overflow-hidden'}`}><Markdown text={p.md} /></div>
+                  {!expanded && long && <span className="pointer-events-none absolute inset-x-0 bottom-0 h-10" style={{ background: `linear-gradient(to top, color-mix(in srgb, var(--panel) 100%, transparent), transparent)` }} />}
+                </div>
+                {long && <button onClick={() => setOpen(expanded ? '' : p.key)} aria-expanded={expanded} className="mt-2 cursor-pointer self-start text-xs font-bold hover:underline" style={{ color: p.color }}>{expanded ? 'Ver menos' : 'Leer completo'}</button>}
+              </article>
+            );
+          })}
+        </section>
+      ) : (
+        <div className={`${card} p-4 text-sm`}><Markdown text={body} /></div>
+      ))}
+
+      {/* Sitio web */}
+      <section className={`${card} flex min-w-0 flex-col overflow-hidden`} aria-label="Sitio oficial de la empresa">
+        <div className="flex items-center gap-2 border-b border-[var(--line)] bg-[var(--panel-2)] px-3 py-2">
+          <span className="flex gap-1" aria-hidden="true"><i className="size-2.5 rounded-full bg-[var(--c-red)] opacity-70" /><i className="size-2.5 rounded-full bg-[var(--c-amber)] opacity-70" /><i className="size-2.5 rounded-full bg-[var(--c-green)] opacity-70" /></span>
+          <span className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--panel)] px-2.5 py-1 text-xs text-[var(--muted)]"><Ico d={IC.link} size={12} />
+            {sites.length > 1 ? (
+              <select aria-label="Sitio a mostrar" value={pick} onChange={(e) => { setPick(+e.target.value); setShot(0); setLoaded(false); }} className="min-w-0 flex-1 cursor-pointer truncate border-0 bg-transparent p-0 text-xs text-[var(--text)] outline-none">
+                {sites.map((x, i) => <option key={x.url} value={i}>{domainOf(x.url)} · {x.label === domainOf(x.url) ? x.origin : x.label}</option>)}
+              </select>
+            ) : <span className="truncate">{href ? domainOf(href) : 'Sin sitio web registrado'}</span>}</span>
+          {href && <button onClick={() => setLive((v) => !v)} aria-pressed={live} className="cursor-pointer rounded-lg border border-[var(--line-strong)] px-2.5 py-1 text-xs font-semibold hover:bg-[var(--panel-3)]">{live ? 'Ver captura' : 'Ver en vivo'}</button>}
+        </div>
+        <div className="relative min-h-[18rem] w-full flex-1 bg-[var(--panel-3)] @3xl:min-h-[24rem]">
+          {href && live ? (
+            <iframe src={href} title={`Sitio de ${name}`} loading="lazy" referrerPolicy="no-referrer" sandbox="allow-scripts allow-popups" className="absolute inset-0 size-full border-0 bg-white" />
+          ) : href && shot < 2 ? (
+            <>
+              {!loaded && <div className="absolute inset-0 animate-pulse bg-[var(--panel-3)]" aria-hidden="true" />}
+              <img key={`${href}-${shot}`} src={shot === 0 ? `https://image.thum.io/get/width/1200/crop/760/${href}` : `https://api.microlink.io/?url=${encodeURIComponent(href)}&screenshot=true&meta=false&embed=screenshot.url`}
+                alt={`Página principal de ${name}`} loading="lazy" referrerPolicy="no-referrer" onLoad={() => setLoaded(true)} onError={() => { setLoaded(false); setShot((n) => n + 1); }}
+                className={`absolute inset-0 size-full object-cover object-top transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`} />
+            </>
+          ) : (
+            <div className="absolute inset-0 grid place-items-center p-4 text-center">
+              <div><span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[var(--panel)] font-[family-name:var(--display)] text-3xl font-bold" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>
+                <b className="mt-2 block font-[family-name:var(--display)] text-base">{name}</b>
+                <p className="m-0 mt-1 text-xs text-[var(--muted)]">{href ? 'No se pudo obtener la captura del sitio. Ábrelo o prueba la vista en vivo.' : 'No hay un sitio web en la ficha, las referencias ni la sección Empresa.'}</p></div>
             </div>
-            {href && <p className="m-0 border-t border-stone-200 px-3 py-1.5 text-[11px] text-stone-500">{site && site.label !== 'Sitio oficial' ? `Sitio tomado de: ${site.origin.toLowerCase()}. ` : ''}{live ? 'Vista en vivo: si aparece en blanco, el sitio no permite mostrarse aquí.' : 'Captura generada por un servicio externo (thum.io) a partir de la dirección pública del sitio.'}</p>}
-          </section>
-      </div>
+          )}
+        </div>
+        {href && <p className="m-0 border-t border-[var(--line)] px-3 py-1.5 text-[11px] text-[var(--muted)]">{site && site.label !== 'Sitio oficial' ? `Sitio tomado de: ${site.origin.toLowerCase()}. ` : ''}{live ? 'Vista en vivo: si aparece en blanco, el sitio no permite mostrarse aquí.' : 'Captura generada por un servicio externo (thum.io) a partir de la dirección pública del sitio.'}</p>}
+      </section>
     </div>
   );
 }

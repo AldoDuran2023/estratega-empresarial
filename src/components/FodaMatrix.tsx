@@ -96,7 +96,7 @@ export function FodaMatrix({ cells }: { cells: Record<string, string> }) {
                     <span className="min-w-0 flex-1">
                       <span className={on ? '' : 'line-clamp-2'}>{it.text}</span>
                       {on && it.detail.length > 0 && <span className="mt-1 block text-xs leading-snug text-[var(--muted)]">{it.detail.join(' ')}</span>}
-                      {it.tags.length > 0 && <span className="mt-1 flex flex-wrap gap-1">{it.tags.map((t) => <span key={t} className="rounded-full bg-[var(--panel-3)] px-2 py-px text-[11px] font-semibold capitalize text-[var(--muted)]">{t}</span>)}</span>}
+                      {it.tags.length > 0 && <span className="mt-1 flex flex-wrap gap-1">{it.tags.map((t) => <span key={t} data-lv={/alta|peso\s*:?\s*[45]/i.test(t) ? 'hi' : /media|peso\s*:?\s*3/i.test(t) ? 'mid' : 'lo'} className="ax-lv rounded-full bg-[var(--panel-3)] px-2 py-px text-[11px] font-semibold capitalize text-[var(--muted)]">{t}</span>)}</span>}
                     </span>
                   </li>
                 )) : <li className="text-sm text-[var(--muted)]">Sin datos.</li>}
