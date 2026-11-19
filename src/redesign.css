@@ -74,7 +74,7 @@ h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -.015em; }
 .rep-subs li button:not(:has(i)).on { box-shadow: inset 2px 0 0 var(--accent); }
 
 /* contenido */
-.ws-panel { background: var(--bg); padding: clamp(14px, 2.4vw, 32px) clamp(14px, 3vw, 40px) 48px; }
+.ws-panel { background: var(--bg); padding: clamp(8px, 1.2vw, 14px) clamp(8px, 1.2vw, 16px) 32px; }
 .ax-steps { display: none; }
 
 /* tarjetas y superficies */

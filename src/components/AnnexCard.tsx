@@ -4,6 +4,10 @@ import { Ico } from './PestelView';
 
 /** Pestañas que se presentan como anexo: una sola tarjeta con cabecera, progreso de lectura y navegación entre anexos. */
 export const ANNEX: Record<string, { name: string; kind: string; desc: string; icon: string }> = {
+  bcg: { name: 'Matriz BCG', kind: 'Anexo', desc: 'Clasificación de las unidades estratégicas por crecimiento del mercado y cuota relativa, con su estrategia sugerida y dictamen.', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+  competitivo: { name: 'Perfil competitivo', kind: 'Anexo', desc: 'Matriz de perfil competitivo: calificación ponderada de la empresa frente a sus rivales, ventajas, brechas y escenario objetivo.', icon: 'M4 20V4M4 20h16M8 16l3-4 3 2 4-6' },
+  porter: { name: 'Cinco fuerzas de Porter', kind: 'Anexo', desc: 'Presión competitiva de rivales, nuevos entrantes, proveedores, clientes y sustitutos, y qué tan atractiva es la industria.', icon: 'M12 3 21 9.5 17.5 20h-11L3 9.5 12 3Z' },
+  pest: { name: 'Análisis PESTEL', kind: 'Anexo', desc: 'Factores del macroentorno político, económico, social, tecnológico, ecológico y legal, y cuánto pesa cada uno sobre la empresa.', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.500 5.500 12 3Z' },
   foda: { name: 'Análisis FODA', kind: 'Anexo', desc: 'Fortalezas, debilidades, oportunidades y amenazas, su matriz cruzada, el portafolio de estrategias y las vitales por Pareto.', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
   kpi: { name: 'Tablero KPI', kind: 'Anexo', desc: 'Indicadores de las estrategias vitales: fórmula, meta, frecuencia y calendario de medición.', icon: 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6' },
   brechas: { name: 'Brechas de política digital', kind: 'Anexo', desc: 'Alineamiento con la Política Nacional de Transformación Digital 2030 y plan de cierre de brechas.', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 12l4-4M12 7v5' },
@@ -42,6 +46,7 @@ export function AnnexCard({ id, md = '', tabs, onOpen, children }: Props) {
   const root = useRef<HTMLElement>(null);
   const [p, setP] = useState(0);
   const [far, setFar] = useState(false);
+  const [compact, setCompact] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   const stats = useMemo(() => facts(id, md), [id, md]);
   const steps = useSyncExternalStore(stepStore.subscribe, stepStore.get);
@@ -53,7 +58,7 @@ export function AnnexCard({ id, md = '', tabs, onOpen, children }: Props) {
   useEffect(() => {
     const sc = body.current;
     if (!sc) return;
-    const on = () => { const max = sc.scrollHeight - sc.clientHeight; setP(max > 0 ? Math.min(1, sc.scrollTop / max) : 0); setFar(sc.scrollTop > 420); };
+    const on = () => { const max = sc.scrollHeight - sc.clientHeight; setP(max > 0 ? Math.min(1, sc.scrollTop / max) : 0); setFar(sc.scrollTop > 420); setCompact(sc.scrollTop > 48); };
     on(); sc.addEventListener('scroll', on, { passive: true });
     return () => sc.removeEventListener('scroll', on);
   }, [id]);
@@ -71,7 +76,7 @@ export function AnnexCard({ id, md = '', tabs, onOpen, children }: Props) {
 
   const top = () => body.current?.scrollTo({ top: 0, behavior: 'smooth' });
   return (
-    <article ref={root} className="ax" data-annex={id} aria-label={meta.name}>
+    <article ref={root} className="ax" data-annex={id} data-compact={compact} aria-label={meta.name}>
       <div className="ax-progress" role="progressbar" aria-label="Avance de lectura" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)}><i style={{ ['--p' as string]: p }} /></div>
       <header className="ax-head">
         <span className="ax-ico" aria-hidden="true"><Ico d={meta.icon} size={24} /></span>
