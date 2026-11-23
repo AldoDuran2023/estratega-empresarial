@@ -2,18 +2,28 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactN
 import { stepStore } from '../lib/stepStore';
 import { Ico } from './PestelView';
 
+/** Icono de cada sección en el navegador del informe. */
+export const TAB_ICON: Record<string, string> = {
+  overview: 'M4 5h16v14H4zM4 10h16M9 10v9', empresa: 'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2', plan: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3', gestion: 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',
+  mvv: 'M12 3l2.5 5.5 6 .8-4.4 4.1 1.1 6L12 16.6 6.8 19.4l1.1-6L3.5 9.3l6-.8L12 3Z', pest: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  porter: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3ZM12 12l8-4.5M12 12v9M12 12 4 7.5', foda: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', competitivo: 'M16 20v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 20v-2a3 3 0 0 0-2-2.8',
+  bcg: 'M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7M4 13h7v7', kpi: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 12h.01', tec: 'M4 5h16v11H4zM8 20h8M12 16v4',
+  brechas: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 12l4-4M12 7v5', interp: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z',
+  fuentes: 'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h10', x: 'M5 5h14v14H5z',
+};
+
 /** Pestañas que se presentan como anexo: una sola tarjeta con cabecera, progreso de lectura y navegación entre anexos. */
 export const ANNEX: Record<string, { name: string; kind: string; desc: string; icon: string }> = {
-  bcg: { name: 'Matriz BCG', kind: 'Anexo', desc: 'Clasificación de las unidades estratégicas por crecimiento del mercado y cuota relativa, con su estrategia sugerida y dictamen.', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
-  competitivo: { name: 'Perfil competitivo', kind: 'Anexo', desc: 'Matriz de perfil competitivo: calificación ponderada de la empresa frente a sus rivales, ventajas, brechas y escenario objetivo.', icon: 'M4 20V4M4 20h16M8 16l3-4 3 2 4-6' },
-  porter: { name: 'Cinco fuerzas de Porter', kind: 'Anexo', desc: 'Presión competitiva de rivales, nuevos entrantes, proveedores, clientes y sustitutos, y qué tan atractiva es la industria.', icon: 'M12 3 21 9.5 17.5 20h-11L3 9.5 12 3Z' },
-  pest: { name: 'Análisis PESTEL', kind: 'Anexo', desc: 'Factores del macroentorno político, económico, social, tecnológico, ecológico y legal, y cuánto pesa cada uno sobre la empresa.', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.500 5.500 12 3Z' },
-  foda: { name: 'Análisis FODA', kind: 'Anexo', desc: 'Fortalezas, debilidades, oportunidades y amenazas, su matriz cruzada, el portafolio de estrategias y las vitales por Pareto.', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
-  kpi: { name: 'Tablero KPI', kind: 'Anexo', desc: 'Indicadores de las estrategias vitales: fórmula, meta, frecuencia y calendario de medición.', icon: 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6' },
-  brechas: { name: 'Brechas de política digital', kind: 'Anexo', desc: 'Alineamiento con la Política Nacional de Transformación Digital 2030 y plan de cierre de brechas.', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 12l4-4M12 7v5' },
-  interp: { name: 'Interpretación estratégica', kind: 'Anexo', desc: 'Lectura de la posición de la empresa, recomendaciones de alta dirección y rigor cuantitativo.', icon: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z' },
-  tec: { name: 'Tecnología digital', kind: 'Anexo', desc: 'Tecnologías por estrategia vital, clasificadas en cuatro categorías, con su justificación, etapa e inversión estimada.', icon: 'M4 5h16v11H4zM8 20h8M12 16v4' },
-  fuentes: { name: 'Fuentes y referencias', kind: 'Referencias', desc: 'Fuentes consultadas por el agente, agrupadas por tipo y en formato APA 7.', icon: 'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h10' },
+  bcg: { name: 'Matriz BCG', kind: 'Anexo', desc: 'Clasificación de las unidades estratégicas por crecimiento del mercado y cuota relativa, con su estrategia sugerida y dictamen.', icon: TAB_ICON.bcg },
+  competitivo: { name: 'Perfil competitivo', kind: 'Anexo', desc: 'Matriz de perfil competitivo: calificación ponderada de la empresa frente a sus rivales, ventajas, brechas y escenario objetivo.', icon: TAB_ICON.competitivo },
+  porter: { name: 'Cinco fuerzas de Porter', kind: 'Anexo', desc: 'Presión competitiva de rivales, nuevos entrantes, proveedores, clientes y sustitutos, y qué tan atractiva es la industria.', icon: TAB_ICON.porter },
+  pest: { name: 'Análisis PESTEL', kind: 'Anexo', desc: 'Factores del macroentorno político, económico, social, tecnológico, ecológico y legal, y cuánto pesa cada uno sobre la empresa.', icon: TAB_ICON.pest },
+  foda: { name: 'Análisis FODA', kind: 'Anexo', desc: 'Fortalezas, debilidades, oportunidades y amenazas, su matriz cruzada, el portafolio de estrategias y las vitales por Pareto.', icon: TAB_ICON.foda },
+  kpi: { name: 'Tablero KPI', kind: 'Anexo', desc: 'Indicadores de las estrategias vitales: fórmula, meta, frecuencia y calendario de medición.', icon: TAB_ICON.kpi },
+  brechas: { name: 'Brechas de política digital', kind: 'Anexo', desc: 'Alineamiento con la Política Nacional de Transformación Digital 2030 y plan de cierre de brechas.', icon: TAB_ICON.brechas },
+  interp: { name: 'Interpretación estratégica', kind: 'Anexo', desc: 'Lectura de la posición de la empresa, recomendaciones de alta dirección y rigor cuantitativo.', icon: TAB_ICON.interp },
+  tec: { name: 'Tecnología digital', kind: 'Anexo', desc: 'Tecnologías por estrategia vital, clasificadas en cuatro categorías, con su justificación, etapa e inversión estimada.', icon: TAB_ICON.tec },
+  fuentes: { name: 'Fuentes y referencias', kind: 'Referencias', desc: 'Fuentes consultadas por el agente, agrupadas por tipo y en formato APA 7.', icon: TAB_ICON.fuentes },
 };
 const arrow = 'M5 12h14m0 0-6-6m6 6-6 6';
 
@@ -81,11 +91,17 @@ export function AnnexCard({ id, md = '', tabs, onOpen, children }: Props) {
       <header className="ax-head">
         <span className="ax-ico" aria-hidden="true"><Ico d={meta.icon} size={24} /></span>
         <div className="ax-title">
-          <span className="ax-eyebrow">{meta.kind}{list.length > 1 && at >= 0 ? ` · ${at + 1} de ${list.length}` : ''}</span>
+          <span className="ax-eyebrow">{meta.kind}</span>
           <h2>{meta.name}</h2>
           <p>{meta.desc}</p>
         </div>
         {stats.length > 0 && <ul className="ax-facts" aria-label="Cifras clave">{stats.map((x) => <li key={x.l} data-c={x.c}><b><Count to={x.n} /></b><span>{x.l}</span></li>)}</ul>}
+        {(prev || next) && (
+          <nav className="ax-pager" aria-label="Navegar entre anexos" title="Atajos: [ anterior · ] siguiente">
+            <button type="button" disabled={!prev} onClick={() => prev && onOpen(prev.id)} aria-label={prev ? `Anterior: ${prev.label}` : 'Sin anexo anterior'} title={prev?.label}><Ico d="M19 12H5m0 0 6-6m-6 6 6 6" size={14} c="currentColor" /></button>
+            <button type="button" disabled={!next} onClick={() => next && onOpen(next.id)} aria-label={next ? `Siguiente: ${next.label}` : 'Sin anexo siguiente'} title={next?.label}><Ico d={arrow} size={14} c="currentColor" /></button>
+          </nav>
+        )}
       </header>
       {steps.metas.length > 1 && (
         <div className="ax-steps" role="tablist" aria-label="Secciones del anexo">
@@ -95,12 +111,6 @@ export function AnnexCard({ id, md = '', tabs, onOpen, children }: Props) {
         </div>
       )}
       <div className="ax-body" ref={body}>{children}</div>
-      {(prev || next) && (
-        <nav className="ax-foot" aria-label="Navegar entre anexos" title="Atajos: [ anterior · ] siguiente">
-          {prev ? <button type="button" className="ax-nav prev" onClick={() => onOpen(prev.id)}><small>← Anterior</small><b>{prev.label}</b></button> : <span />}
-          {next && <button type="button" className="ax-nav next" onClick={() => onOpen(next.id)}><small>Siguiente →</small><b>{next.label}</b></button>}
-        </nav>
-      )}
       <div className="ax-top" data-show={far}><button type="button" onClick={top} tabIndex={far ? 0 : -1} aria-label="Volver arriba"><span className="-rotate-90"><Ico d={arrow} size={14} c="currentColor" /></span>Subir</button></div>
     </article>
   );

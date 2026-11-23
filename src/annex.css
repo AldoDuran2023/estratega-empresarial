@@ -157,3 +157,37 @@
   .ax[data-compact="true"] .ax-eyebrow, .ax[data-compact="true"] .ax-title p, .ax[data-compact="true"] .ax-facts { display: none; }
   .ax[data-compact="true"] .ax-steps { padding-top: 6px; padding-bottom: 6px; }
 }
+
+/* ===== Cabecera compacta: una sola fila (ícono, título, cifras, paginador); la descripción pasa a una línea ===== */
+.ax-head { flex-wrap: nowrap; gap: 12px; padding: 12px 20px; align-items: center; }
+.ax-ico { width: 36px; height: 36px; border-radius: 11px; box-shadow: none; }
+.ax-ico svg { width: 19px; height: 19px; }
+.ax-title { flex: 1 1 0; }
+.ax-eyebrow { display: inline; margin: 0 8px 0 0; font-size: 10.5px; }
+.ax-title h2 { display: inline; font-size: clamp(17px, 1.8vw, 21px); }
+.ax-title p { margin: 2px 0 0; max-width: none; font-size: 12.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.ax-facts { flex: none; flex-wrap: nowrap; gap: 6px; }
+.ax-facts li { padding: 4px 10px; border-radius: 10px; }
+.ax-facts b { font-size: 17px; }
+.ax-facts span { font-size: 11.5px; }
+.ax-pager { flex: none; display: flex; gap: 4px; }
+.ax-pager button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; border: 1px solid var(--ax-line); background: var(--ax-card-2); color: var(--ax-ink); cursor: pointer; transition: border-color .18s, background-color .18s; }
+.ax-pager button:hover:not(:disabled) { border-color: var(--ax-accent); background: var(--ax-card-3); }
+.ax-pager button:disabled { opacity: .35; cursor: default; }
+.ax-steps { padding: 6px 20px; }
+.ax-steps button { padding: 4px 12px 4px 4px; font-size: 12.5px; }
+.ax-steps button i { width: 20px; height: 20px; }
+.ax-body { padding: 16px 20px 18px; }
+.ax-top { bottom: 20px; }
+@media (max-width: 900px) { .ax-head { flex-wrap: wrap; } .ax-facts { order: 5; width: 100%; } .ax-title { flex-basis: 12rem; } }
+@media (max-width: 720px) {
+  .ax-head { padding: 10px 14px; }
+  .ax-body { padding: 14px 12px 16px; }
+  .ax-title p { display: none; }
+  .ax-top { bottom: 16px; }
+  .ax[data-compact="true"] .ax-pager { display: none; }
+}
+
+/* Sin degradados: cabecera y barra de progreso en color plano */
+.ax-head { background: none; }
+.ax-progress i { background: var(--ax-accent); }

@@ -28,16 +28,8 @@ import { InterpretView } from './InterpretView';
 import { ReferencesView } from './ReferencesView';
 import { isStepped, outline } from '../lib/quadrants';
 import { Ico } from './PestelView';
+import { TAB_ICON } from './AnnexCard';
 const GROUPS = ['Empresa', 'Documentos', 'Anexos', 'Referencias'];
-/** Icono de cada sección en el navegador del informe. */
-const TAB_ICON: Record<string, string> = {
-  overview: 'M4 5h16v14H4zM4 10h16M9 10v9', empresa: 'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2', plan: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3', gestion: 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6',
-  mvv: 'M12 3l2.5 5.5 6 .8-4.4 4.1 1.1 6L12 16.6 6.8 19.4l1.1-6L3.5 9.3l6-.8L12 3Z', pest: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
-  porter: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3ZM12 12l8-4.5M12 12v9M12 12 4 7.5', foda: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', competitivo: 'M16 20v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 20v-2a3 3 0 0 0-2-2.8',
-  bcg: 'M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7M4 13h7v7', kpi: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 12h.01', tec: 'M4 5h16v11H4zM8 20h8M12 16v4',
-  brechas: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 12l4-4M12 7v5', interp: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z',
-  fuentes: 'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h10', x: 'M5 5h14v14H5z',
-};
 
 function Ficha({ e }: { e: Empresa }) {
   const shown = fichaRows(e);
@@ -132,6 +124,9 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
   const { notice, body: text } = useMemo(() => splitNotice(cleanFailed(moveReferencesToEnd(msg.text))), [msg.text]);
   const tabs = useMemo(() => workspaceTabs(text, emp, msg.meta?.estructura), [text, emp, msg.meta?.estructura]);
   const [active, setActive] = useState('');
+  const [closed, setClosed] = useState<string[]>([]);
+  const close = (k: string) => setClosed((c) => [...c, k]);
+  useEffect(() => { const t = window.setTimeout(() => close('notice'), 9000); return () => window.clearTimeout(t); }, []);
   /* El botón Exportar vive en la cabecera del panel (junto a Regenerar), no en la fila de pestañas. */
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => { setSlot(document.getElementById('ws-export-slot')); }, []);
@@ -236,14 +231,17 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
   return (
     <div className="rep">
       {slot && createPortal(exportMenu, slot)}
-      {notice && <div className="report-warn" role="status"><Icon name="alert" />{notice}</div>}
-      {other && <div className="report-warn" role="alert"><Icon name="alert" />Este informe menciona otro RUC ({other}), distinto al de {emp.razon_social || run?.nombre}. Revísalo o regenéralo antes de usarlo.</div>}
-      {missing.length > 0 && (
-        <div className="report-warn partial" role="alert">
-          <Icon name="alert" /><span>Informe incompleto: faltan {missing.join(', ')}. La respuesta del agente se cortó antes de terminar.</span>
-          {run && <button className="btn solid sm" onClick={() => regenerate(chatId, msg.id)}><Icon name="refresh" />Regenerar</button>}
-        </div>
-      )}
+      <div className="report-alerts">
+        {notice && !closed.includes('notice') && <div className="report-warn" role="status"><Icon name="alert" /><span>{notice}</span><button className="rw-x" aria-label="Cerrar aviso" onClick={() => close('notice')}>×</button></div>}
+        {other && !closed.includes('other') && <div className="report-warn" role="alert"><Icon name="alert" /><span>Este informe menciona otro RUC ({other}), distinto al de {emp.razon_social || run?.nombre}. Revísalo o regenéralo antes de usarlo.</span><button className="rw-x" aria-label="Cerrar aviso" onClick={() => close('other')}>×</button></div>}
+        {missing.length > 0 && !closed.includes('missing') && (
+          <div className="report-warn partial" role="alert">
+            <Icon name="alert" /><span>Informe incompleto: faltan {missing.join(', ')}. La respuesta del agente se cortó antes de terminar.</span>
+            {run && <button className="btn solid sm" onClick={() => regenerate(chatId, msg.id)}><Icon name="refresh" />Regenerar</button>}
+            <button className="rw-x" aria-label="Cerrar aviso" onClick={() => close('missing')}>×</button>
+          </div>
+        )}
+      </div>
       <div className="rep-grid">
       <nav className="rep-nav" aria-label="Secciones del informe">
         <select aria-label="Sección del informe" value={cur.id} onChange={(e) => setActive(e.target.value)} className="rep-select">
