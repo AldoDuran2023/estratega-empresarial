@@ -9,13 +9,13 @@ export const HIDE_SETTINGS = import.meta.env.VITE_HIDE_SETTINGS === 'true';
 export const DEFAULT_SETTINGS: Settings = { url: DEFAULT_URL, method: 'POST', headerName: '', headerValue: '', timeout: 1500, maxMb: 10 };
 
 export const RESEARCH_STAGES: Stage[] = [
-  { l: 'Consultando la web oficial de la empresa', s: 40 },
-  { l: 'Buscando fuentes confiables: sector y competidores', s: 50 },
-  { l: 'Buscando fuentes confiables: entorno del país', s: 50 },
-  { l: 'Ordenando las fuentes en formato APA 7', s: 10 },
+  { l: 'Consultando la web oficial de la empresa', s: 80 },
+  { l: 'Buscando fuentes confiables: sector y competidores', s: 100 },
+  { l: 'Buscando fuentes confiables: entorno del país', s: 100 },
+  { l: 'Ordenando las fuentes en formato APA 7', s: 20 },
 ];
 
-/** Progreso por estimación: el backend no informa avance real. El análisis siempre es completo. */
+/** Progreso por estimación: el backend no informa avance real. El análisis siempre es completo y suma ~12 min (la búsqueda de fuentes, ~5 min). */
 export function analysisStages(tools: ToolId[]): Stage[] {
   if (!tools.includes('completo')) {
     const set = new Set<ToolId>(tools);
@@ -28,15 +28,15 @@ export function analysisStages(tools: ToolId[]): Stage[] {
     return st;
   }
   return [
-    { l: 'Preparando los datos', s: 6 },
-    { l: 'FODA, estrategias y cuadrante estratégico', s: 60 },
-    { l: 'Misión, visión y valores', s: 10 },
-    { l: 'Tecnología digital de las 4 estrategias vitales', s: 25 },
-    { l: 'Brechas frente a la Política Nacional de Transformación Digital', s: 20 },
-    { l: 'KPI de las estrategias vitales', s: 15 },
-    { l: 'Plan estratégico (secciones 1 a 7: diagnóstico, EFE/EFI y estrategias)', s: 40 },
-    { l: 'Plan estratégico (secciones 8 a 12: objetivos, acciones e indicadores)', s: 40 },
-    { l: 'Informe de gestión', s: 35 },
-    { l: 'Armando los dos documentos con referencias APA 7', s: 20 },
+    { l: 'Preparando los datos', s: 15 },
+    { l: 'FODA, estrategias y cuadrante estratégico', s: 165 },
+    { l: 'Misión, visión y valores', s: 25 },
+    { l: 'Tecnología digital de las 4 estrategias vitales', s: 70 },
+    { l: 'Brechas frente a la Política Nacional de Transformación Digital', s: 55 },
+    { l: 'KPI de las estrategias vitales', s: 40 },
+    { l: 'Plan estratégico (secciones 1 a 7: diagnóstico, EFE/EFI y estrategias)', s: 105 },
+    { l: 'Plan estratégico (secciones 8 a 12: objetivos, acciones e indicadores)', s: 105 },
+    { l: 'Informe de gestión', s: 95 },
+    { l: 'Armando los dos documentos con referencias APA 7', s: 45 },
   ];
 }

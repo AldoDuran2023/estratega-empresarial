@@ -50,6 +50,8 @@ function initial(): AppState {
   const settings = { ...DEFAULT_SETTINGS, ...storage.get<Partial<Settings>>(K_SETTINGS, {}) };
   /* Migración desde instancias de n8n de pruebas: se vuelve a la URL de producción configurada. */
   if (/\/webhook-test\/|\/\/pruebaz\.app\.n8n\.cloud\//.test(settings.url)) settings.url = DEFAULT_URL;
+  /* El análisis puede tardar hasta 17 min: un tiempo máximo guardado más corto lo cortaría antes de entregar. */
+  if (settings.timeout < DEFAULT_SETTINGS.timeout) settings.timeout = DEFAULT_SETTINGS.timeout;
   return {
     ready: false, chats: [], activeId: null, settings, theme: storage.get<ThemePref>(K_THEME, 'system'),
     draft: emptyDraft(), sending: false, progress: null, work: null, reveal: null, chatPane: false, chatUnread: false, sidebarOpen: false, sidebarHidden: storage.get<boolean>(K_SIDE, false), urlDialog: false, settingsDialog: false, confirmDelete: null, toasts: [], focusTick: 0,

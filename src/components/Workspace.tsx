@@ -78,7 +78,7 @@ export function WorkView({ work, emp }: { work: Work; emp: Empresa }) {
           </div>
           <div className="flex flex-none flex-col items-end max-sm:w-full max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3">
             <b className="font-[family-name:var(--display)] text-4xl font-bold leading-none tracking-tight text-[var(--accent)]">{pct}<span className="text-xl text-stone-400">%</span></b>
-            <span className="mt-1 text-xs font-semibold text-stone-500">{Math.floor(s / 60)}:{String(Math.floor(s % 60)).padStart(2, '0')} · {research ? 'suele tardar ~1,5 min' : 'suele tardar ~4 min'}</span>
+            <span className="mt-1 text-xs font-semibold text-stone-500">{Math.floor(s / 60)}:{String(Math.floor(s % 60)).padStart(2, '0')} · {research ? 'suele tardar ~5 min' : 'suele tardar ~12 min'}</span>
             <button type="button" className="btn ghost xs mt-2 max-sm:ml-auto max-sm:mt-0" onClick={() => stopRequest()}><Icon name="close" />Cancelar</button>
           </div>
         </div>

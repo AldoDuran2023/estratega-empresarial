@@ -70,7 +70,7 @@ export function SettingsDialog() {
   useEffect(() => { if (open) setF(settings); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => setState({ settingsDialog: false });
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setF((p) => ({ ...p, [k]: v }));
-  const clean = (): Settings => ({ ...f, url: f.url.trim(), headerName: f.headerName.trim(), timeout: Math.min(3600, Math.max(10, +f.timeout || 600)), maxMb: Math.min(50, Math.max(1, +f.maxMb || 10)) });
+  const clean = (): Settings => ({ ...f, url: f.url.trim(), headerName: f.headerName.trim(), timeout: Math.min(3600, Math.max(10, +f.timeout || 1500)), maxMb: Math.min(50, Math.max(1, +f.maxMb || 10)) });
 
   const save = (e: FormEvent) => {
     e.preventDefault();
