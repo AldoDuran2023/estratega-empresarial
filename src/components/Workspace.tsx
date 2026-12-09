@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { stepStore } from '../lib/stepStore';
 import { regenerate, stopRequest } from '../lib/flow';
 import { exportPdf } from '../lib/pdf';
+import { exportPesiPdf } from '../lib/pdfPesi';
 import { moveReferencesToEnd } from '../lib/references';
 import { cleanFailed, foreignRuc, missingParts, splitNotice, toolsLabel } from '../lib/report';
 import { activeChat, setState, toast, useStore } from '../lib/store';
@@ -12,7 +13,7 @@ import { buildItems, empresaInfo, fichaRows, lastReport, workspaceTabs } from '.
 import { Icon } from './Icon';
 import { ExportMenu } from './ExportMenu';
 import { ReportBody } from './ReportBody';
-import { PlanView } from './PlanView';
+import { FodaView } from './FodaView';
 import { PestelView } from './PestelView';
 import { EmpresaView } from './EmpresaView';
 import { ResumenView } from './ResumenView';
@@ -21,11 +22,15 @@ import { PorterView } from './PorterView';
 import { BcgView } from './BcgView';
 import { KpiView } from './KpiView';
 import { TecnologiaView } from './TecnologiaView';
+import { SitdView } from './SitdView';
+import { ArqView } from './ArqView';
+import { ImplView } from './ImplView';
 import { BrechasView } from './BrechasView';
 import { EmptySection } from './EmptySection';
 import { AnnexCard, ANNEX } from './AnnexCard';
 import { InterpretView } from './InterpretView';
 import { ReferencesView } from './ReferencesView';
+import { PesiView } from './PesiView';
 import { isStepped, outline } from '../lib/quadrants';
 import { Ico } from './PestelView';
 import { TAB_ICON } from './AnnexCard';
@@ -61,60 +66,51 @@ export function WorkView({ work, emp }: { work: Work; emp: Empresa }) {
   const done = visible.filter(({ it }) => s >= it.until).length;
   const pct = Math.min(96, Math.round((s / total) * 100));
   const name = emp.razon_social || emp.nombre || 'la empresa';
+  const R = 44, C = 2 * Math.PI * R;
+  const recent = [...visible].reverse().slice(0, 5);
   return (
-    <div className="tw-iso @container mx-auto w-full max-w-5xl animate-[rise_.3s_ease-out] space-y-5 px-[clamp(16px,3vw,40px)] py-7 text-[var(--text)]">
+    <div className="tw-iso wk-wrap">
       <p className="sr-only" role="status" aria-live="polite">{`${research ? 'Investigando' : 'Analizando'} ${name}: ${work.stages[idx].l}`}</p>
-      <section className="relative overflow-hidden rounded-2xl border border-stone-200 bg-[var(--panel)] p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-center gap-5">
-          <div className="relative hidden size-24 flex-none place-items-center sm:grid" aria-hidden="true">
-            {[0, 0.87, 1.74].map((d) => <i key={d} className="absolute inset-0 rounded-full border-2 border-[var(--accent)] opacity-0 animate-[ping_2.6s_ease-out_infinite]" style={{ animationDelay: `${d}s` }} />)}
-            <span className="grid size-14 place-items-center rounded-full bg-[var(--solid-bg)] text-[var(--solid-ink)] shadow-lg [&_svg]:size-7 [&_svg]:animate-[sweep_3s_ease-in-out_infinite] [&_svg]:stroke-[var(--solid-ink)]"><Icon name={research ? 'search' : 'chart'} /></span>
-          </div>
+      <section className="rs-glass rs wk" aria-label={research ? 'Investigación en curso' : 'Análisis en curso'}>
+        <div className="wk-hero">
           <div className="dot-slot" aria-hidden="true" />
-          <div className="min-w-0 flex-[1_1_18rem]">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)]/10 px-2.5 py-0.5 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-[var(--accent)]"><i className="size-1.5 animate-pulse rounded-full bg-[var(--accent)]" />{research ? 'Investigación en curso' : 'Análisis estratégico en curso'}</span>
-            <h3 className="m-0 mt-1.5 break-words font-[family-name:var(--display)] text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{research ? 'Investigando' : 'Analizando'} {name}</h3>
-            <p className="m-0 mt-1 text-sm text-stone-600">{work.label || `${work.stages[idx].l}…`}</p>
+          <div className="wk-title">
+            <span className="wk-kick"><i />{research ? 'Investigando' : 'Analizando'}</span>
+            <h3>{name}</h3>
+            <p>{work.label || `${work.stages[idx].l}…`}</p>
           </div>
-          <div className="flex flex-none flex-col items-end max-sm:w-full max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3">
-            <b className="font-[family-name:var(--display)] text-4xl font-bold leading-none tracking-tight text-[var(--accent)]">{pct}<span className="text-xl text-stone-400">%</span></b>
-            <span className="mt-1 text-xs font-semibold text-stone-500">{Math.floor(s / 60)}:{String(Math.floor(s % 60)).padStart(2, '0')} · {research ? 'suele tardar ~5 min' : 'suele tardar ~12 min'}</span>
-            <button type="button" className="btn ghost xs mt-2 max-sm:ml-auto max-sm:mt-0" onClick={() => stopRequest()}><Icon name="close" />Cancelar</button>
+          <div className="wk-ring" role="progressbar" aria-label="Avance estimado" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+            <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r={R} className="bg" /><circle cx="50" cy="50" r={R} className="fg" strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} /></svg>
+            <b>{pct}<small>%</small></b>
           </div>
         </div>
-        <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--panel-3)]" role="progressbar" aria-label="Avance estimado" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i className="block h-full rounded-full bg-gradient-to-r from-[var(--accent)] via-[var(--accent)] to-[var(--ok)] transition-[width] duration-1000 ease-linear" style={{ width: `${pct}%` }} /></div>
-      </section>
 
-      <div className="grid gap-4 @3xl:grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)] @3xl:items-start">
-        <section className="rounded-2xl border border-stone-200 bg-[var(--panel)] p-4 shadow-sm sm:p-5">
-          <h4 className="m-0 mb-3 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Etapas</h4>
-          <ol className="m-0 grid list-none gap-3.5 p-0">
-            {work.stages.map((st, i) => { const st0 = i < idx ? 'done' : i === idx ? 'now' : 'wait'; return (
-              <li key={i} className="grid grid-cols-[1.75rem_1fr] items-start gap-x-3 gap-y-1.5">
-                <span className={`grid size-7 place-items-center rounded-full text-xs font-bold transition-colors ${st0 === 'done' ? 'bg-[var(--ok)] text-[var(--accent-ink)]' : st0 === 'now' ? 'animate-pulse bg-[var(--accent)] text-[var(--accent-ink)] shadow-md' : 'border border-dashed border-stone-400 text-stone-500'}`}>{st0 === 'done' ? <span className="[&_svg]:size-3.5 [&_svg]:stroke-[var(--solid-ink)] [&_svg]:stroke-[3]"><Icon name="check" /></span> : i + 1}</span>
-                <div className="min-w-0"><span className={`block text-sm leading-snug ${st0 === 'now' ? 'font-bold' : st0 === 'done' ? 'font-semibold text-stone-600' : 'text-stone-500'}`}>{st.l}</span>
-                  <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-[var(--panel-3)]"><i className="block h-full rounded-full transition-[width] duration-1000 ease-linear" style={{ width: `${i < idx ? 100 : i === idx ? Math.min(95, frac * 100) : 0}%`, background: i < idx ? 'var(--ok)' : 'var(--accent)' }} /></span></div>
+        <ol className="wk-steps" aria-label="Etapas">
+          {work.stages.map((st, i) => { const k = i < idx ? 'done' : i === idx ? 'now' : 'wait'; return (
+            <li key={i} className={k}>
+              <u><s style={{ width: `${k === 'done' ? 100 : k === 'now' ? Math.round(frac * 100) : 0}%` }} /></u>
+              <span><b>{k === 'done' ? '✓' : i + 1}</b>{st.l}</span>
+            </li>); })}
+        </ol>
+
+        <div className="rs-card wk-feed">
+          <div className="wk-feed-h"><span className="rs-lbl">Actividad del agente</span>{visible.length > 0 && <em>{done} de {items.length} listas</em>}</div>
+          <ul>
+            {recent.length === 0 && <li className="wk-empty">Preparando la búsqueda…</li>}
+            {recent.map(({ it, j }) => { const fin = s >= it.until; return (
+              <li key={j} className={fin ? 'fin' : 'run'}>
+                <span className="wk-ic"><Icon name={it.d ? 'globe' : 'chart'} /></span>
+                <span className="wk-tx"><b>{it.d || it.t}</b>{it.d && <small>{it.t}</small>}</span>
+                <span className="wk-st"><i />{fin ? (it.d ? 'Analizada' : 'Listo') : (it.d ? 'Leyendo…' : 'En curso…')}</span>
               </li>); })}
-          </ol>
-        </section>
-        <section className="wk-activity min-w-0 rounded-2xl border border-stone-200 bg-[var(--panel)] p-4 shadow-sm sm:p-5">
-          <div className="mb-3 flex items-center justify-between gap-2"><h4 className="m-0 font-[family-name:var(--display)] text-[11px] font-bold uppercase tracking-[.1em] text-stone-500">Actividad del agente</h4>{visible.length > 0 && <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-0.5 text-[11px] font-bold text-stone-600">{done} de {items.length} listas</span>}</div>
-          <ul className="m-0 grid max-h-[min(52vh,520px)] list-none gap-2 overflow-y-auto p-0">
-            {visible.length === 0 && <li className="text-sm text-stone-500">Preparando la búsqueda…</li>}
-            {[...visible].reverse().map(({ it, j }) => {
-              const fin = s >= it.until;
-              return (
-                <li key={j} className={`grid animate-[slidein_.35s_ease-out] grid-cols-[2.25rem_1fr_auto] items-center gap-3 rounded-xl border bg-[var(--panel-2)] px-3 py-2.5 ${fin ? 'border-stone-200' : 'border-[var(--accent)]/40'}`}>
-                  <span className={`grid size-9 place-items-center rounded-full [&_svg]:size-[18px] ${fin ? 'bg-[var(--ok)]/15 text-[var(--ok)]' : 'bg-[var(--accent)]/15 text-[var(--accent)]'}`}><Icon name={it.d ? 'globe' : 'chart'} /></span>
-                  <span className="min-w-0"><b className="block truncate text-sm font-semibold">{it.d || it.t}</b>{it.d && <small className="block truncate text-xs text-stone-600">{it.t}</small>}</span>
-                  <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${fin ? 'bg-[var(--ok)]/10 text-[var(--ok)]' : 'bg-[var(--accent)]/10 text-[var(--accent)]'}`}><i className={`size-1.5 rounded-full ${fin ? 'bg-[var(--ok)]' : 'animate-pulse bg-[var(--accent)]'}`} />{fin ? (it.d ? 'Analizada' : 'Listo') : (it.d ? 'Leyendo…' : 'En curso…')}</span>
-                </li>
-              );
-            })}
           </ul>
-          <p className="m-0 mt-3 text-xs leading-snug text-stone-500">{research ? 'Vista estimada de las etapas: el flujo no informa qué fuentes consulta. Las fuentes realmente usadas quedan en la pestaña «Fuentes» del informe.' : 'Vista estimada de las etapas: el tiempo real puede variar.'}</p>
-        </section>
-      </div>
+        </div>
+
+        <footer className="wk-foot">
+          <span>{Math.floor(s / 60)}:{String(Math.floor(s % 60)).padStart(2, '0')} · {research ? 'suele tardar ~5 min' : 'suele tardar ~12 min'}. {research ? 'Vista estimada: el flujo no informa qué fuentes consulta.' : 'Vista estimada de las etapas.'}</span>
+          <button type="button" className="rs-btn" onClick={() => stopRequest()}>Cancelar</button>
+        </footer>
+      </section>
     </div>
   );
 }
@@ -140,11 +136,13 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
   const title = emp.razon_social || emp.nombre || run?.nombre || '';
 
   /* Cada pestaña con contenido se exporta por separado: el Plan y el Informe de gestión como documentos y las demás como anexos. */
-  const docOf = (t: { id: string; label: string; md: string; failed?: boolean }) => (t.md?.trim() && !t.failed ? { id: t.id, md: t.md, label: t.id === 'plan' || t.id === 'gestion' ? t.label : `Anexo: ${t.label}` } : undefined);
+  const docOf = (t: { id: string; label: string; md: string; failed?: boolean }) => (t.md?.trim() && !t.failed ? { id: t.id, md: t.md, label: t.id === 'plan' || t.id === 'gestion' || t.id === 'pesi' ? t.label : `Anexo: ${t.label}` } : undefined);
   const exportDoc = (d: { label: string; md: string }, kind: 'pdf' | 'md' | 'copy') => {
     const doc = moveReferencesToEnd(d.md);
     const other = foreignRuc(doc, run);
     if (other) return toast(`Este documento nombra otro RUC (${other}). No se exporta para no mezclar empresas; vuelve a generarlo.`, true, 7000);
+    const pesi = /pesi/i.test(d.label);
+    if (kind === 'pdf' && /^(plan estrat|informe de gesti|pesi)/i.test(d.label) && exportPesiPdf(d.md, run?.nombre || title, run?.ruc, { flat: !pesi, titulo: pesi ? 'Plan estratégico de SI y TD (PESI)' : d.label })) return;
     if (kind === 'pdf') exportPdf({ empresa: run?.nombre || title, ruc: run?.ruc, markdown: doc, documento: d.label });
     else if (kind === 'md') download(`${slug(run?.nombre || title)}-${slug(d.label)}.md`, doc);
     else navigator.clipboard.writeText(doc).then(() => toast(`${d.label} copiado.`), () => toast('No se pudo copiar.', true));
@@ -173,11 +171,11 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
     if (r.top < br.top) b.scrollTop += r.top - br.top - 8; else if (r.bottom > br.bottom) b.scrollTop += r.bottom - br.bottom + 8;
   }, [cur.id, ready]);
   /* Plan estratégico e Informe de gestión son entregables: un solo documento largo, con su índice por desplazamiento y sin los cuadros de las demás pestañas. */
-  const isDoc = cur.id === 'plan' || cur.id === 'gestion';
+  const isDoc = cur.id === 'plan' || cur.id === 'gestion' || cur.id === 'pesi';
   /* El título de la pestaña del navegador sigue a la sección abierta (ubicación, historial y lectores de pantalla). */
   useEffect(() => { const base = document.title; document.title = `${cur.label}${title ? ` · ${title}` : ''} — Estratega`; return () => { document.title = base; }; }, [cur.label, title]);
   const stepped = useMemo(() => !isDoc && cur.id !== 'pest' && cur.id !== 'empresa' && isStepped(cur.md), [isDoc, cur.id, cur.md]);
-  const items = useMemo(() => (cur.id === 'pest' || cur.id === 'empresa' || cur.id === 'competitivo' || cur.id === 'porter' || cur.id === 'bcg' || cur.id === 'kpi' || cur.id === 'tec' || cur.id === 'interp' || cur.id === 'brechas' || cur.id === 'fuentes' || stepped ? [] : outline(cur.md, isDoc)), [cur.id, cur.md, stepped, isDoc]);
+  const items = useMemo(() => (cur.id === 'pest' || cur.id === 'empresa' || cur.id === 'competitivo' || cur.id === 'porter' || cur.id === 'bcg' || cur.id === 'kpi' || cur.id === 'tec' || cur.id === 'interp' || cur.id === 'brechas' || cur.id === 'fuentes' || isDoc || stepped ? [] : outline(cur.md, isDoc)), [cur.id, cur.md, stepped, isDoc]);
   const steps = useSyncExternalStore(stepStore.subscribe, stepStore.get);
   const [spy, setSpy] = useState('');
   /* Secciones cuyas subsecciones el usuario contrajo (se recuerda en el navegador). */
@@ -188,8 +186,10 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
   const jump = (id: string) => {
     const p = panel.current, el = p?.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
     setSpy(id);
+    if (!el && isDoc) { window.dispatchEvent(new CustomEvent('plan-goto', { detail: id })); return; }
     if (p && el) p.scrollTo({ top: p.scrollTop + el.getBoundingClientRect().top - p.getBoundingClientRect().top - 12, behavior: 'smooth' });
   };
+  useEffect(() => { const f = (e: Event) => setSpy((e as CustomEvent<string>).detail); window.addEventListener('plan-at', f); return () => window.removeEventListener('plan-at', f); }, []);
   /* Resalta en el índice la fase que se está leyendo. */
   const onScroll = () => {
     const p = panel.current; if (!p || !items.length) return;
@@ -212,7 +212,7 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
               {cur.id === 'empresa' && <EmpresaView emp={emp} md={cur.md} refs={tabs.find((t) => t.id === 'fuentes')?.md ?? ''} />}
               {cur.id !== 'empresa' && cur.ficha && <Ficha e={emp} />}
               {cur.id !== 'empresa' && cur.md && cur.empty && <EmptySection label={cur.label} failed={cur.failed} onRetry={run ? () => regenerate(chatId, msg.id) : undefined} />}
-              {cur.id !== 'empresa' && cur.md && !cur.empty && (cur.id === 'pest' ? <PestelView md={cur.md} /> : cur.id === 'competitivo' ? <CompetitiveView md={cur.md} /> : cur.id === 'porter' ? <PorterView md={cur.md} /> : cur.id === 'bcg' ? <BcgView md={cur.md} /> : cur.id === 'kpi' ? <KpiView md={cur.md} /> : cur.id === 'tec' ? <TecnologiaView md={cur.md} /> : cur.id === 'brechas' ? <BrechasView md={cur.md} data={msg.meta?.estructura?.brechas_pnt} /> : cur.id === 'fuentes' ? <ReferencesView md={cur.md} /> : cur.id === 'interp' ? <InterpretView md={cur.md} extra={tabs.find((t) => t.id === 'foda')?.md} /> : isDoc ? <PlanView md={cur.md} label={cur.label} empresa={title} ruc={emp.ruc || run?.ruc} ts={msg.ts} /> : <div className="md"><ReportBody md={cur.md} /></div>)}
+              {cur.id !== 'empresa' && cur.md && !cur.empty && (cur.id === 'foda' ? <FodaView md={cur.md} entity={title} /> : cur.id === 'pest' ? <PestelView md={cur.md} /> : cur.id === 'competitivo' ? <CompetitiveView md={cur.md} /> : cur.id === 'porter' ? <PorterView md={cur.md} /> : cur.id === 'bcg' ? <BcgView md={cur.md} /> : cur.id === 'kpi' ? <KpiView md={cur.md} /> : cur.id === 'tec' ? <TecnologiaView md={cur.md} /> : cur.id === 'sitd' ? <SitdView md={cur.md} /> : cur.id === 'arq' ? <ArqView md={cur.md} /> : cur.id === 'impl' ? <ImplView md={cur.md} /> : cur.id === 'brechas' ? <BrechasView md={cur.md} data={msg.meta?.estructura?.brechas_pnt} /> : cur.id === 'fuentes' ? <ReferencesView md={cur.md} /> : cur.id === 'interp' ? <InterpretView md={cur.md} extra={tabs.find((t) => t.id === 'foda')?.md} /> : isDoc ? <PesiView md={cur.md} empresa={title} ruc={emp.ruc || run?.ruc} ts={msg.ts} flat={cur.id !== 'pesi'} title={cur.id === 'pesi' ? undefined : cur.label} /> : <div className="md"><ReportBody md={cur.md} /></div>)}
     </>
   );
   const exportMenu = <ExportMenu groups={[
@@ -293,9 +293,9 @@ function ReportPane({ chatId, msg, emp, animate, all }: { chatId: string; msg: A
         {idx >= ready ? (
           <div className="skel"><p><Icon name="search" />Preparando «{cur.label}»…</p><i /><i /><i /><i className="blk" /><i /><i /></div>
         ) : (
-          <div className={`sec-wrap${isDoc ? ' is-doc' : ''}`} key={cur.id}>
+          <div className={`sec-wrap${isDoc ? ' is-doc' : ''}${isDoc ? ' is-pesi' : ''}`} key={cur.id}>
             <div className="sec">
-              {ANNEX[cur.id] && cur.md && !cur.empty ? <AnnexCard id={cur.id} md={cur.md} tabs={tabs} onOpen={setActive}>{view}</AnnexCard> : view}
+              {ANNEX[cur.id] && cur.id !== 'pest' && cur.id !== 'porter' && cur.id !== 'foda' && cur.id !== 'competitivo' && cur.id !== 'bcg' && cur.id !== 'kpi' && cur.id !== 'tec' && cur.id !== 'brechas' && cur.id !== 'sitd' && cur.id !== 'arq' && cur.id !== 'impl' && cur.id !== 'interp' && cur.id !== 'fuentes' && cur.md && !cur.empty ? <AnnexCard id={cur.id} md={cur.md} tabs={tabs} onOpen={setActive}>{view}</AnnexCard> : view}
             </div>
           </div>
         )}

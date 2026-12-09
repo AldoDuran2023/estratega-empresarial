@@ -219,7 +219,13 @@ export function splitQuadrants(md: string): Seg[] {
     const b2 = bu ? null : bcg2x2(rows);
     if (bu) bcgUnitsFound.push({ start: i, units: bu });
     else if (b2) bcg2.push({ start: i, end: j, units: b2 });
-    else { const e = extract(rows); if (e) found.push({ start: i, end: j, ...e }); }
+    else {
+      /* Cuadro 2×2 en una sola tabla: una fila intermedia solo con rótulos («Oportunidades | Amenazas») abre el bloque siguiente. */
+      const labelRow = (r: string[]) => { const c = r.filter((x) => x.trim()); return c.length >= 2 && (c.every((x) => match(SWOT, x)) || c.every((x) => match(CROSS, x))); };
+      const blocks: string[][][] = [[rows[0]]];
+      rows.slice(1).forEach((r) => { if (labelRow(r)) blocks.push([r]); else blocks[blocks.length - 1].push(r); });
+      blocks.forEach((b) => { const e = b.length > 1 ? extract(b) : null; if (e) found.push({ start: i, end: j, ...e }); });
+    }
     i = j - 1;
   }
   /* Tablas contiguas del mismo tipo (solo separadas por líneas en blanco) forman un único cuadro. */

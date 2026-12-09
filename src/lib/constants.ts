@@ -29,14 +29,14 @@ export function analysisStages(tools: ToolId[]): Stage[] {
   }
   return [
     { l: 'Preparando los datos', s: 15 },
-    { l: 'FODA, estrategias y cuadrante estratégico', s: 165 },
-    { l: 'Misión, visión y valores', s: 25 },
-    { l: 'Tecnología digital de las 4 estrategias vitales', s: 70 },
-    { l: 'Brechas frente a la Política Nacional de Transformación Digital', s: 55 },
-    { l: 'KPI de las estrategias vitales', s: 40 },
+    { l: 'PESTEL, Porter, perfil competitivo, BCG, FODA y misión/visión (en paralelo)', s: 110 },
+    { l: 'Cierre del FODA y estrategias vitales (Pareto)', s: 50 },
+    { l: 'Tecnología digital, brechas PNTD 2030, KPI y diagnóstico de S/TD (en paralelo)', s: 85 },
+    { l: 'Arquitectura de sistemas y tecnologías digitales', s: 50 },
+    { l: 'Plan de implementación, cronograma y presupuesto', s: 50 },
     { l: 'Plan estratégico (secciones 1 a 7: diagnóstico, EFE/EFI y estrategias)', s: 105 },
     { l: 'Plan estratégico (secciones 8 a 12: objetivos, acciones e indicadores)', s: 105 },
     { l: 'Informe de gestión', s: 95 },
-    { l: 'Armando los dos documentos con referencias APA 7', s: 45 },
+    { l: 'Armando los documentos (Plan, Informe de gestión y PESI) con referencias APA 7', s: 45 },
   ];
 }

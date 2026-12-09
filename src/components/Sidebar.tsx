@@ -1,6 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { HIDE_SETTINGS } from '../lib/constants';
-import { addFiles } from '../lib/flow';
 import { historyJson, importHistory, newChat, openChat, setState, toast, useStore } from '../lib/store';
 import { download } from '../lib/utils';
 import type { Chat } from '../lib/types';
@@ -29,8 +28,15 @@ export function Sidebar() {
   const open = useStore((s) => s.sidebarOpen);
   const url = useStore((s) => s.settings.url);
   const collapsed = useStore((s) => s.sidebarHidden);
-  const nFiles = useStore((s) => s.draft.files.length);
-  const attach = useRef<HTMLInputElement>(null);
+  const [menu, setMenu] = useState(false);
+  const foot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const down = (e: MouseEvent) => { if (!foot.current?.contains(e.target as Node)) setMenu(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
+    document.addEventListener('mousedown', down); document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('mousedown', down); document.removeEventListener('keydown', key); };
+  }, [menu]);
   const [q, setQ] = useState('');
   const importer = useRef<HTMLInputElement>(null);
   const saveHistory = () => {
@@ -62,9 +68,7 @@ export function Sidebar() {
           <div className="brand"><span className="logo" aria-hidden="true"><Pentagon /></span><span className="brand-t"><b>Estratega</b><small>Análisis estratégico</small></span></div>
           <button className="icon-btn side-collapse" onClick={() => setState({ sidebarOpen: false, sidebarHidden: !collapsed })} aria-label={collapsed ? 'Expandir barra lateral' : 'Colapsar barra lateral'} aria-expanded={!collapsed} title={`${collapsed ? 'Expandir' : 'Colapsar'} barra lateral (Ctrl B)`}><Icon name="panel-close" /></button>
         </div>
-        <button className="side-item primary" onClick={newChat} aria-keyshortcuts="Control+K" title="Analizar empresa nueva (Ctrl+K)"><Icon name="plus" /><span className="grow">Analizar empresa nueva</span><kbd>Ctrl K</kbd></button>
-        <button className="side-item" onClick={() => attach.current?.click()} title="Adjuntar documentos (PDF con texto, TXT, CSV, MD o JSON) para un análisis privado"><Icon name="paperclip" /><span className="grow">Adjuntar documentos</span>{nFiles > 0 && <em className="side-badge">{nFiles}</em>}</button>
-        <input ref={attach} type="file" multiple hidden accept=".pdf,.txt,.md,.csv,.json" onChange={(e) => { if (e.target.files?.length) { addFiles(e.target.files); toast('Documentos adjuntos: se usarán al analizar la empresa.'); } e.target.value = ''; }} />
+        <button className="side-item primary" onClick={newChat} aria-keyshortcuts="Control+K" title="Analizar empresa nueva (Ctrl+K)"><Icon name="plus" /><span className="grow">Nuevo análisis</span><kbd>Ctrl K</kbd></button>
         {(withMsgs.length >= 1 || q) && (
           <label className="side-search"><Icon name="search" /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar conversaciones" aria-label="Buscar conversaciones" autoComplete="off" />{q && <button type="button" className="side-clear" onClick={() => setQ('')} aria-label="Borrar búsqueda"><Icon name="close" /></button>}</label>
         )}
@@ -89,15 +93,22 @@ export function Sidebar() {
             </div>
           ))}
         </nav>
-        <div className="side-foot">
-          <div className="hist-btns" role="group" aria-label="Historial en archivo">
-            <button className="side-item" onClick={saveHistory} title="Guardar todas las conversaciones en un archivo .json"><Icon name="download" />Guardar</button>
-            <button className="side-item" onClick={() => importer.current?.click()} title="Restaurar conversaciones desde un archivo .json"><Icon name="upload" />Cargar</button>
-            <input ref={importer} type="file" accept=".json,application/json" hidden onChange={(e) => { loadHistory(e.target.files?.[0]); e.target.value = ''; }} />
-          </div>
-          <ThemeSwitch />
-          {!HIDE_SETTINGS && <button className="side-item" onClick={() => setState({ sidebarOpen: false, settingsDialog: true })}><Icon name="sliders" />Conexión y ajustes</button>}
-          <div className={`conn${url ? ' live' : ''}`} role="status"><span className="dot" /><span>{url ? 'Conectado a tu webhook' : 'Modo demo (sin webhook)'}</span></div>
+        <div className="side-foot" ref={foot}>
+          {menu && (
+            <div className="side-menu" role="menu" aria-label="Ajustes">
+              <div className="sm-sec">Apariencia</div>
+              <ThemeSwitch />
+              <div className="sm-sec">Historial</div>
+              <button role="menuitem" className="sm-item" onClick={() => { setMenu(false); saveHistory(); }}><Icon name="download" />Guardar en un archivo</button>
+              <button role="menuitem" className="sm-item" onClick={() => { setMenu(false); importer.current?.click(); }}><Icon name="upload" />Cargar desde un archivo</button>
+              {!HIDE_SETTINGS && (<><div className="sm-sep" /><button role="menuitem" className="sm-item" onClick={() => { setMenu(false); setState({ sidebarOpen: false, settingsDialog: true }); }}><Icon name="sliders" />Conexión y ajustes</button></>)}
+            </div>
+          )}
+          <input ref={importer} type="file" accept=".json,application/json" hidden onChange={(e) => { loadHistory(e.target.files?.[0]); e.target.value = ''; }} />
+          <button className={`side-me${menu ? ' on' : ''}`} onClick={() => setMenu((v) => !v)} aria-haspopup="menu" aria-expanded={menu} title="Ajustes">
+            <span className="me-ico"><Icon name="sliders" /></span>
+            <span className="me-t"><b>Ajustes</b><small className={url ? 'live' : ''}><i className="dot" />{url ? 'Conectado' : 'Modo demo'}</small></span>
+          </button>
         </div>
       </aside>
       {open && <div className="scrim" onClick={() => setState({ sidebarOpen: false })} />}

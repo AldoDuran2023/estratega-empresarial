@@ -22,7 +22,7 @@ const QS: Q[] = [
 type It = { id: string; text: string; detail: string[]; tags: string[] };
 const TAG = /[.;,]?\s*(prioridad(?:\s+preliminar)?\s*:?\s*(alta|media|baja)|peso\s*:?\s*[1-5])\.?/gi;
 /** Cada factor empieza en una línea con su ID («F1. Título»); las viñetas siguientes (evidencia, prioridad, peso) pertenecen a ese factor. */
-const parseIt = (raw: string): It[] => {
+export const parseIt = (raw: string): It[] => {
   const ls = raw.split(/<br\s*\/?>/i).map((l) => l.replace(/^\s*([-*•]|\d+[.)])\s+/, '').replace(/[*_`]/g, '').trim()).filter(Boolean);
   const idRe = /^([FDOA]\d)\s*[:.)–—-]?\s*/;
   const groups: { id: string; lines: string[] }[] = [];

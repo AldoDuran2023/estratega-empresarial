@@ -1,55 +1,80 @@
-import { useMemo, useRef, useState } from 'react';
+import { TAB_ICON } from './AnnexCard';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { parseRefs, toBibtex, toRis, type Ref } from '../lib/refs';
 import { download } from '../lib/utils';
 import { Ico } from './PestelView';
-import { Portal } from './Portal';
-import { ExportMenu } from './ExportMenu';
+import { DialogBox, Portal } from './Portal';
 import { ReportBody } from './ReportBody';
 
+/** Pestaña «Fuentes»: referencias APA 7 reunidas de todo el informe. Lista paginada; la cita completa y sus acciones van en un diálogo. */
+
 type G = Ref['group'];
-const GM: Record<G, { letter: string; name: string; desc: string; color: string; pill: string }> = {
-  estado: { letter: 'A', name: 'Estado y entes reguladores', desc: 'Normas, estadísticas oficiales, registros y reportes de organismos públicos.', color: 'var(--c-blue)', pill: 'Estado y reguladores' },
-  organismos: { letter: 'B', name: 'Organismos y gremios', desc: 'Organismos internacionales, cámaras, asociaciones y gremios del sector.', color: 'var(--c-green)', pill: 'Organismos y gremios' },
-  academico: { letter: 'C', name: 'Fuentes académicas e institucionales', desc: 'Universidades, institutos, repositorios, revistas e investigaciones.', color: 'var(--muted)', pill: 'Académicas' },
-  prensa: { letter: 'D', name: 'Prensa y medios', desc: 'Medios de comunicación y prensa económica.', color: 'var(--c-amber)', pill: 'Prensa y medios' },
-  otros: { letter: 'E', name: 'Empresa y otras fuentes', desc: 'Sitio y documentos de la propia empresa o institución, y otras fuentes.', color: 'var(--faint)', pill: 'Empresa y otras' },
+const GM: Record<G, { name: string; color: string }> = {
+  estado: { name: 'Estado y reguladores', color: 'var(--c-blue)' },
+  organismos: { name: 'Organismos y gremios', color: 'var(--c-green)' },
+  academico: { name: 'Académicas', color: 'var(--c-violet)' },
+  prensa: { name: 'Prensa y medios', color: 'var(--c-amber)' },
+  otros: { name: 'Empresa y otras', color: 'var(--muted)' },
 };
 const ORDER: G[] = ['estado', 'organismos', 'academico', 'prensa', 'otros'];
-const PILLS = ORDER.map((g) => GM[g].pill);
+const PAGE = 8;
 const I = {
-  verified: 'M12 3l2.4 2 3.1-.3.9 3 2.7 1.6-1 2.9 1 2.9-2.7 1.6-.9 3-3.1-.3L12 21l-2.4-2-3.1.3-.9-3L3.9 14.7l1-2.9-1-2.9 2.7-1.6.9-3 3.1.3L12 3Zm-3 9 2.2 2.2L15.5 10', copy: 'M8 8h12v12H8zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2', dl: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14',
-  sync: 'M7 7h13m0 0-3-3m3 3-3 3M17 17H4m0 0 3 3m-3-3 3-3', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-3.5-3.5', x: 'M6 6l12 12M18 6 6 18', policy: 'M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3ZM9 12l2.2 2.2L15.5 10', task: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.5 12.5l2.5 2.5 4.5-5', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1',
+  book: 'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h10', copy: 'M8 8h12v12H8zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-3.5-3.5', x: 'M6 6l12 12M18 6 6 18', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1',
+  prev: 'm15 6-6 6 6 6', next: 'm9 6 6 6-6 6',
 };
+
+function Dlg({ title, width = '44rem', onClose, children }: { title: string; width?: string; onClose: () => void; children: ReactNode }) {
+  return (
+    <DialogBox label={title} width={width} onClose={onClose}>
+      <div className="pt-dialog" onClick={(e) => e.stopPropagation()}>
+        <div className="pt-dialog-h"><b>{title}</b><button type="button" onClick={onClose} aria-label="Cerrar">✕</button></div>
+        <div className="pt-dialog-b">{children}</div>
+      </div>
+    </DialogBox>
+  );
+}
 
 /** Texto APA 7 con títulos en cursiva y enlaces activos que abren en una pestaña nueva. */
 function RefText({ raw }: { raw: string }) {
   const parts = raw.split(/(\*[^*]+\*|https?:\/\/[^\s)]*[^\s).,;])/g).filter(Boolean);
-  return <>{parts.map((x, i) => (x.startsWith('*') && x.endsWith('*') && x.length > 2 ? <em key={i}>{x.slice(1, -1)}</em> : /^https?:\/\//.test(x) ? <a key={i} href={x} target="_blank" rel="noreferrer" className="font-medium text-[var(--accent)] [overflow-wrap:anywhere] underline-offset-2 hover:underline">{x}</a> : <span key={i}>{x.replace(/\*/g, '')}</span>))}</>;
+  return <>{parts.map((x, i) => (x.startsWith('*') && x.endsWith('*') && x.length > 2 ? <em key={i}>{x.slice(1, -1)}</em> : /^https?:\/\//.test(x) ? <a key={i} href={x} target="_blank" rel="noreferrer">{x}</a> : <span key={i}>{x.replace(/\*/g, '')}</span>))}</>;
 }
 
 export function ReferencesView({ md }: { md: string }) {
   const data = useMemo(() => parseRefs(md), [md]);
-  if (!data) return <div className="md"><ReportBody md={md} /></div>;
+  if (!data || data.items.length < 2) return <div className="rs-glass rs md"><ReportBody md={md} /></div>;
   return <Inner items={data.items} notes={data.notes} />;
 }
 
+const short = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+
 function Inner({ items, notes }: { items: Ref[]; notes: string[] }) {
-  const [pill, setPill] = useState('');
+  const [grp, setGrp] = useState<G | ''>('');
   const [q, setQ] = useState('');
+  const [page, setPage] = useState(0);
+  const [dlg, setDlg] = useState<'' | 'nota' | 'exp'>('');
+  const [sel, setSel] = useState<Ref | null>(null);
   const [toast, setToast] = useState('');
   const [links, setLinks] = useState<Record<string, 'ok' | 'fail' | 'wait'>>({});
   const [checking, setChecking] = useState(false);
-  const [noteOpen, setNoteOpen] = useState(false);
   const tm = useRef<number | undefined>(undefined);
-  const say = (m: string) => { setToast(m); window.clearTimeout(tm.current); tm.current = window.setTimeout(() => setToast(''), 2600); };
+  useEffect(() => () => window.clearTimeout(tm.current), []);
+  const say = (m: string) => { setToast(m); window.clearTimeout(tm.current); tm.current = window.setTimeout(() => setToast(''), 2400); };
   const copy = (t: string, msg: string) => navigator.clipboard.writeText(t).then(() => say(msg), () => say('No se pudo copiar.'));
+  const cite = (r: Ref) => r.plain + (r.url ? ` ${r.url}` : '');
+
   const count = (g: G) => items.filter((r) => r.group === g).length;
   const withUrl = items.filter((r) => r.url);
-  const matches = (r: Ref) => (!pill || GM[r.group].pill === pill) && (!q.trim() || r.plain.toLowerCase().includes(q.trim().toLowerCase()));
-  const shown = items.filter(matches);
+  const lvl3 = items.filter((r) => r.tags.includes('Nivel 3: referencial')).length;
   const groups = ORDER.filter((g) => count(g));
+  const shown = useMemo(() => items.filter((r) => (!grp || r.group === grp) && (!q.trim() || r.plain.toLowerCase().includes(q.trim().toLowerCase()))), [items, grp, q]);
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE));
+  const pg = Math.min(page, pages - 1);
+  const list = shown.slice(pg * PAGE, pg * PAGE + PAGE);
   const note = notes[0];
-  const cut = note?.match(/(?:octubre|noviembre|setiembre|septiembre|diciembre|agosto)\s+de\s+20\d\d/i)?.[0];
+  const cut = note?.match(/(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|octubre|noviembre|setiembre|septiembre|diciembre)\s+de\s+20\d\d/i)?.[0];
+  const okN = Object.values(links).filter((v) => v === 'ok').length, failN = Object.values(links).filter((v) => v === 'fail').length;
 
   const verify = async () => {
     setChecking(true); setLinks(Object.fromEntries(withUrl.map((r) => [r.url, 'wait'])));
@@ -60,53 +85,105 @@ function Inner({ items, notes }: { items: Ref[]; notes: string[] }) {
     setChecking(false);
     say('Verificación terminada.');
   };
-  const okN = Object.values(links).filter((v) => v === 'ok').length, failN = Object.values(links).filter((v) => v === 'fail').length;
+  const pickGrp = (g: G | '') => { setGrp(g === grp ? '' : g); setPage(0); };
 
   return (
-    <section className="tw-iso @container my-2 space-y-3 text-[var(--text)]" aria-label="Fuentes y referencias">
-      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-[1_1_20rem]">
-          <h2 className="m-0 font-[family-name:var(--display)] text-2xl font-bold tracking-tight">Fuentes y referencias</h2>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-          <span className="rounded-full bg-[var(--panel-3)] px-2.5 py-1">{withUrl.length} de {items.length} con enlace{items.some((r) => r.tags.includes('Nivel 3: referencial')) ? ` · ${items.filter((r) => r.tags.includes('Nivel 3: referencial')).length} de nivel 3` : ''}</span>
-          {withUrl.length > 0 && <button onClick={verify} disabled={checking} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)] disabled:cursor-wait"><span className={checking ? 'animate-spin' : ''}><Ico d={I.sync} size={14} /></span>{checking ? 'Verificando…' : 'Verificar enlaces'}</button>}
-          {note && <button onClick={() => setNoteOpen((v) => !v)} aria-expanded={noteOpen} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-stone-300 px-2.5 py-1 hover:bg-[var(--panel-2)]"><Ico d={I.policy} size={14} />Nota metodológica</button>}
-          <ExportMenu groups={[{ title: 'Referencias', subtitle: `${items.length} citas`, items: [
-            { icon: 'copy', label: 'Copiar citas APA 7', hint: 'Todas, al portapapeles', run: () => copy(items.map((r) => r.plain + (r.url ? ` ${r.url}` : '')).join('\n\n'), `${items.length} citas copiadas.`) },
-            { icon: 'download', label: 'BibTeX (.bib)', hint: 'Para LaTeX y gestores', run: () => { download('referencias.bib', toBibtex(items)); say('Archivo .bib descargado.'); } },
-            { icon: 'download', label: 'RIS (.ris)', hint: 'Zotero, Mendeley, EndNote', run: () => { download('referencias.ris', toRis(items)); say('Archivo .ris descargado.'); } },
-          ] }]} />
+    <section className="tw-iso rs-glass rs pt rf" aria-label="Fuentes y referencias">
+      <header className="pt-head">
+        <span className="rs-ico pt-ico"><Ico d={TAB_ICON.fuentes} size={20} c="currentColor" /></span>
+        <div className="pt-title"><h2>Fuentes y referencias</h2><p>{items.length} referencias APA 7 · {withUrl.length} con enlace{lvl3 ? ` · ${lvl3} de nivel 3` : ''}</p></div>
+        <div className="pt-actions">
+          {withUrl.length > 0 && <button type="button" className="rs-btn" onClick={verify} disabled={checking}>{checking ? 'Verificando…' : 'Verificar enlaces'}</button>}
+          {note && <button type="button" className="rs-btn" onClick={() => setDlg('nota')}>Nota metodológica</button>}
+          <button type="button" className="rs-btn" onClick={() => setDlg('exp')}>Exportar</button>
         </div>
       </header>
 
-      {note && noteOpen && <div className="rounded-xl bg-[var(--head-bg)] px-4 py-3 text-sm leading-snug text-[var(--head-ink)]/90"><b className="mr-2 text-[11px] uppercase tracking-[.1em] text-[var(--head-ink)]/70">Nota metodológica</b>{note}{cut && <span className="ml-2 inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold text-[var(--head-ink)]">Corte: {cut}</span>}</div>}
+      <div className="pt-main">
+        <aside className="rs-card pt-side">
+          <span className="rs-lbl">Por tipo de fuente</span>
+          <ul className="rf-groups">
+            {groups.map((g) => (
+              <li key={g}><button type="button" className={grp === g ? 'on' : ''} aria-pressed={grp === g} onClick={() => pickGrp(g)} style={{ ['--q' as string]: GM[g].color }}>
+                <span><i />{GM[g].name}</span><b>{count(g)}</b>
+                <u><s style={{ width: `${(count(g) / items.length) * 100}%` }} /></u>
+              </button></li>
+            ))}
+          </ul>
+          <span className="rs-lbl">Con enlace directo</span>
+          <div className="rf-cov"><b>{Math.round((withUrl.length / items.length) * 100)}%</b><u><s style={{ width: `${(withUrl.length / items.length) * 100}%` }} /></u></div>
+          {Object.keys(links).length > 0 && <p className="rf-ver"><span className="ok">{okN} responden</span>{failN > 0 && <span className="bad">{failN} sin respuesta</span>}</p>}
+        </aside>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {(['', ...PILLS] as const).filter((p) => !p || count(ORDER[PILLS.indexOf(p)])).map((p) => { const g = p ? ORDER[PILLS.indexOf(p)] : null; return (
-          <button key={p || 'all'} onClick={() => setPill(p)} aria-pressed={pill === p} title={g ? GM[g].desc : undefined} className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition-all ${pill === p ? 'border-transparent bg-[var(--solid-bg)] text-[var(--solid-ink)] shadow-md' : 'border-stone-200 bg-[var(--panel)] text-stone-700 hover:bg-[var(--panel-2)]'}`}>
-            {g && <i className="size-2 rounded-full" style={{ background: GM[g].color }} />}{p || 'Todas'} <span className="opacity-70">{g ? count(g) : items.length}</span></button>); })}
-        <div className="relative ml-auto min-w-[12rem] flex-[1_1_14rem] @3xl:max-w-xs"><span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400"><Ico d={I.search} size={15} /></span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar autor, año o palabra" aria-label="Buscar referencias" className="block w-full rounded-lg border border-stone-300 bg-[var(--panel)] py-1.5 pl-8 pr-8 text-sm outline-none focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/15" />{q && <button onClick={() => setQ('')} aria-label="Borrar búsqueda" className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-stone-400 hover:text-[var(--text)]"><Ico d={I.x} size={14} /></button>}</div>
+        <div className="pt-detail">
+          <div className="rf-bar">
+            <label className="rf-search"><Ico d={I.search} size={15} c="currentColor" />
+              <input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Buscar autor, año o palabra" aria-label="Buscar referencias" />
+              {q && <button type="button" onClick={() => { setQ(''); setPage(0); }} aria-label="Borrar búsqueda"><Ico d={I.x} size={14} c="currentColor" /></button>}
+            </label>
+            {(grp || q) && <button type="button" className="rs-btn" onClick={() => { setGrp(''); setQ(''); setPage(0); }}>Limpiar</button>}
+            <span className="rf-n">{shown.length === items.length ? `${items.length} referencias` : `${shown.length} de ${items.length}`}</span>
+          </div>
+
+          {shown.length === 0 ? <div className="bp-empty">Sin coincidencias con esos filtros.</div> : (
+            <ul className="pt-rows rf-rows">
+              {list.map((r) => (
+                <li key={r.raw}>
+                  <button type="button" className="rf-row" onClick={() => setSel(r)} style={{ ['--q' as string]: GM[r.group].color }}>
+                    <i aria-hidden="true" />
+                    <span className="rf-t"><b>{short(r.author, 60)} <em>({r.year || 's. f.'})</em></b><small>{short(r.title, 140)}</small></span>
+                    {r.tags.includes('Nivel 3: referencial') && <span className="bp-chip amber">Nivel 3</span>}
+                    {r.url && <span className={`rf-lk ${r.url && links[r.url] ? links[r.url] : ''}`} title={links[r.url] === 'fail' ? 'Sin respuesta' : links[r.url] === 'ok' ? 'Responde' : 'Tiene enlace'}><Ico d={I.link} size={14} c="currentColor" /></span>}
+                    <Ico d={I.next} size={14} c="currentColor" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {pages > 1 && (
+            <nav className="rf-pager" aria-label="Páginas de referencias">
+              <button type="button" className="rs-btn" disabled={pg === 0} onClick={() => setPage(pg - 1)} aria-label="Página anterior"><Ico d={I.prev} size={14} c="currentColor" /></button>
+              <span>{pg + 1} / {pages}</span>
+              <button type="button" className="rs-btn" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)} aria-label="Página siguiente"><Ico d={I.next} size={14} c="currentColor" /></button>
+            </nav>
+          )}
+        </div>
       </div>
-      {(pill || q) && <p className="m-0 text-xs font-semibold text-stone-500">{shown.length} de {items.length} referencias</p>}
-      {Object.keys(links).length > 0 && <p className="m-0 flex flex-wrap items-center gap-2 text-xs font-semibold"><span className="rounded-full bg-[var(--ok)]/10 px-2.5 py-0.5 text-[var(--ok)]">{okN} con respuesta</span>{failN > 0 && <span className="rounded-full bg-[var(--danger)]/10 px-2.5 py-0.5 text-[var(--danger)]">{failN} sin respuesta</span>}<span className="text-stone-500">Detecta si el sitio responde; no valida el contenido.</span></p>}
 
-      {shown.length === 0 ? (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-stone-300 p-10 text-center"><b className="font-[family-name:var(--display)] text-lg">Sin coincidencias</b><button onClick={() => { setQ(''); setPill(''); }} className="mt-3 cursor-pointer rounded-lg bg-[var(--solid-bg)] px-4 py-2 text-[13px] font-semibold text-[var(--solid-ink)]">Limpiar filtros</button></div>
-      ) : groups.map((g) => { const list = shown.filter((r) => r.group === g); if (!list.length) return null; const m = GM[g]; return (
-        <div key={g}>
-          <div className="mb-1.5 flex flex-wrap items-center gap-2"><span className="grid size-6 flex-none place-items-center rounded-md font-[family-name:var(--display)] text-xs font-bold text-[var(--accent-ink)]" style={{ background: m.color }}>{m.letter}</span><h3 className="m-0 font-[family-name:var(--display)] text-sm font-bold">{m.name}</h3><span className="rounded-full px-2 text-xs font-bold" style={{ background: `color-mix(in srgb, ${m.color} 12%, transparent)`, color: m.color }}>{list.length}</span></div>
-          <ul className="m-0 grid list-none gap-1.5 p-0 @3xl:grid-cols-2">{list.map((r, i) => (
-            <li key={i} className="group flex items-start gap-2 rounded-lg bg-[var(--panel-2)]/70 px-3 py-2 transition-colors hover:bg-[var(--panel-2)]">
-              <div className="min-w-0 flex-1">
-                {(r.tags.length > 0 || (r.url && links[r.url])) && <div className="mb-1 flex flex-wrap gap-1">{r.tags.map((t) => <span key={t} className={`rounded-full px-1.5 py-px text-[11px] font-bold uppercase tracking-wide ${t.startsWith('Nivel') ? 'bg-[var(--warn)]/20 text-[var(--warn)]' : 'bg-[var(--panel-3)] text-stone-600'}`}>{t}</span>)}{r.url && links[r.url] && <span className={`rounded-full px-1.5 py-px text-[11px] font-bold uppercase tracking-wide ${links[r.url] === 'ok' ? 'bg-[var(--ok)]/15 text-[var(--ok)]' : links[r.url] === 'fail' ? 'bg-[var(--danger)]/15 text-[var(--danger)]' : 'bg-[var(--panel-3)] text-stone-500'}`}>{links[r.url] === 'ok' ? 'Responde' : links[r.url] === 'fail' ? 'Sin respuesta' : 'Verificando'}</span>}</div>}
-                <p className="m-0 pl-5 text-[13px] leading-snug [text-indent:-1.25rem]"><RefText raw={r.raw} /></p>
-              </div>
-              <button onClick={() => copy(r.plain + (r.url ? ` ${r.url}` : ''), 'Cita copiada.')} aria-label="Copiar esta cita" title="Copiar cita" className="grid size-7 flex-none cursor-pointer place-items-center rounded-md border border-stone-200 bg-[var(--panel)] text-stone-500 hover:text-[var(--accent)]"><Ico d={I.copy} size={14} /></button>
-            </li>))}</ul>
-        </div>); })}
+      {sel && (
+        <Dlg title="Referencia" onClose={() => setSel(null)}>
+          <div className="ip-tags"><span className="bp-chip" style={{ ['--q' as string]: GM[sel.group].color }}>{GM[sel.group].name}</span>{sel.tags.filter((t) => t !== 'Enlace directo').map((t) => <span key={t} className={`bp-chip ${t.startsWith('Nivel') ? 'amber' : ''}`}>{t}</span>)}{sel.url && links[sel.url] && links[sel.url] !== 'wait' && <span className={`bp-chip ${links[sel.url] === 'ok' ? 'green' : 'red'}`}>{links[sel.url] === 'ok' ? 'Responde' : 'Sin respuesta'}</span>}</div>
+          <p className="rf-cite"><RefText raw={sel.raw} /></p>
+          <div className="rf-acts">
+            <button type="button" className="rs-btn solid" onClick={() => copy(cite(sel), 'Cita copiada.')}>Copiar cita</button>
+            {sel.url && <a className="rs-btn" href={sel.url} target="_blank" rel="noreferrer">Abrir enlace</a>}
+          </div>
+        </Dlg>
+      )}
 
-      {toast && <Portal><div role="status" className="fixed bottom-5 right-5 z-[120] rounded-xl bg-[var(--text)] px-4 py-3 text-sm font-semibold text-[var(--bg)] shadow-2xl">{toast}</div></Portal>}
+      {dlg === 'nota' && note && (
+        <Dlg title="Nota metodológica" onClose={() => setDlg('')}>
+          <p className="ip-body">{note}</p>
+          {cut && <span className="bp-chip blue">Corte: {cut}</span>}
+        </Dlg>
+      )}
+
+      {dlg === 'exp' && (
+        <Dlg title="Exportar referencias" width="30rem" onClose={() => setDlg('')}>
+          <ul className="pt-rows">
+            {[
+              { l: 'Copiar citas APA 7', h: `Las ${items.length}, al portapapeles`, run: () => copy(items.map(cite).join('\n\n'), `${items.length} citas copiadas.`) },
+              { l: 'BibTeX (.bib)', h: 'Para LaTeX y gestores', run: () => { download('referencias.bib', toBibtex(items)); say('Archivo .bib descargado.'); } },
+              { l: 'RIS (.ris)', h: 'Zotero, Mendeley, EndNote', run: () => { download('referencias.ris', toRis(items)); say('Archivo .ris descargado.'); } },
+            ].map((o) => (
+              <li key={o.l}><button type="button" className="rf-opt" onClick={() => { o.run(); setDlg(''); }}><b>{o.l}</b><small>{o.h}</small></button></li>
+            ))}
+          </ul>
+        </Dlg>
+      )}
+
+      {toast && <Portal><div role="status" className="rf-toast">{toast}</div></Portal>}
     </section>
   );
 }

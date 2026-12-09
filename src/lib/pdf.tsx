@@ -7,7 +7,7 @@ import { normalizeTables } from './tables';
 
 export interface PdfDoc { empresa: string; ruc?: string; herramientas?: string; markdown: string; /** Documento exportado por separado: sustituye al rótulo de la portada y al nombre del archivo. */ documento?: string }
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const cssStr = (s: string) => s.replace(/[\\"\n]/g, ' ');
 
 /** Con 8 o más columnas (el tablero de KPI y la matriz de tecnología digital) una tabla no cabe legible en vertical: va en su propia hoja horizontal. */
@@ -18,7 +18,7 @@ body, body *:not(code):not(.idtag) { font-family: "Times New Roman", Times, "Lib
 body { font-size: 11.5pt; }
 @page { @bottom-left { font-family: "Times New Roman", Times, serif !important; } @bottom-right { font-family: "Times New Roman", Times, serif !important; } }
 `;
-const WIDE_CSS = `
+export const WIDE_CSS = `
 @page wide { size: A4 landscape; margin: 16mm 12mm 18mm; }
 .tall { page: tall; }
 .wide { page: wide; }
@@ -27,7 +27,7 @@ const WIDE_CSS = `
 `;
 
 /** Las tablas anchas (con el título que las precede) se envuelven en una sección con su propia página apaisada. */
-function isolateWideTables(html: string): { html: string; wide: boolean } {
+export function isolateWideTables(html: string): { html: string; wide: boolean } {
   let wide = false;
   const out = html.replace(/(<h([1-6])[^>]*>(?:(?!<\/h\2>)[\s\S])*<\/h\2>\s*)?<table>([\s\S]*?)<\/table>/g, (all, head: string | undefined, _lvl: string, inner: string) => {
     if ((inner.match(/<th[\s>]/g) ?? []).length < WIDE_COLS) return all;
@@ -75,7 +75,7 @@ thead { display: table-header-group; } tr { break-inside: avoid; }
 `;
 
 /** Convierte los <br> que escribe el agente dentro de las celdas en saltos de línea reales. */
-function remarkBr() {
+export function remarkBr() {
   type N = { type: string; value?: string; children?: N[] };
   const walk = (n: N) => {
     if (!n.children) return;
@@ -98,6 +98,11 @@ export function exportPdf({ empresa, ruc, herramientas, markdown, documento }: P
 <style>:root { --foot: "Estratega Empresarial · ${cssStr(empresa)}"; }${CSS}${wide ? WIDE_CSS : ''}${serif ? SERIF_CSS : ''}</style></head><body>
 ${content}</body></html>`;
 
+  printHtml(html);
+}
+
+/** Imprime un documento HTML completo desde un iframe oculto (el usuario elige «Guardar como PDF»). */
+export function printHtml(html: string) {
   const frame = document.createElement('iframe');
   frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
   frame.srcdoc = html;

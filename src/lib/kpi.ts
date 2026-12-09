@@ -48,9 +48,14 @@ export function parseKpi(md: string): Kpi[] | null {
 /** Motor de simulación según la forma de la fórmula del KPI. */
 export function simModel(k: Kpi): SimModel {
   const f = k.formula.replace(/\s+/g, ' ');
-  const m = f.match(/\(\s*(.+?)\s*\/\s*(.+?)\s*\)\s*[*x×]\s*100/i);
+  const m = f.match(/\(\s*(.+?)\s*[\/÷]\s*(.+?)\s*\)\s*[*x×]\s*100/i);
   if (m) {
     const [, num, den] = m;
+    const diff = num.replace(/^\(|\)$/g, '').split(/\s[−-]\s/);
+    if (diff.length === 2 && diff[1].trim().toLowerCase() === den.replace(/^\(|\)$/g, '').trim().toLowerCase()) {
+      const base = diff[1].trim().replace(/^./, (x) => x.toUpperCase());
+      return { kind: 'growth', unit: '%', inputs: [{ key: 'a', label: diff[0].trim().replace(/^./, (x) => x.toUpperCase()) }, { key: 'b', label: base }], calc: (v) => (v.b ? ((v.a - v.b) / v.b) * 100 : null) };
+    }
     const yrs = num.match(/(.*?)(20\d\d)\s*[-–]\s*(20\d\d)/);
     if (yrs) {
       const base = yrs[1].trim() || 'Valor';

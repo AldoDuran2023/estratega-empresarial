@@ -29,7 +29,6 @@ export function Companion() {
 
   const [phase, setPhase] = useState<Phase>('hidden');
   const [step, setStep] = useState(0);
-  const [tint, setTint] = useState<string | null>(null);
   const [tour, setTour] = useState(0);
   const [sleepy, setSleepy] = useState(false);
   const [slot, setSlot] = useState<{ left: number; top: number; w: number; b: number } | null>(null);
@@ -81,15 +80,9 @@ export function Companion() {
   /* Vive siempre en un hueco reservado que no tapa contenido: junto a la lupa del panel mientras trabaja y, el resto del tiempo,
      en la esquina de la cabecera (panel de análisis o, si no lo hay, la barra del chat). */
   useEffect(() => {
-    if (phase !== 'on') { setSlot(null); setTint(null); return; }
+    if (phase !== 'on') { setSlot(null); return; }
     const pick = (sel: string) => [...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()).find((r) => r.width > 0 && r.height > 0);
     const measure = () => {
-      if (done) {
-        const bg = document.querySelector('[role="tab"][aria-selected="true"]');
-        const c = bg ? getComputedStyle(bg).backgroundColor : '';
-        const next = c && !/rgba\(.*,\s*0\)|transparent/.test(c) ? c : null;
-        setTint((p) => (p === next ? p : next));
-      } else setTint((p) => (p === null ? p : null));
       const r = (work ? pick('.dot-slot') : undefined) ?? pick('.dot-home');
       const next = r ? { left: Math.round(r.left), top: Math.round(r.top), w: Math.round(r.width), b: Math.round(window.innerHeight - r.bottom) } : null;
       setSlot((p) => (p && next && p.left === next.left && p.top === next.top && p.w === next.w && p.b === next.b ? p : next));
@@ -114,7 +107,7 @@ export function Companion() {
   return (
     <div className={`companion ${phase} docked`} aria-hidden={phase === 'out'} style={{
         left: slot.left, top: slot.top, width: slot.w, right: 'auto', bottom: 'auto',
-        ...(tint && done ? { '--dot-1': `color-mix(in srgb, ${tint} 62%, white)`, '--dot-2': tint, '--dot-3': `color-mix(in srgb, ${tint} 55%, black)`, '--dot-glow': `color-mix(in srgb, ${tint} 35%, transparent)` } : null),
+        /* El color de Dot lo fija el tema (blanco en oscuro, negro en claro); no se tiñe con la pestaña activa. */
       } as CSSProperties}>
       <div className="companion-hop" key={pose}><Dot pose={pose} /></div>
     </div>

@@ -26,7 +26,7 @@ export function parseCpm(md: string): Cpm | null {
   const groups: number[][] = [];
   if (paired) for (let c = 2; c < head.length; c += 2) groups.push([c, c + 1]); else for (let c = 2; c < head.length; c++) groups.push([c]);
   /* Columnas de texto libre (observaciones, ventajas y brechas…): sus celdas no son calificaciones. */
-  const numericCell = (c = '') => plain(c).replace(/[\d.,/()\s=×x+–—-]/g, '').length <= 3;
+  const numericCell = (c = '') => plain(c).replace(/\[[^\]]*\]/g, '').replace(/[\d.,/()\s=×x+–—;-]/g, '').length <= 3;
   const dataRows = rows.filter((r) => !/total/i.test(plain(r[0])) && plain(r[0]));
   const noteGroups = groups.filter((g) => dataRows.length ? dataRows.filter((r) => g.every((c) => numericCell(r[c]))).length < dataRows.length / 2 : /observ|ventaja|brecha|an[aá]lisis|comentario|nota|justific/i.test(head[g[0]]));
   const sumNotes: string[] = [], rowNotes: string[] = [];

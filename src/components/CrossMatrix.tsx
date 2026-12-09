@@ -18,7 +18,7 @@ const lines = (raw: string) => raw.split(/<br\s*\/?>/i).map((l) => l.replace(/^\
 const plain = (s: string) => s.replace(/[*_`]/g, '');
 
 /** Cada estrategia empieza en una línea con su ID («FO1. Verbo…»); «Componentes: F1 + O2» y las líneas siguientes pertenecen a esa estrategia. */
-function parseItems(raw: string, k: K): Item[] {
+export function parseItems(raw: string, k: K): Item[] {
   const idRe = /^\s*(FO|FA|DO|DA)\s*[-.]?\s*(\d)\s*[:.)–—-]?\s*/i;
   const groups: { m: RegExpMatchArray | null; text: string; comps: string }[] = [];
   lines(raw).forEach((l) => {
@@ -41,7 +41,7 @@ function parseItems(raw: string, k: K): Item[] {
     };
   });
 }
-function parseSwot(raw = ''): SwotItem[] {
+export function parseSwot(raw = ''): SwotItem[] {
   return lines(raw).map((l) => { const t = plain(l); const m = t.match(/^\s*([FDOA]\d)\s*[:.)–—-]?\s*/); return { id: m?.[1] ?? '', text: m ? t.slice(m[0].length) : t }; });
 }
 

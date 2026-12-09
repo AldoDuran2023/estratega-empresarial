@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_SETTINGS, DEFAULT_URL } from './constants';
 import { dbAll, dbDelete, dbGet, dbPut, requestPersistence } from './db';
-import type { Chat, Message, NewMessage, Settings, Stage, ThemePref, Work } from './types';
+import type { Chat, Estructura, Message, NewMessage, Settings, Stage, ThemePref, Work } from './types';
 import { storage, uid } from './utils';
 import { isAnalysis } from './workspace';
 
@@ -214,9 +214,32 @@ export function historyJson(): string {
   return JSON.stringify({ app: HISTORY_APP, version: 1, exportado: new Date().toISOString(), chats }, null, 2);
 }
 
+/** Crea una conversación con el informe ya hecho (p. ej. generado por una skill fuera del flujo n8n). */
+function importReport(estructura: Estructura, informe?: string, empresa?: string): number {
+  const now = Date.now();
+  const nombre = (empresa || 'Informe importado').slice(0, 48);
+  const md = informe ?? [
+    ...estructura.documentos.map((d) => `## ${d.titulo}\n\n${d.secciones.map((s) => s.markdown).join('\n\n')}`),
+    ...(estructura.analisis ?? []).map((a) => `## ${a.titulo}\n\n${a.markdown}`),
+  ].join('\n\n');
+  const c: Chat = {
+    id: uid(), sessionId: uid(), title: nombre, created: now, updated: now + 1,
+    messages: [
+      { id: uid(), ts: now, role: 'user', text: nombre },
+      { id: uid(), ts: now + 1, role: 'agent', text: md, meta: { run: { via: 'ruc', nombre, tools: ['completo'] }, estructura } },
+    ],
+    flow: { entrada: nombre, analysis: true },
+  };
+  setState((s) => ({ chats: [c, ...s.chats], activeId: c.id }));
+  return 1;
+}
+
 /** Restaura conversaciones desde un archivo exportado; las que ya existen se conservan salvo que el archivo traiga una versión más reciente. */
 export async function importHistory(file: File): Promise<number> {
-  const data = JSON.parse(await file.text()) as { app?: string; chats?: Chat[] };
+  const data = JSON.parse(await file.text()) as { app?: string; chats?: Chat[]; estructura?: Estructura; documentos?: unknown; informe?: string; empresa?: string };
+  /* Informe suelto (salida de la skill): { empresa, informe?, estructura } o directamente la estructura. */
+  const est = data.estructura ?? (Array.isArray(data.documentos) ? (data as unknown as Estructura) : null);
+  if (est && Array.isArray(est.documentos)) return importReport(est, data.informe, data.empresa);
   if (data.app !== HISTORY_APP || !Array.isArray(data.chats)) throw new Error('El archivo no es un historial de Estratega.');
   const incoming = data.chats.filter((c) => c?.id && Array.isArray(c.messages) && c.messages.length).map((c) => ({ ...c, flow: c.flow ?? {} }));
   let added = 0;

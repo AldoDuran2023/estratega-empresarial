@@ -1,52 +1,52 @@
 /* Estratega Empresarial — interfaz de chat. Tema oscuro por defecto, claro con [data-theme="light"]. */
 /* Paleta monocromática (grises/blanco/negro); --ok, --warn y --danger solo para estados. No añadir colores fuera de estos tokens. */
 :root, :root[data-theme="dark"] {
-  --bg: #0a101c;
-  --panel: #111a2b;
-  --panel-2: #172238;
-  --panel-3: #1f2d47;
-  --hover: #263655;
-  --hover-2: #31456b;
-  --stripe: #0e1626;
-  --line: #22314d;
-  --line-strong: #3a4d73;
-  --text: #e8eefb;
-  --muted: #a3b2cf;
-  --faint: #8fa0c0;
-  --accent: #7b9bff;
+  --bg: #13111a;
+  --panel: #1a1824;
+  --panel-2: #211e2e;
+  --panel-3: #2a2639;
+  --hover: #332e45;
+  --hover-2: #41395a;
+  --stripe: #16141f;
+  --line: #2d2940;
+  --line-strong: #4a4466;
+  --text: #f1eefa;
+  --muted: #b5aecb;
+  --faint: #a099ba;
+  --accent: #c4b5f5;
   --c-green: #3ddc97;
-  --c-blue: #6aa2ff;
+  --c-blue: #b8a6f0;
   --c-amber: #f2b441;
   --c-red: #ff7a8a;
-  --c-violet: #a58cff;
-  --c-teal: #4cc9e0;
-  --accent-ink: #071233;
+  --c-violet: #e0a9ec;
+  --c-teal: #7fd6c6;
+  --accent-ink: #1e1636;
   --ok: #3ddc97;
   --ok-ink: #04140d;
   --warn: #f5b83d;
   --danger: #ff6b7d;
-  --user: #1b2b50;
+  --user: #2e2748;
   --err-bg: #2a1620;
   --err-line: #6b3042;
   --err-text: #ffd0d8;
-  --solid-bg: #e8eefb;
-  --solid-ink: #0a101c;
+  --solid-bg: #f1eefa;
+  --solid-ink: #13111a;
   --solid-hover: #ffffff;
-  --head-bg: #1f2d47;
+  --head-bg: #2a2639;
   --head-ink: #ffffff;
-  --switch-off: #3a4d73;
-  --scrim: rgba(3, 7, 16, .72);
+  --switch-off: #4a4466;
+  --scrim: rgba(8, 5, 16, .72);
   --shadow: 0 18px 40px -12px rgba(0, 0, 0, .7);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .45);
   /* riel de navegación: azul noche en ambos temas */
-  --rail-bg: #070c17;
-  --rail-ink: #e3eaf8;
-  --rail-muted: #8fa1c0;
-  --rail-line: #1a2740;
-  --rail-hover: #111c31;
-  --rail-active: #1b2f5e;
-  --rail-cta: #7b9bff;
-  --rail-cta-ink: #071233;
+  --rail-bg: #0e0c15;
+  --rail-ink: #ece8f7;
+  --rail-muted: #a399bd;
+  --rail-line: #262238;
+  --rail-hover: #1a1726;
+  --rail-active: #2f2750;
+  --rail-cta: #c4b5f5;
+  --rail-cta-ink: #1e1636;
   --dot-1: #ffffff;
   --dot-2: #e4e4e8;
   --dot-3: #a9a9b1;
@@ -61,51 +61,51 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --bg: #edf1f7;
+  --bg: #f4f1f9;
   --panel: #ffffff;
-  --panel-2: #f5f8fc;
-  --panel-3: #e7edf6;
-  --hover: #e0e8f4;
-  --hover-2: #ccd8ea;
-  --stripe: #f6f8fc;
-  --line: #dbe3ee;
-  --line-strong: #b4c3d8;
-  --text: #0e1a2b;
-  --muted: #475873;
-  --faint: #5c6c86;
-  --accent: #2456f5;
+  --panel-2: #faf8fd;
+  --panel-3: #ede8f5;
+  --hover: #e6dff2;
+  --hover-2: #d6cce8;
+  --stripe: #f9f7fc;
+  --line: #e3dcef;
+  --line-strong: #c3b8da;
+  --text: #1f1a2e;
+  --muted: #5a5273;
+  --faint: #6c6486;
+  --accent: #8f76df;
   --c-green: #0b8a5f;
-  --c-blue: #1f5fe0;
+  --c-blue: #7e6bd0;
   --c-amber: #a9640a;
   --c-red: #c92a41;
-  --c-violet: #6a3fe0;
-  --c-teal: #07829a;
-  --accent-ink: #ffffff;
+  --c-violet: #b05fc4;
+  --c-teal: #2a9d8a;
+  --accent-ink: #1f1442;
   --ok: #0b8a5f;
   --ok-ink: #ffffff;
   --warn: #b86a00;
   --danger: #c92a41;
-  --user: #e1e9ff;
+  --user: #ebe4fb;
   --err-bg: #fff1f3;
   --err-line: #f7c0c9;
   --err-text: #8e1d2f;
-  --solid-bg: #0e1a2b;
+  --solid-bg: #1f1a2e;
   --solid-ink: #ffffff;
-  --solid-hover: #1c2f4d;
-  --head-bg: #0e1a2b;
+  --solid-hover: #342c4d;
+  --head-bg: #1f1a2e;
   --head-ink: #ffffff;
-  --switch-off: #b4c3d8;
-  --scrim: rgba(14, 26, 43, .5);
-  --shadow: 0 18px 36px -14px rgba(14, 26, 43, .22), 0 4px 10px -6px rgba(14, 26, 43, .12);
-  --shadow-sm: 0 1px 2px rgba(14, 26, 43, .08);
-  --rail-bg: #0b1426;
-  --rail-ink: #e3eaf8;
-  --rail-muted: #93a5c6;
-  --rail-line: #1d2b47;
-  --rail-hover: #15233c;
-  --rail-active: #1f3a7a;
-  --rail-cta: #5b7dff;
-  --rail-cta-ink: #ffffff;
+  --switch-off: #c3b8da;
+  --scrim: rgba(31, 26, 46, .5);
+  --shadow: 0 18px 36px -14px rgba(31, 26, 46, .22), 0 4px 10px -6px rgba(31, 26, 46, .12);
+  --shadow-sm: 0 1px 2px rgba(31, 26, 46, .08);
+  --rail-bg: #0e0c15;
+  --rail-ink: #ece8f7;
+  --rail-muted: #a399bd;
+  --rail-line: #262238;
+  --rail-hover: #1a1726;
+  --rail-active: #2f2750;
+  --rail-cta: #c4b5f5;
+  --rail-cta-ink: #1e1636;
   --dot-1: #3f3f46;
   --dot-2: #18181b;
   --dot-3: #000000;
@@ -1377,7 +1377,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 @media (max-width: 480px) { .welcome { padding-left: 14px; padding-right: 14px; } .welcome .lead { font-size: 14.5px; line-height: 1.5; } .start-form .card-foot .btn { flex: 1 1 100%; justify-content: center; } .card { padding: 12px 14px; } }
 
 /* progreso: el hueco de la mascota solo cabe en pantallas amplias; la actividad estimada se oculta en pantallas bajas */
-@media (max-width: 1280px) { .dot-slot { display: none; } }
+@media (max-width: 900px) { .dot-slot { display: none; } }
 @media (max-height: 820px) { .wk-activity { display: none; } }
 @media (max-width: 480px), (max-height: 760px) { .start-form .card-sub { display: none; } .start-form .field input { padding: 8px 12px; } }
 @media (max-width: 480px) {

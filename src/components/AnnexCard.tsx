@@ -9,7 +9,8 @@ export const TAB_ICON: Record<string, string> = {
   porter: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3ZM12 12l8-4.5M12 12v9M12 12 4 7.5', foda: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', competitivo: 'M16 20v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 20v-2a3 3 0 0 0-2-2.8',
   bcg: 'M4 4h7v7H4zM13 13h7v7h-7zM13 4h7v7M4 13h7v7', kpi: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 12h.01', tec: 'M4 5h16v11H4zM8 20h8M12 16v4',
   brechas: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 12l4-4M12 7v5', interp: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z',
-  fuentes: 'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h10', x: 'M5 5h14v14H5z',
+  sitd: 'M4 5h16v11H4zM8 20h8M12 16v4M8 9l2 2 4-4', arq: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3ZM4 7.5l8 4.5 8-4.5M12 12v9', impl: 'M4 19V5M4 19h16M8 15l3-3 3 2 4-6',
+  pesi: 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6', fuentes: 'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4ZM5 17a3 3 0 0 1 3-3h10', x: 'M5 5h14v14H5z',
 };
 
 /** Pestañas que se presentan como anexo: una sola tarjeta con cabecera, progreso de lectura y navegación entre anexos. */
@@ -23,6 +24,9 @@ export const ANNEX: Record<string, { name: string; kind: string; desc: string; i
   brechas: { name: 'Brechas de política digital', kind: 'Anexo', desc: 'Alineamiento con la Política Nacional de Transformación Digital 2030 y plan de cierre de brechas.', icon: TAB_ICON.brechas },
   interp: { name: 'Interpretación estratégica', kind: 'Anexo', desc: 'Lectura de la posición de la empresa, recomendaciones de alta dirección y rigor cuantitativo.', icon: TAB_ICON.interp },
   tec: { name: 'Tecnología digital', kind: 'Anexo', desc: 'Tecnologías por estrategia vital, clasificadas en cuatro categorías, con su justificación, etapa e inversión estimada.', icon: TAB_ICON.tec },
+  sitd: { name: 'Diagnóstico de S/TD', kind: 'Anexo', desc: 'Sistemas y tecnologías digitales actuales, problemas y necesidades, objetivos y estrategias de S/TD y su alineamiento con la PNTD 2030 (guía PESI, capítulo II).', icon: TAB_ICON.sitd },
+  arq: { name: 'Arquitectura de S/TD', kind: 'Anexo', desc: 'Modelo general, procesos, casos de uso, aplicaciones, entidades y comunicaciones, con sus diagramas (guía PESI, capítulo III).', icon: TAB_ICON.arq },
+  impl: { name: 'Implementación de S/TD', kind: 'Anexo', desc: 'Proyectos, migración, cronograma y presupuesto, beneficios e indicadores, conclusiones y recomendaciones (guía PESI, capítulo IV).', icon: TAB_ICON.impl },
   fuentes: { name: 'Fuentes y referencias', kind: 'Referencias', desc: 'Fuentes consultadas por el agente, agrupadas por tipo y en formato APA 7.', icon: TAB_ICON.fuentes },
 };
 const arrow = 'M5 12h14m0 0-6-6m6 6-6 6';

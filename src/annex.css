@@ -191,3 +191,10 @@
 /* Sin degradados: cabecera y barra de progreso en color plano */
 .ax-head { background: none; }
 .ax-progress i { background: var(--ax-accent); }
+
+/* Diagramas Mermaid de la arquitectura de S/TD */
+.mmd { margin: 14px 0; padding: 14px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--muted) 6%, transparent); text-align: center; }
+/* El estilo global de iconos (svg 18 px, sin relleno) no debe tocar los diagramas: se restablece y se fija un ancho mínimo legible (el recuadro desplaza en horizontal). */
+.mmd svg { width: 100%; min-width: 560px; height: auto; flex: none; fill: initial; stroke: initial; stroke-width: initial; stroke-linecap: initial; stroke-linejoin: initial; }
+.mmd-wait { color: var(--muted); font-size: 13px; }
+.mmd-src { overflow-x: auto; }

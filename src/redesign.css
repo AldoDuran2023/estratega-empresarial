@@ -1,4 +1,4 @@
-/* Rediseño «Mesa de mando»: riel azul noche a la izquierda, navegador vertical del informe y superficies claras con una sola familia tipográfica.
+/* Rediseño «Mesa de mando»: riel violeta noche a la izquierda, navegador vertical del informe y superficies claras con una sola familia tipográfica.
    Sin capa @layer: gana sobre styles.css y las utilidades. Los colores salen de los tokens de styles.css. */
 body { font-family: var(--font); font-size: 15px; line-height: 1.6; }
 h1, h2, h3, h4 { font-family: var(--display); letter-spacing: -.015em; }

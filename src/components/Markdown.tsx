@@ -6,6 +6,7 @@ import { Cell, Link } from '../lib/mdComponents';
 import { headingId } from '../lib/quadrants';
 import { normalizeTables } from '../lib/tables';
 import { DataTable } from './DataTable';
+import { Mermaid } from './Mermaid';
 
 const text = (c: ReactNode): string => (typeof c === 'string' ? c : Array.isArray(c) ? c.map(text).join('') : isValidElement(c) ? text((c.props as { children?: ReactNode }).children) : '');
 const H = (Tag: 'h2' | 'h3' | 'h4') => ({ children }: ComponentProps<'h2'>) => <Tag id={headingId(text(children))}>{children}</Tag>;
@@ -47,10 +48,17 @@ function remarkCodes() {
   return (tree: MdNode) => walk(tree);
 }
 
+/** Bloques ```mermaid: diagrama dibujado; cualquier otro bloque de código queda como está. */
+function Pre({ children, node: _n, ...rest }: ComponentProps<'pre'> & { node?: unknown }) {
+  const c = isValidElement(children) ? (children.props as { className?: string; children?: ReactNode }) : null;
+  if (c && /language-mermaid/.test(c.className ?? '')) return <Mermaid code={text(c.children).trim()} />;
+  return <pre {...rest}>{children}</pre>;
+}
+
 export const Markdown = memo(function Markdown({ text }: { text: string }) {
   const src = useMemo(() => normalizeTables(text), [text]);
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBr, remarkCodes]} components={{ table: DataTable, a: Link, td: Cell, ...heads }}>
+    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBr, remarkCodes]} components={{ table: DataTable, a: Link, td: Cell, pre: Pre, ...heads }}>
       {src}
     </ReactMarkdown>
   );
