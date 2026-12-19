@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1185" viewBox="0 0 1600 1185">
+<title>Diagrama de componentes: Estratega Empresarial</title>
+<style>
+ text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #1f2933; text-anchor: middle; }
+ .titulo { font-size: 24px; font-weight: 700; }
+ .nombre { font-size: 14px; font-weight: 600; }
+ .sub { font-size: 12px; fill: #52606d; }
+ .est { font-size: 11px; fill: #627d98; }
+ .paquete { fill: #f7f9fc; stroke: #829ab1; stroke-width: 1.4; }
+ .nodo { fill: #f0f4f8; stroke: #334e68; stroke-width: 1.5; }
+ .entorno { fill: #ffffff; stroke: #486581; stroke-width: 1.3; }
+ .comp { fill: #ffffff; stroke: #334e68; stroke-width: 1.5; }
+ .artefacto { fill: #e6eef8; stroke: #486581; stroke-width: 1.2; }
+ .linea { fill: none; stroke: #334e68; stroke-width: 1.6; }
+ .dep { fill: none; stroke: #486581; stroke-width: 1.3; stroke-dasharray: 6 4; }
+ .datos { stroke: #0f766e; }
+ .ia { stroke: #b45309; }
+ .etq { font-size: 11px; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="titulo" x="800.0" y="40">Diagrama de componentes: Estratega Empresarial</text>
+<g>
+<rect class="paquete" x="25" y="70" width="430" height="860" rx="10"/><text class="nombre" x="240.0" y="96">Frontend (SPA React + TypeScript)</text>
+<rect class="paquete" x="590" y="70" width="640" height="1050" rx="10"/><text class="nombre" x="910.0" y="96">Backend (workflow de n8n)</text>
+<rect class="paquete" x="1300" y="70" width="275" height="860" rx="10"/><text class="nombre" x="1437.5" y="96">Servicios externos</text>
+</g>
+<g>
+<path class="dep" d="M275 184V255" marker-end="url(#flecha)"/>
+<path class="dep" d="M275 319V390" marker-end="url(#flecha)"/>
+<path class="dep" d="M130 140H100V545H130" marker-end="url(#flecha)"/>
+<path class="dep" d="M130 162H72V680H130" marker-end="url(#flecha)"/>
+<path class="dep" d="M130 175H48V827H130" marker-end="url(#flecha)"/>
+<path class="dep" d="M275 795V724" marker-end="url(#flecha)"/>
+<path class="dep" d="M420 287H440V545H420" marker-end="url(#flecha)"/>
+<path class="linea" d="M615 422H540"/>
+<path class="dep" d="M420 422H522" marker-end="url(#flecha)"/>
+<path class="dep" d="M830 422H870V142H920" marker-end="url(#flecha)"/>
+<path class="dep" d="M830 422H870V242H920" marker-end="url(#flecha)"/>
+<path class="dep" d="M830 422H870V342H920" marker-end="url(#flecha)"/>
+<path class="dep" d="M830 422H870V442H920" marker-end="url(#flecha)"/>
+<path class="dep" d="M830 422H870V542H920" marker-end="url(#flecha)"/>
+<path class="dep" d="M830 422H870V652H920" marker-end="url(#flecha)"/>
+<path class="dep" d="M1045 694V740" marker-end="url(#flecha)"/>
+<path class="dep" d="M1045 804V850" marker-end="url(#flecha)"/>
+<path class="dep datos" d="M920 466H895V1042H920" marker-end="url(#flecha)"/>
+<path class="dep datos" d="M920 566H895V1042H920" marker-end="url(#flecha)"/>
+<path class="dep datos" d="M920 676H895V1042H920" marker-end="url(#flecha)"/>
+<path class="dep datos" d="M920 786H895V1042H920" marker-end="url(#flecha)"/>
+<path class="dep datos" d="M920 896H895V1042H920" marker-end="url(#flecha)"/>
+<path class="dep ia" d="M1170 152H1265V462H1325" marker-end="url(#flecha)"/>
+<path class="dep ia" d="M1170 252H1265V462H1325" marker-end="url(#flecha)"/>
+<path class="dep ia" d="M1170 552H1265V462H1325" marker-end="url(#flecha)"/>
+<path class="dep ia" d="M1170 772H1265V462H1325" marker-end="url(#flecha)"/>
+<path class="dep ia" d="M1170 882H1265V462H1325" marker-end="url(#flecha)"/>
+<path class="dep ia" d="M1437 430V264" marker-end="url(#flecha)"/>
+<path class="dep ia" d="M1437 494V630" marker-end="url(#flecha)"/>
+<path class="dep ia" d="M1550 462H1563V802H1550" marker-end="url(#flecha)"/>
+</g>
+<g>
+<g id="fe-1"><rect class="comp" x="130" y="120" width="290" height="64" rx="4"/><rect class="comp" x="394" y="128" width="16" height="18" rx="1"/><rect class="comp" x="389" y="131" width="10" height="4" rx="0"/><rect class="comp" x="389" y="139" width="10" height="4" rx="0"/><text class="nombre" x="265.0" y="148">Interfaz de usuario</text><text class="sub" x="275.0" y="168">components/</text></g>
+<g id="fe-2"><rect class="comp" x="130" y="255" width="290" height="64" rx="4"/><rect class="comp" x="394" y="263" width="16" height="18" rx="1"/><rect class="comp" x="389" y="266" width="10" height="4" rx="0"/><rect class="comp" x="389" y="274" width="10" height="4" rx="0"/><text class="nombre" x="265.0" y="283">Flujo conversacional</text><text class="sub" x="275.0" y="303">flow.ts</text></g>
+<g id="fe-3"><rect class="comp" x="130" y="390" width="290" height="64" rx="4"/><rect class="comp" x="394" y="398" width="16" height="18" rx="1"/><rect class="comp" x="389" y="401" width="10" height="4" rx="0"/><rect class="comp" x="389" y="409" width="10" height="4" rx="0"/><text class="nombre" x="265.0" y="418">Cliente del webhook</text><text class="sub" x="275.0" y="438">api.ts</text></g>
+<g id="fe-4"><rect class="comp" x="130" y="525" width="290" height="64" rx="4"/><rect class="comp" x="394" y="533" width="16" height="18" rx="1"/><rect class="comp" x="389" y="536" width="10" height="4" rx="0"/><rect class="comp" x="389" y="544" width="10" height="4" rx="0"/><text class="nombre" x="265.0" y="553">Estado y persistencia</text><text class="sub" x="275.0" y="573">store.ts, db.ts</text></g>
+<g id="fe-5"><rect class="comp" x="130" y="660" width="290" height="64" rx="4"/><rect class="comp" x="394" y="668" width="16" height="18" rx="1"/><rect class="comp" x="389" y="671" width="10" height="4" rx="0"/><rect class="comp" x="389" y="679" width="10" height="4" rx="0"/><text class="nombre" x="265.0" y="688">Procesamiento del informe</text><text class="sub" x="275.0" y="708">workspace.ts, sections.ts</text></g>
+<g id="fe-6"><rect class="comp" x="130" y="795" width="290" height="64" rx="4"/><rect class="comp" x="394" y="803" width="16" height="18" rx="1"/><rect class="comp" x="389" y="806" width="10" height="4" rx="0"/><rect class="comp" x="389" y="814" width="10" height="4" rx="0"/><text class="nombre" x="265.0" y="823">Exportación a PDF</text><text class="sub" x="275.0" y="843">pdf.tsx</text></g>
+<g id="be-1"><rect class="comp" x="615" y="390" width="215" height="64" rx="4"/><rect class="comp" x="804" y="398" width="16" height="18" rx="1"/><rect class="comp" x="799" y="401" width="10" height="4" rx="0"/><rect class="comp" x="799" y="409" width="10" height="4" rx="0"/><text class="nombre" x="712.5" y="418">1. Entrada y enrutamiento</text><text class="sub" x="722.5" y="438">Webhook POST /estratega</text></g>
+<circle class="comp" cx="531" cy="422" r="9"/>
+<text class="sub" x="525" y="402">IWebhook</text>
+<text class="est" x="525" y="448">HTTPS / JSON</text>
+<g id="be-2"><rect class="comp" x="920" y="120" width="250" height="64" rx="4"/><rect class="comp" x="1144" y="128" width="16" height="18" rx="1"/><rect class="comp" x="1139" y="131" width="10" height="4" rx="0"/><rect class="comp" x="1139" y="139" width="10" height="4" rx="0"/><text class="nombre" x="1035.0" y="148">2. Identificar: documentos y URL</text><text class="sub" x="1045.0" y="168">Lector de documentos</text></g>
+<g id="be-3"><rect class="comp" x="920" y="220" width="250" height="64" rx="4"/><rect class="comp" x="1144" y="228" width="16" height="18" rx="1"/><rect class="comp" x="1139" y="231" width="10" height="4" rx="0"/><rect class="comp" x="1139" y="239" width="10" height="4" rx="0"/><text class="nombre" x="1035.0" y="248">3. Identificar: búsqueda web</text><text class="sub" x="1045.0" y="268">Buscador de empresa</text></g>
+<g id="be-4"><rect class="comp" x="920" y="320" width="250" height="64" rx="4"/><rect class="comp" x="1144" y="328" width="16" height="18" rx="1"/><rect class="comp" x="1139" y="331" width="10" height="4" rx="0"/><rect class="comp" x="1139" y="339" width="10" height="4" rx="0"/><text class="nombre" x="1035.0" y="348">4. Confirmar empresa</text><text class="sub" x="1045.0" y="368">Validación de RUC</text></g>
+<g id="be-9"><rect class="comp" x="920" y="420" width="250" height="64" rx="4"/><rect class="comp" x="1144" y="428" width="16" height="18" rx="1"/><rect class="comp" x="1139" y="431" width="10" height="4" rx="0"/><rect class="comp" x="1139" y="439" width="10" height="4" rx="0"/><text class="nombre" x="1035.0" y="448">9. Estado y errores</text><text class="sub" x="1045.0" y="468">Sondeo del trabajo</text></g>
+<g id="be-5"><rect class="comp" x="920" y="520" width="250" height="64" rx="4"/><rect class="comp" x="1144" y="528" width="16" height="18" rx="1"/><rect class="comp" x="1139" y="531" width="10" height="4" rx="0"/><rect class="comp" x="1139" y="539" width="10" height="4" rx="0"/><text class="nombre" x="1035.0" y="548">5. Recopilar dossier</text><text class="sub" x="1045.0" y="568">Recolector de datos</text></g>
+<g id="be-6"><rect class="comp" x="920" y="630" width="250" height="64" rx="4"/><rect class="comp" x="1144" y="638" width="16" height="18" rx="1"/><rect class="comp" x="1139" y="641" width="10" height="4" rx="0"/><rect class="comp" x="1139" y="649" width="10" height="4" rx="0"/><text class="nombre" x="1035.0" y="658">6. Analizar: arranque</text><text class="sub" x="1045.0" y="678">Verifica el dossier</text></g>
+<g id="be-7"><rect class="comp" x="920" y="740" width="250" height="64" rx="4"/><rect class="comp" x="1144" y="748" width="16" height="18" rx="1"/><rect class="comp" x="1139" y="751" width="10" height="4" rx="0"/><rect class="comp" x="1139" y="759" width="10" height="4" rx="0"/><text class="nombre" x="1035.0" y="768">7. Orquestador y analistas</text><text class="sub" x="1045.0" y="788">Agentes de análisis</text></g>
+<g id="be-8"><rect class="comp" x="920" y="850" width="250" height="64" rx="4"/><rect class="comp" x="1144" y="858" width="16" height="18" rx="1"/><rect class="comp" x="1139" y="861" width="10" height="4" rx="0"/><rect class="comp" x="1139" y="869" width="10" height="4" rx="0"/><text class="nombre" x="1035.0" y="878">8. Redacción y ensamblado</text><text class="sub" x="1045.0" y="898">Agentes redactores</text></g>
+<g id="be-jobs"><rect class="comp" x="920" y="1010" width="250" height="64" rx="4"/><rect class="comp" x="1144" y="1018" width="16" height="18" rx="1"/><rect class="comp" x="1139" y="1021" width="10" height="4" rx="0"/><rect class="comp" x="1139" y="1029" width="10" height="4" rx="0"/><text class="nombre" x="1035.0" y="1038">Gestor de trabajos</text><text class="sub" x="1045.0" y="1058">Data Table estratega_jobs</text></g>
+<g id="gw"><rect class="comp" x="1325" y="430" width="225" height="64" rx="4"/><rect class="comp" x="1524" y="438" width="16" height="18" rx="1"/><rect class="comp" x="1519" y="441" width="10" height="4" rx="0"/><rect class="comp" x="1519" y="449" width="10" height="4" rx="0"/><text class="nombre" x="1427.5" y="458">Pasarela de IA de n8n</text><text class="sub" x="1437.5" y="478">Créditos gestionados</text></g>
+<g id="x-anthropic"><rect class="comp" x="1325" y="200" width="225" height="64" rx="4"/><rect class="comp" x="1524" y="208" width="16" height="18" rx="1"/><rect class="comp" x="1519" y="211" width="10" height="4" rx="0"/><rect class="comp" x="1519" y="219" width="10" height="4" rx="0"/><text class="nombre" x="1427.5" y="228">Anthropic</text><text class="sub" x="1437.5" y="248">Modelos Claude</text></g>
+<g id="x-openai"><rect class="comp" x="1325" y="630" width="225" height="64" rx="4"/><rect class="comp" x="1524" y="638" width="16" height="18" rx="1"/><rect class="comp" x="1519" y="641" width="10" height="4" rx="0"/><rect class="comp" x="1519" y="649" width="10" height="4" rx="0"/><text class="nombre" x="1427.5" y="658">OpenAI</text><text class="sub" x="1437.5" y="678">Modelos GPT</text></g>
+<g id="x-firecrawl"><rect class="comp" x="1325" y="770" width="225" height="64" rx="4"/><rect class="comp" x="1524" y="778" width="16" height="18" rx="1"/><rect class="comp" x="1519" y="781" width="10" height="4" rx="0"/><rect class="comp" x="1519" y="789" width="10" height="4" rx="0"/><text class="nombre" x="1427.5" y="798">Firecrawl</text><text class="sub" x="1437.5" y="818">Búsqueda y lectura web</text></g>
+<text class="sub" x="300" y="1160" style="text-anchor:start">Línea discontinua: dependencia («usa»). Verde: lectura o escritura de trabajos. Naranja: servicios de IA y web.</text>
+</g>
+</svg>

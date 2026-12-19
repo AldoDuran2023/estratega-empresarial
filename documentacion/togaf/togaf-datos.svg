@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="608" viewBox="0 0 1300 608">
+<title>Arquitectura de datos</title>
+<style>
+ text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #1f2933; text-anchor: middle; font-size: 13px; }
+ .titulo { font-size: 22px; font-weight: 700; }
+ .carril { fill: #f7f9fc; stroke: #cbd2d9; }
+ .nombre { font-weight: 700; fill: #334e68; }
+ .actual { fill: #ffffff; stroke: #334e68; stroke-width: 1.6; }
+ .nuevo { fill: #fff7ed; stroke: #b45309; stroke-width: 1.6; stroke-dasharray: 6 4; }
+ .flecha { fill: none; stroke: #486581; stroke-width: 1.5; }
+</style>
+<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#486581" stroke-width="1.5"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="titulo" x="650.0" y="40">Arquitectura de datos</text>
+<rect class="carril" x="20" y="70" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="139">Origen</text>
+<rect class="actual" x="185" y="98" width="340" height="74" rx="8"/><text class="" x="354.833" y="139">Datos que ingresa el usuario</text>
+<rect class="actual" x="553" y="98" width="340" height="74" rx="8"/><text class="" x="722.5" y="139">Documentos y URL</text>
+<rect class="actual" x="920" y="98" width="340" height="74" rx="8"/><text class="" x="1090.17" y="139">Fuentes públicas de internet</text>
+<path class="flecha" d="M720 203v30" marker-start="url(#p)" marker-end="url(#p)"/>
+<rect class="carril" x="20" y="236" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="305">Procesamiento</text>
+<rect class="actual" x="185" y="264" width="340" height="74" rx="8"/><text class="" x="354.833" y="305">Dossier de la empresa</text>
+<path class="flecha" d="M525 301h28" marker-end="url(#p)"/>
+<rect class="actual" x="553" y="264" width="340" height="74" rx="8"/><text class="" x="722.5" y="305">Resultados de los análisis</text>
+<path class="flecha" d="M892 301h28" marker-end="url(#p)"/>
+<rect class="actual" x="920" y="264" width="340" height="74" rx="8"/><text class="" x="1090.17" y="305">Informe final</text>
+<path class="flecha" d="M720 369v30" marker-start="url(#p)" marker-end="url(#p)"/>
+<rect class="carril" x="20" y="402" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="471">Almacenamiento</text>
+<rect class="actual" x="185" y="430" width="524" height="74" rx="8"/><text class="" x="446.75" y="471">Navegador del usuario</text>
+<rect class="actual" x="736" y="430" width="524" height="74" rx="8"/><text class="" x="998.25" y="471">Tabla de trabajos</text>
+</svg>

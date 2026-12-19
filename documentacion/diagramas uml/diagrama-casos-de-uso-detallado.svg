@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="4818" viewBox="0 0 1600 4818">
+<title>Diagrama detallado de casos de uso: Estratega Empresarial</title>
+<!-- Colores y tipografía: se cambian solo aquí -->
+<style>
+ text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #1f2933; text-anchor: middle; }
+ .titulo { font-size: 24px; font-weight: 700; }
+ .leyenda { font-size: 14px; fill: #52606d; }
+ .banda { fill: #f7f9fc; stroke: #cbd2d9; }
+ .modulo { font-size: 14px; font-weight: 700; text-anchor: start; fill: #52606d; }
+ .principal ellipse { fill: #e6eef8; stroke: #243b53; stroke-width: 2.2; }
+ .principal text { font-size: 14px; font-weight: 700; }
+ .detalle ellipse { fill: #ffffff; stroke: #486581; stroke-width: 1.3; }
+ .detalle text { font-size: 13px; }
+ .actor circle, .actor path { fill: none; stroke-width: 2.2; stroke-linecap: round; }
+ .actor text { font-size: 12px; font-weight: 600; }
+ .u circle, .u path, line.u { stroke: #1d4ed8; }
+ .s circle, .s path, line.s { stroke: #64748b; }
+ .g circle, .g path, line.g { stroke: #0f766e; }
+ .asoc { stroke-width: 1.4; }
+ .dep { stroke-width: 1.1; stroke-dasharray: 6 4; }
+ line.include { stroke: #829ab1; }
+ line.extend { stroke: #b45309; }
+ .etq { font-size: 11px; paint-order: stroke; stroke: #f7f9fc; stroke-width: 4px; }
+ text.extend { fill: #92400e; }
+</style>
+<defs>
+ <marker id="flecha-i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#829ab1" stroke-width="1.5"/></marker>
+ <marker id="flecha-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#b45309" stroke-width="1.5"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="titulo" x="800.0" y="42">Diagrama detallado de casos de uso: Estratega Empresarial</text>
+<text class="leyenda" x="800.0" y="72">«include»: paso obligatorio (del caso principal al incluido) · «extend» [condición]: paso condicional (del caso de extensión al principal)</text>
+<g id="franjas">
+<rect class="banda" x="150" y="110" width="1180" height="484" rx="12"/>
+<rect class="banda" x="150" y="618" width="1180" height="546" rx="12"/>
+<rect class="banda" x="150" y="1188" width="1180" height="608" rx="12"/>
+<rect class="banda" x="150" y="1820" width="1180" height="300" rx="12"/>
+<rect class="banda" x="150" y="2144" width="1180" height="484" rx="12"/>
+<rect class="banda" x="150" y="2652" width="1180" height="422" rx="12"/>
+<rect class="banda" x="150" y="3098" width="1180" height="608" rx="12"/>
+<rect class="banda" x="150" y="3730" width="1180" height="608" rx="12"/>
+<rect class="banda" x="150" y="4362" width="1180" height="422" rx="12"/>
+</g>
+<g id="relaciones">
+<line id="rel-usuario-1" class="asoc u" x1="88" y1="282" x2="175" y2="352"/>
+<line id="rel-sistema-1" class="asoc s" x1="88" y1="422" x2="175" y2="352"/>
+<line id="inc-1-1" class="dep include" x1="505" y1="352" x2="885" y2="174" marker-end="url(#flecha-i)"/>
+<line id="inc-1-2" class="dep include" x1="505" y1="352" x2="885" y2="236" marker-end="url(#flecha-i)"/>
+<line id="inc-1-3" class="dep include" x1="505" y1="352" x2="885" y2="298" marker-end="url(#flecha-i)"/>
+<line id="inc-1-4" class="dep include" x1="505" y1="352" x2="885" y2="360" marker-end="url(#flecha-i)"/>
+<line id="inc-1-5" class="dep include" x1="505" y1="352" x2="885" y2="422" marker-end="url(#flecha-i)"/>
+<line id="inc-1-6" class="dep include" x1="505" y1="352" x2="885" y2="484" marker-end="url(#flecha-i)"/>
+<line id="ext-1-7" class="dep extend" x1="885" y1="546" x2="505" y2="352" marker-end="url(#flecha-e)"/>
+<line id="rel-der-1-1" class="asoc u" x1="1442" y1="174" x2="1315" y2="174"/>
+<line id="rel-usuario-2" class="asoc u" x1="88" y1="821" x2="175" y2="891"/>
+<line id="rel-sistema-2" class="asoc s" x1="88" y1="961" x2="175" y2="891"/>
+<line id="inc-2-1" class="dep include" x1="505" y1="891" x2="885" y2="682" marker-end="url(#flecha-i)"/>
+<line id="inc-2-2" class="dep include" x1="505" y1="891" x2="885" y2="744" marker-end="url(#flecha-i)"/>
+<line id="inc-2-3" class="dep include" x1="505" y1="891" x2="885" y2="806" marker-end="url(#flecha-i)"/>
+<line id="inc-2-4" class="dep include" x1="505" y1="891" x2="885" y2="868" marker-end="url(#flecha-i)"/>
+<line id="inc-2-5" class="dep include" x1="505" y1="891" x2="885" y2="930" marker-end="url(#flecha-i)"/>
+<line id="inc-2-6" class="dep include" x1="505" y1="891" x2="885" y2="992" marker-end="url(#flecha-i)"/>
+<line id="ext-2-7" class="dep extend" x1="885" y1="1054" x2="505" y2="891" marker-end="url(#flecha-e)"/>
+<line id="ext-2-8" class="dep extend" x1="885" y1="1116" x2="505" y2="891" marker-end="url(#flecha-e)"/>
+<line id="rel-der-2-1" class="asoc u" x1="1442" y1="682" x2="1315" y2="682"/>
+<line id="rel-der-2-4" class="asoc g" x1="1442" y1="899" x2="1315" y2="868"/>
+<line id="rel-der-2-5" class="asoc g" x1="1442" y1="899" x2="1315" y2="930"/>
+<line id="rel-usuario-3" class="asoc u" x1="88" y1="1422" x2="175" y2="1492"/>
+<line id="rel-sistema-3" class="asoc s" x1="88" y1="1562" x2="175" y2="1492"/>
+<line id="ext-3-1" class="dep extend" x1="885" y1="1252" x2="505" y2="1492" marker-end="url(#flecha-e)"/>
+<line id="ext-3-2" class="dep extend" x1="885" y1="1314" x2="505" y2="1492" marker-end="url(#flecha-e)"/>
+<line id="inc-3-3" class="dep include" x1="505" y1="1492" x2="885" y2="1376" marker-end="url(#flecha-i)"/>
+<line id="ext-3-4" class="dep extend" x1="885" y1="1438" x2="505" y2="1492" marker-end="url(#flecha-e)"/>
+<line id="inc-3-5" class="dep include" x1="505" y1="1492" x2="885" y2="1500" marker-end="url(#flecha-i)"/>
+<line id="inc-3-6" class="dep include" x1="505" y1="1492" x2="885" y2="1562" marker-end="url(#flecha-i)"/>
+<line id="inc-3-7" class="dep include" x1="505" y1="1492" x2="885" y2="1624" marker-end="url(#flecha-i)"/>
+<line id="ext-3-8" class="dep extend" x1="885" y1="1686" x2="505" y2="1492" marker-end="url(#flecha-e)"/>
+<line id="ext-3-9" class="dep extend" x1="885" y1="1748" x2="505" y2="1492" marker-end="url(#flecha-e)"/>
+<line id="rel-der-3-1" class="asoc u" x1="1442" y1="1283" x2="1315" y2="1252"/>
+<line id="rel-der-3-2" class="asoc u" x1="1442" y1="1283" x2="1315" y2="1314"/>
+<line id="rel-der-3-3" class="asoc g" x1="1442" y1="1438" x2="1315" y2="1376"/>
+<line id="rel-der-3-4" class="asoc g" x1="1442" y1="1438" x2="1315" y2="1438"/>
+<line id="rel-der-3-5" class="asoc g" x1="1442" y1="1438" x2="1315" y2="1500"/>
+<line id="rel-usuario-4" class="asoc u" x1="88" y1="1900" x2="175" y2="1970"/>
+<line id="rel-sistema-4" class="asoc s" x1="88" y1="2040" x2="175" y2="1970"/>
+<line id="inc-4-1" class="dep include" x1="505" y1="1970" x2="885" y2="1885" marker-end="url(#flecha-i)"/>
+<line id="inc-4-2" class="dep include" x1="505" y1="1970" x2="885" y2="1947" marker-end="url(#flecha-i)"/>
+<line id="inc-4-3" class="dep include" x1="505" y1="1970" x2="885" y2="2009" marker-end="url(#flecha-i)"/>
+<line id="ext-4-4" class="dep extend" x1="885" y1="2071" x2="505" y2="1970" marker-end="url(#flecha-e)"/>
+<line id="rel-der-4-1" class="asoc u" x1="1442" y1="1885" x2="1315" y2="1885"/>
+<line id="rel-sistema-5" class="asoc s" x1="88" y1="2386" x2="175" y2="2386"/>
+<line id="inc-5-1" class="dep include" x1="505" y1="2386" x2="885" y2="2208" marker-end="url(#flecha-i)"/>
+<line id="inc-5-2" class="dep include" x1="505" y1="2386" x2="885" y2="2270" marker-end="url(#flecha-i)"/>
+<line id="inc-5-3" class="dep include" x1="505" y1="2386" x2="885" y2="2332" marker-end="url(#flecha-i)"/>
+<line id="inc-5-4" class="dep include" x1="505" y1="2386" x2="885" y2="2394" marker-end="url(#flecha-i)"/>
+<line id="inc-5-5" class="dep include" x1="505" y1="2386" x2="885" y2="2456" marker-end="url(#flecha-i)"/>
+<line id="inc-5-6" class="dep include" x1="505" y1="2386" x2="885" y2="2518" marker-end="url(#flecha-i)"/>
+<line id="inc-5-7" class="dep include" x1="505" y1="2386" x2="885" y2="2580" marker-end="url(#flecha-i)"/>
+<line id="rel-der-5-4" class="asoc g" x1="1442" y1="2456" x2="1315" y2="2394"/>
+<line id="rel-der-5-5" class="asoc g" x1="1442" y1="2456" x2="1315" y2="2456"/>
+<line id="rel-der-5-6" class="asoc g" x1="1442" y1="2456" x2="1315" y2="2518"/>
+<line id="rel-sistema-6" class="asoc s" x1="88" y1="2863" x2="175" y2="2863"/>
+<line id="inc-6-1" class="dep include" x1="505" y1="2863" x2="885" y2="2716" marker-end="url(#flecha-i)"/>
+<line id="inc-6-2" class="dep include" x1="505" y1="2863" x2="885" y2="2778" marker-end="url(#flecha-i)"/>
+<line id="inc-6-3" class="dep include" x1="505" y1="2863" x2="885" y2="2840" marker-end="url(#flecha-i)"/>
+<line id="inc-6-4" class="dep include" x1="505" y1="2863" x2="885" y2="2902" marker-end="url(#flecha-i)"/>
+<line id="inc-6-5" class="dep include" x1="505" y1="2863" x2="885" y2="2964" marker-end="url(#flecha-i)"/>
+<line id="ext-6-6" class="dep extend" x1="885" y1="3026" x2="505" y2="2863" marker-end="url(#flecha-e)"/>
+<line id="rel-sistema-7" class="asoc s" x1="88" y1="3402" x2="175" y2="3402"/>
+<line id="inc-7-1" class="dep include" x1="505" y1="3402" x2="885" y2="3162" marker-end="url(#flecha-i)"/>
+<line id="inc-7-2" class="dep include" x1="505" y1="3402" x2="885" y2="3224" marker-end="url(#flecha-i)"/>
+<line id="inc-7-3" class="dep include" x1="505" y1="3402" x2="885" y2="3286" marker-end="url(#flecha-i)"/>
+<line id="inc-7-4" class="dep include" x1="505" y1="3402" x2="885" y2="3348" marker-end="url(#flecha-i)"/>
+<line id="inc-7-5" class="dep include" x1="505" y1="3402" x2="885" y2="3410" marker-end="url(#flecha-i)"/>
+<line id="inc-7-6" class="dep include" x1="505" y1="3402" x2="885" y2="3472" marker-end="url(#flecha-i)"/>
+<line id="inc-7-7" class="dep include" x1="505" y1="3402" x2="885" y2="3534" marker-end="url(#flecha-i)"/>
+<line id="inc-7-8" class="dep include" x1="505" y1="3402" x2="885" y2="3596" marker-end="url(#flecha-i)"/>
+<line id="ext-7-9" class="dep extend" x1="885" y1="3658" x2="505" y2="3402" marker-end="url(#flecha-e)"/>
+<line id="rel-der-7-1" class="asoc g" x1="1442" y1="3162" x2="1315" y2="3162"/>
+<line id="rel-der-7-2" class="asoc g" x1="1442" y1="3348" x2="1315" y2="3224"/>
+<line id="rel-der-7-3" class="asoc g" x1="1442" y1="3348" x2="1315" y2="3286"/>
+<line id="rel-der-7-4" class="asoc g" x1="1442" y1="3348" x2="1315" y2="3348"/>
+<line id="rel-der-7-5" class="asoc g" x1="1442" y1="3348" x2="1315" y2="3410"/>
+<line id="rel-der-7-6" class="asoc g" x1="1442" y1="3348" x2="1315" y2="3472"/>
+<line id="rel-der-7-7" class="asoc g" x1="1442" y1="3534" x2="1315" y2="3534"/>
+<line id="rel-sistema-8" class="asoc s" x1="88" y1="4034" x2="175" y2="4034"/>
+<line id="inc-8-1" class="dep include" x1="505" y1="4034" x2="885" y2="3794" marker-end="url(#flecha-i)"/>
+<line id="inc-8-2" class="dep include" x1="505" y1="4034" x2="885" y2="3856" marker-end="url(#flecha-i)"/>
+<line id="inc-8-3" class="dep include" x1="505" y1="4034" x2="885" y2="3918" marker-end="url(#flecha-i)"/>
+<line id="inc-8-4" class="dep include" x1="505" y1="4034" x2="885" y2="3980" marker-end="url(#flecha-i)"/>
+<line id="inc-8-5" class="dep include" x1="505" y1="4034" x2="885" y2="4042" marker-end="url(#flecha-i)"/>
+<line id="inc-8-6" class="dep include" x1="505" y1="4034" x2="885" y2="4104" marker-end="url(#flecha-i)"/>
+<line id="inc-8-7" class="dep include" x1="505" y1="4034" x2="885" y2="4166" marker-end="url(#flecha-i)"/>
+<line id="inc-8-8" class="dep include" x1="505" y1="4034" x2="885" y2="4228" marker-end="url(#flecha-i)"/>
+<line id="ext-8-9" class="dep extend" x1="885" y1="4290" x2="505" y2="4034" marker-end="url(#flecha-e)"/>
+<line id="rel-der-8-2" class="asoc g" x1="1442" y1="3856" x2="1315" y2="3856"/>
+<line id="rel-der-8-3" class="asoc g" x1="1442" y1="3956" x2="1315" y2="3918"/>
+<line id="rel-der-8-4" class="asoc g" x1="1442" y1="4056" x2="1315" y2="3980"/>
+<line id="rel-usuario-9" class="asoc u" x1="88" y1="4503" x2="175" y2="4573"/>
+<line id="rel-sistema-9" class="asoc s" x1="88" y1="4643" x2="175" y2="4573"/>
+<line id="inc-9-1" class="dep include" x1="505" y1="4573" x2="885" y2="4426" marker-end="url(#flecha-i)"/>
+<line id="inc-9-2" class="dep include" x1="505" y1="4573" x2="885" y2="4488" marker-end="url(#flecha-i)"/>
+<line id="inc-9-3" class="dep include" x1="505" y1="4573" x2="885" y2="4550" marker-end="url(#flecha-i)"/>
+<line id="inc-9-4" class="dep include" x1="505" y1="4573" x2="885" y2="4612" marker-end="url(#flecha-i)"/>
+<line id="ext-9-5" class="dep extend" x1="885" y1="4674" x2="505" y2="4573" marker-end="url(#flecha-e)"/>
+<line id="ext-9-6" class="dep extend" x1="885" y1="4736" x2="505" y2="4573" marker-end="url(#flecha-e)"/>
+<line id="rel-der-9-1" class="asoc g" x1="1442" y1="4426" x2="1315" y2="4426"/>
+</g>
+<!-- ===== Módulo 1 ===== -->
+<text class="modulo" x="170" y="134">Módulo 1</text>
+<g id="caso-1" class="caso principal" transform="translate(340,352)"><ellipse rx="165" ry="46"/><text><tspan x="0" y="-3.5">1. Ingresar y enrutar la</tspan><tspan x="0" y="12.5">solicitud</tspan></text></g>
+<g id="actor-usuario-1" class="actor u" transform="translate(70,282)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Usuario</tspan></text></g>
+<g id="actor-sistema-1" class="actor s" transform="translate(70,422)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Sistema</tspan></text></g>
+<g id="caso-1-1" class="caso detalle" transform="translate(1100,174)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Enviar la petición</tspan></text></g>
+<text class="etq include" x="748" y="235">«include»</text>
+<g id="caso-1-2" class="caso detalle" transform="translate(1100,236)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Recibir la petición</tspan></text></g>
+<text class="etq include" x="748" y="275">«include»</text>
+<g id="caso-1-3" class="caso detalle" transform="translate(1100,298)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Normalizar los datos</tspan></text></g>
+<text class="etq include" x="748" y="314">«include»</text>
+<g id="caso-1-4" class="caso detalle" transform="translate(1100,360)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Extraer el RUC</tspan></text></g>
+<text class="etq include" x="748" y="354">«include»</text>
+<g id="caso-1-5" class="caso detalle" transform="translate(1100,422)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Verificar los dígitos del RUC</tspan></text></g>
+<text class="etq include" x="748" y="394">«include»</text>
+<g id="caso-1-6" class="caso detalle" transform="translate(1100,484)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Redirigir la solicitud a la fase correspondiente</tspan></text></g>
+<text class="etq include" x="748" y="433">«include»</text>
+<g id="caso-1-7" class="caso detalle" transform="translate(1100,546)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Responder fase desconocida</tspan></text></g>
+<text class="etq extend" x="748" y="473">«extend» [fase no reconocida]</text>
+<g id="actor-der-1-1" class="actor u" transform="translate(1460,174)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Usuario</tspan></text></g>
+<!-- ===== Módulo 2 ===== -->
+<text class="modulo" x="170" y="642">Módulo 2</text>
+<g id="caso-2" class="caso principal" transform="translate(340,891)"><ellipse rx="165" ry="46"/><text><tspan x="0" y="-3.5">2. Identificar la empresa</tspan><tspan x="0" y="12.5">mediante documentos y URL</tspan></text></g>
+<g id="actor-usuario-2" class="actor u" transform="translate(70,821)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Usuario</tspan></text></g>
+<g id="actor-sistema-2" class="actor s" transform="translate(70,961)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Sistema</tspan></text></g>
+<g id="caso-2-1" class="caso detalle" transform="translate(1100,682)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Adjuntar archivos y direcciones web</tspan></text></g>
+<text class="etq include" x="748" y="754">«include»</text>
+<g id="caso-2-2" class="caso detalle" transform="translate(1100,744)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Admitir archivos PDF, TXT, MD, CSV y JSON</tspan></text></g>
+<text class="etq include" x="748" y="794">«include»</text>
+<g id="caso-2-3" class="caso detalle" transform="translate(1100,806)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Extraer el texto de cada fuente</tspan></text></g>
+<text class="etq include" x="748" y="834">«include»</text>
+<g id="caso-2-4" class="caso detalle" transform="translate(1100,868)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Identificar nombre, RUC, giro y país</tspan></text></g>
+<text class="etq include" x="748" y="873">«include»</text>
+<g id="caso-2-5" class="caso detalle" transform="translate(1100,930)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Elaborar un dossier sin inventar datos</tspan></text></g>
+<text class="etq include" x="748" y="913">«include»</text>
+<g id="caso-2-6" class="caso detalle" transform="translate(1100,992)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Presentar lo detectado</tspan></text></g>
+<text class="etq include" x="748" y="953">«include»</text>
+<g id="caso-2-7" class="caso detalle" transform="translate(1100,1054)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Rechazar imágenes y documentos de Office</tspan></text></g>
+<text class="etq extend" x="748" y="992">«extend» [formato no admitido]</text>
+<g id="caso-2-8" class="caso detalle" transform="translate(1100,1116)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Registrar un aviso por fuente ilegible</tspan></text></g>
+<text class="etq extend" x="748" y="1032">«extend» [fuente ilegible]</text>
+<g id="actor-der-2-1" class="actor u" transform="translate(1460,682)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Usuario</tspan></text></g>
+<g id="actor-der-2-2" class="actor g" transform="translate(1460,899)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Agente lector</tspan></text></g>
+<!-- ===== Módulo 3 ===== -->
+<text class="modulo" x="170" y="1212">Módulo 3</text>
+<g id="caso-3" class="caso principal" transform="translate(340,1492)"><ellipse rx="165" ry="46"/><text><tspan x="0" y="-3.5">3. Identificar la empresa</tspan><tspan x="0" y="12.5">mediante búsqueda en internet</tspan></text></g>
+<g id="actor-usuario-3" class="actor u" transform="translate(70,1422)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Usuario</tspan></text></g>
+<g id="actor-sistema-3" class="actor s" transform="translate(70,1562)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Sistema</tspan></text></g>
+<g id="caso-3-1" class="caso detalle" transform="translate(1100,1252)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Proporcionar un RUC</tspan></text></g>
+<text class="etq extend" x="748" y="1335">«extend» [conoce el RUC]</text>
+<g id="caso-3-2" class="caso detalle" transform="translate(1100,1314)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Indicar el nombre o el sitio web</tspan></text></g>
+<text class="etq extend" x="748" y="1375">«extend» [sin RUC]</text>
+<g id="caso-3-3" class="caso detalle" transform="translate(1100,1376)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Consultar fuentes confiables en internet</tspan></text></g>
+<text class="etq include" x="748" y="1415">«include»</text>
+<g id="caso-3-4" class="caso detalle" transform="translate(1100,1438)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Excluir las empresas ya descartadas</tspan></text></g>
+<text class="etq extend" x="748" y="1454">«extend» [hay descartadas]</text>
+<g id="caso-3-5" class="caso detalle" transform="translate(1100,1500)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Proponer hasta tres candidatas</tspan></text></g>
+<text class="etq include" x="748" y="1494">«include»</text>
+<g id="caso-3-6" class="caso detalle" transform="translate(1100,1562)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Validar el RUC de cada candidata</tspan></text></g>
+<text class="etq include" x="748" y="1534">«include»</text>
+<g id="caso-3-7" class="caso detalle" transform="translate(1100,1624)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Presentar las opciones al usuario</tspan></text></g>
+<text class="etq include" x="748" y="1573">«include»</text>
+<g id="caso-3-8" class="caso detalle" transform="translate(1100,1686)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Solicitar un documento o una dirección web</tspan></text></g>
+<text class="etq extend" x="748" y="1613">«extend» [sin fuentes verificables]</text>
+<g id="caso-3-9" class="caso detalle" transform="translate(1100,1748)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Comunicar el error</tspan></text></g>
+<text class="etq extend" x="748" y="1653">«extend» [falla un servicio]</text>
+<g id="actor-der-3-1" class="actor u" transform="translate(1460,1283)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Usuario</tspan></text></g>
+<g id="actor-der-3-2" class="actor g" transform="translate(1460,1438)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Agente buscador</tspan></text></g>
+<!-- ===== Módulo 4 ===== -->
+<text class="modulo" x="170" y="1844">Módulo 4</text>
+<g id="caso-4" class="caso principal" transform="translate(340,1970)"><ellipse rx="165" ry="46"/><text><tspan x="0" y="4.5">4. Confirmar la empresa</tspan></text></g>
+<g id="actor-usuario-4" class="actor u" transform="translate(70,1900)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Usuario</tspan></text></g>
+<g id="actor-sistema-4" class="actor s" transform="translate(70,2040)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Sistema</tspan></text></g>
+<g id="caso-4-1" class="caso detalle" transform="translate(1100,1885)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Elegir la empresa a analizar</tspan></text></g>
+<text class="etq include" x="748" y="1913">«include»</text>
+<g id="caso-4-2" class="caso detalle" transform="translate(1100,1947)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Validar nuevamente el RUC</tspan></text></g>
+<text class="etq include" x="748" y="1952">«include»</text>
+<g id="caso-4-3" class="caso detalle" transform="translate(1100,2009)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Armar y devolver la confirmación</tspan></text></g>
+<text class="etq include" x="748" y="1992">«include»</text>
+<g id="caso-4-4" class="caso detalle" transform="translate(1100,2071)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Informar el motivo del rechazo</tspan></text></g>
+<text class="etq extend" x="748" y="2032">«extend» [RUC no válido]</text>
+<g id="actor-der-4-1" class="actor u" transform="translate(1460,1885)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Usuario</tspan></text></g>
+<!-- ===== Módulo 5 ===== -->
+<text class="modulo" x="170" y="2168">Módulo 5</text>
+<g id="caso-5" class="caso principal" transform="translate(340,2386)"><ellipse rx="165" ry="46"/><text><tspan x="0" y="-3.5">5. Recopilar el dossier de la</tspan><tspan x="0" y="12.5">empresa</tspan></text></g>
+<g id="actor-sistema-5" class="actor s" transform="translate(70,2386)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Sistema</tspan></text></g>
+<g id="caso-5-1" class="caso detalle" transform="translate(1100,2208)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Validar el RUC</tspan></text></g>
+<text class="etq include" x="748" y="2269">«include»</text>
+<g id="caso-5-2" class="caso detalle" transform="translate(1100,2270)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Crear un trabajo temporal</tspan></text></g>
+<text class="etq include" x="748" y="2309">«include»</text>
+<g id="caso-5-3" class="caso detalle" transform="translate(1100,2332)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Responder que el proceso está en curso</tspan></text></g>
+<text class="etq include" x="748" y="2348">«include»</text>
+<g id="caso-5-4" class="caso detalle" transform="translate(1100,2394)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Leer el sitio oficial</tspan></text></g>
+<text class="etq include" x="748" y="2388">«include»</text>
+<g id="caso-5-5" class="caso detalle" transform="translate(1100,2456)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Buscar información de la empresa y su entorno</tspan></text></g>
+<text class="etq include" x="748" y="2428">«include»</text>
+<g id="caso-5-6" class="caso detalle" transform="translate(1100,2518)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Organizar los hallazgos en un dossier</tspan></text></g>
+<text class="etq include" x="748" y="2467">«include»</text>
+<g id="caso-5-7" class="caso detalle" transform="translate(1100,2580)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Guardar el dossier como resultado del trabajo</tspan></text></g>
+<text class="etq include" x="748" y="2507">«include»</text>
+<g id="actor-der-5-1" class="actor g" transform="translate(1460,2456)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Agente recolector</tspan></text></g>
+<!-- ===== Módulo 6 ===== -->
+<text class="modulo" x="170" y="2676">Módulo 6</text>
+<g id="caso-6" class="caso principal" transform="translate(340,2863)"><ellipse rx="165" ry="46"/><text><tspan x="0" y="4.5">6. Iniciar el análisis</tspan></text></g>
+<g id="actor-sistema-6" class="actor s" transform="translate(70,2863)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Sistema</tspan></text></g>
+<g id="caso-6-1" class="caso detalle" transform="translate(1100,2716)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Enviar la solicitud de análisis con el dossier</tspan></text></g>
+<text class="etq include" x="748" y="2766">«include»</text>
+<g id="caso-6-2" class="caso detalle" transform="translate(1100,2778)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Verificar la existencia del dossier</tspan></text></g>
+<text class="etq include" x="748" y="2806">«include»</text>
+<g id="caso-6-3" class="caso detalle" transform="translate(1100,2840)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Crear un trabajo temporal</tspan></text></g>
+<text class="etq include" x="748" y="2845">«include»</text>
+<g id="caso-6-4" class="caso detalle" transform="translate(1100,2902)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Responder que el análisis está en curso</tspan></text></g>
+<text class="etq include" x="748" y="2885">«include»</text>
+<g id="caso-6-5" class="caso detalle" transform="translate(1100,2964)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Continuar el procesamiento en segundo plano</tspan></text></g>
+<text class="etq include" x="748" y="2925">«include»</text>
+<g id="caso-6-6" class="caso detalle" transform="translate(1100,3026)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Pedir recopilar primero la información</tspan></text></g>
+<text class="etq extend" x="748" y="2964">«extend» [no existe el dossier]</text>
+<!-- ===== Módulo 7 ===== -->
+<text class="modulo" x="170" y="3122">Módulo 7</text>
+<g id="caso-7" class="caso principal" transform="translate(340,3402)"><ellipse rx="165" ry="46"/><text><tspan x="0" y="-3.5">7. Ejecutar el análisis con el</tspan><tspan x="0" y="12.5">orquestador y los analistas</tspan></text></g>
+<g id="actor-sistema-7" class="actor s" transform="translate(70,3402)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Sistema</tspan></text></g>
+<g id="caso-7-1" class="caso detalle" transform="translate(1100,3162)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Coordinar a los analistas en orden</tspan></text></g>
+<text class="etq include" x="748" y="3245">«include»</text>
+<g id="caso-7-2" class="caso detalle" transform="translate(1100,3224)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Elaborar PESTEL, Porter, perfil competitivo, BCG y FODA</tspan></text></g>
+<text class="etq include" x="748" y="3285">«include»</text>
+<g id="caso-7-3" class="caso detalle" transform="translate(1100,3286)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Formular y priorizar las dieciséis estrategias</tspan></text></g>
+<text class="etq include" x="748" y="3325">«include»</text>
+<g id="caso-7-4" class="caso detalle" transform="translate(1100,3348)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Generar las matrices de tecnología digital</tspan></text></g>
+<text class="etq include" x="748" y="3364">«include»</text>
+<g id="caso-7-5" class="caso detalle" transform="translate(1100,3410)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Identificar las brechas frente a la PNTD 2030</tspan></text></g>
+<text class="etq include" x="748" y="3404">«include»</text>
+<g id="caso-7-6" class="caso detalle" transform="translate(1100,3472)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Elaborar el tablero de KPI</tspan></text></g>
+<text class="etq include" x="748" y="3444">«include»</text>
+<g id="caso-7-7" class="caso detalle" transform="translate(1100,3534)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Presentar misión, visión y valores</tspan></text></g>
+<text class="etq include" x="748" y="3483">«include»</text>
+<g id="caso-7-8" class="caso detalle" transform="translate(1100,3596)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Calcular las cuatro estrategias vitales</tspan></text></g>
+<text class="etq include" x="748" y="3523">«include»</text>
+<g id="caso-7-9" class="caso detalle" transform="translate(1100,3658)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Marcar el trabajo como fallido</tspan></text></g>
+<text class="etq extend" x="748" y="3563">«extend» [error que impide continuar]</text>
+<g id="actor-der-7-1" class="actor g" transform="translate(1460,3162)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Agente orquestador</tspan></text></g>
+<g id="actor-der-7-2" class="actor g" transform="translate(1460,3348)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Analistas</tspan><tspan x="0" y="55">especializados</tspan></text></g>
+<g id="actor-der-7-3" class="actor g" transform="translate(1460,3534)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Analista de misión,</tspan><tspan x="0" y="55">visión y valores</tspan></text></g>
+<!-- ===== Módulo 8 ===== -->
+<text class="modulo" x="170" y="3754">Módulo 8</text>
+<g id="caso-8" class="caso principal" transform="translate(340,4034)"><ellipse rx="165" ry="46"/><text><tspan x="0" y="-3.5">8. Redactar y ensamblar el</tspan><tspan x="0" y="12.5">informe</tspan></text></g>
+<g id="actor-sistema-8" class="actor s" transform="translate(70,4034)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Sistema</tspan></text></g>
+<g id="caso-8-1" class="caso detalle" transform="translate(1100,3794)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Preparar los insumos</tspan></text></g>
+<text class="etq include" x="748" y="3877">«include»</text>
+<g id="caso-8-2" class="caso detalle" transform="translate(1100,3856)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Redactar el Plan estratégico</tspan></text></g>
+<text class="etq include" x="748" y="3917">«include»</text>
+<g id="caso-8-3" class="caso detalle" transform="translate(1100,3918)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Elaborar el Informe de gestión</tspan></text></g>
+<text class="etq include" x="748" y="3957">«include»</text>
+<g id="caso-8-4" class="caso detalle" transform="translate(1100,3980)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Redactar la interpretación estratégica</tspan></text></g>
+<text class="etq include" x="748" y="3996">«include»</text>
+<g id="caso-8-5" class="caso detalle" transform="translate(1100,4042)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Ensamblar los documentos y los anexos</tspan></text></g>
+<text class="etq include" x="748" y="4036">«include»</text>
+<g id="caso-8-6" class="caso detalle" transform="translate(1100,4104)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Recalcular el Pareto</tspan></text></g>
+<text class="etq include" x="748" y="4076">«include»</text>
+<g id="caso-8-7" class="caso detalle" transform="translate(1100,4166)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Verificar las citas</tspan></text></g>
+<text class="etq include" x="748" y="4115">«include»</text>
+<g id="caso-8-8" class="caso detalle" transform="translate(1100,4228)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Guardar el informe y cerrar el trabajo</tspan></text></g>
+<text class="etq include" x="748" y="4155">«include»</text>
+<g id="caso-8-9" class="caso detalle" transform="translate(1100,4290)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Advertir las secciones faltantes</tspan></text></g>
+<text class="etq extend" x="748" y="4195">«extend» [faltan secciones]</text>
+<g id="actor-der-8-1" class="actor g" transform="translate(1460,3856)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Agente redactor del</tspan><tspan x="0" y="55">plan</tspan></text></g>
+<g id="actor-der-8-2" class="actor g" transform="translate(1460,3956)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Agente redactor de</tspan><tspan x="0" y="55">informes</tspan></text></g>
+<g id="actor-der-8-3" class="actor g" transform="translate(1460,4056)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Agente de</tspan><tspan x="0" y="55">interpretación</tspan></text></g>
+<!-- ===== Módulo 9 ===== -->
+<text class="modulo" x="170" y="4386">Módulo 9</text>
+<g id="caso-9" class="caso principal" transform="translate(340,4573)"><ellipse rx="165" ry="46"/><text><tspan x="0" y="-3.5">9. Consultar el estado y los</tspan><tspan x="0" y="12.5">errores</tspan></text></g>
+<g id="actor-usuario-9" class="actor u" transform="translate(70,4503)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Usuario</tspan></text></g>
+<g id="actor-sistema-9" class="actor s" transform="translate(70,4643)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Sistema</tspan></text></g>
+<g id="caso-9-1" class="caso detalle" transform="translate(1100,4426)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Enviar el identificador del trabajo</tspan></text></g>
+<text class="etq include" x="748" y="4476">«include»</text>
+<g id="caso-9-2" class="caso detalle" transform="translate(1100,4488)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Recibir el identificador</tspan></text></g>
+<text class="etq include" x="748" y="4516">«include»</text>
+<g id="caso-9-3" class="caso detalle" transform="translate(1100,4550)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Buscar el trabajo</tspan></text></g>
+<text class="etq include" x="748" y="4555">«include»</text>
+<g id="caso-9-4" class="caso detalle" transform="translate(1100,4612)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Responder el estado del trabajo</tspan></text></g>
+<text class="etq include" x="748" y="4595">«include»</text>
+<g id="caso-9-5" class="caso detalle" transform="translate(1100,4674)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Entregar el dossier o el informe</tspan></text></g>
+<text class="etq extend" x="748" y="4635">«extend» [el trabajo terminó]</text>
+<g id="caso-9-6" class="caso detalle" transform="translate(1100,4736)"><ellipse rx="215" ry="25"/><text><tspan x="0" y="4.5">Comunicar el motivo del error</tspan></text></g>
+<text class="etq extend" x="748" y="4674">«extend» [el trabajo falló]</text>
+<g id="actor-der-9-1" class="actor g" transform="translate(1460,4426)"><circle cy="-22" r="8"/><path d="M0-14V8 M-13-6H13 M0 8L-11 24 M0 8L11 24"/><text><tspan x="0" y="40">Aplicación del usuario</tspan></text></g>
+</svg>

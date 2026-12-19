@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="608" viewBox="0 0 1300 608">
+<title>Arquitectura de procesos empresarial</title>
+<style>
+ text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #1f2933; text-anchor: middle; font-size: 13px; }
+ .titulo { font-size: 22px; font-weight: 700; }
+ .carril { fill: #f7f9fc; stroke: #cbd2d9; }
+ .nombre { font-weight: 700; fill: #334e68; }
+ .actual { fill: #ffffff; stroke: #334e68; stroke-width: 1.6; }
+ .nuevo { fill: #fff7ed; stroke: #b45309; stroke-width: 1.6; stroke-dasharray: 6 4; }
+ .flecha { fill: none; stroke: #486581; stroke-width: 1.5; }
+</style>
+<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#486581" stroke-width="1.5"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="titulo" x="650.0" y="40">Arquitectura de procesos empresarial</text>
+<rect class="carril" x="20" y="70" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="130.5">Procesos</text><text class="nombre" x="100" y="147.5">estratégicos</text>
+<rect class="actual" x="185" y="98" width="1075" height="74" rx="8"/><text class="" x="722.5" y="139">Direccionamiento estratégico de la empresa cliente</text>
+<rect class="carril" x="20" y="236" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="296.5">Procesos</text><text class="nombre" x="100" y="313.5">principales</text>
+<rect class="actual" x="185" y="264" width="193" height="74" rx="8"/><text class="" x="281.3" y="305">Identificar la empresa</text>
+<path class="flecha" d="M378 301h28" marker-end="url(#p)"/>
+<rect class="actual" x="406" y="264" width="193" height="74" rx="8"/><text class="" x="501.9" y="305">Confirmar la empresa</text>
+<path class="flecha" d="M598 301h28" marker-end="url(#p)"/>
+<rect class="actual" x="626" y="264" width="193" height="74" rx="8"/><text class="" x="722.5" y="305">Recopilar información</text>
+<path class="flecha" d="M819 301h28" marker-end="url(#p)"/>
+<rect class="actual" x="847" y="264" width="193" height="74" rx="8"/><text class="" x="943.1" y="305">Analizar</text>
+<path class="flecha" d="M1039 301h28" marker-end="url(#p)"/>
+<rect class="actual" x="1067" y="264" width="193" height="74" rx="8"/><text class="" x="1163.7" y="305">Generar el informe</text>
+<rect class="carril" x="20" y="402" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="462.5">Procesos de</text><text class="nombre" x="100" y="479.5">soporte</text>
+<rect class="actual" x="185" y="430" width="1075" height="74" rx="8"/><text class="" x="722.5" y="471">Gestión de errores y estado</text>
+</svg>

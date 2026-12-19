@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="774" viewBox="0 0 1300 774">
+<title>Arquitectura de redes y comunicaciones</title>
+<style>
+ text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #1f2933; text-anchor: middle; font-size: 13px; }
+ .titulo { font-size: 22px; font-weight: 700; }
+ .carril { fill: #f7f9fc; stroke: #cbd2d9; }
+ .nombre { font-weight: 700; fill: #334e68; }
+ .actual { fill: #ffffff; stroke: #334e68; stroke-width: 1.6; }
+ .nuevo { fill: #fff7ed; stroke: #b45309; stroke-width: 1.6; stroke-dasharray: 6 4; }
+ .flecha { fill: none; stroke: #486581; stroke-width: 1.5; }
+</style>
+<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#486581" stroke-width="1.5"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="titulo" x="650.0" y="40">Arquitectura de redes y comunicaciones</text>
+<rect class="carril" x="20" y="70" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="130.5">Zona del</text><text class="nombre" x="100" y="147.5">usuario</text>
+<rect class="actual" x="185" y="98" width="1075" height="74" rx="8"/><text class="" x="722.5" y="139">Navegador web</text>
+<path class="flecha" d="M720 203v30" marker-start="url(#p)" marker-end="url(#p)"/>
+<rect class="carril" x="20" y="236" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="305">Perímetro</text>
+<rect class="actual" x="185" y="264" width="1075" height="74" rx="8"/><text class="" x="722.5" y="305">Internet con HTTPS</text>
+<path class="flecha" d="M720 369v30" marker-start="url(#p)" marker-end="url(#p)"/>
+<rect class="carril" x="20" y="402" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="462.5">Zona de la</text><text class="nombre" x="100" y="479.5">plataforma</text>
+<rect class="actual" x="185" y="430" width="340" height="74" rx="8"/><text class="" x="354.833" y="471">Webhook de n8n</text>
+<path class="flecha" d="M525 467h28" marker-end="url(#p)"/>
+<rect class="actual" x="553" y="430" width="340" height="74" rx="8"/><text class="" x="722.5" y="471">Workflow</text>
+<path class="flecha" d="M892 467h28" marker-end="url(#p)"/>
+<rect class="actual" x="920" y="430" width="340" height="74" rx="8"/><text class="" x="1090.17" y="471">Datos de trabajos</text>
+<path class="flecha" d="M720 535v30" marker-start="url(#p)" marker-end="url(#p)"/>
+<rect class="carril" x="20" y="568" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="628.5">Zona de</text><text class="nombre" x="100" y="645.5">terceros</text>
+<rect class="actual" x="185" y="596" width="340" height="74" rx="8"/><text class="" x="354.833" y="637">API de modelos de IA</text>
+<rect class="actual" x="553" y="596" width="340" height="74" rx="8"/><text class="" x="722.5" y="637">API de búsqueda web</text>
+<rect class="actual" x="920" y="596" width="340" height="74" rx="8"/><text class="" x="1090.17" y="637">Sitios y fuentes públicas</text>
+</svg>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="780" viewBox="0 0 1500 780">
+<title>Diagrama de despliegue: Estratega Empresarial</title>
+<style>
+ text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #1f2933; text-anchor: middle; }
+ .titulo { font-size: 24px; font-weight: 700; }
+ .nombre { font-size: 14px; font-weight: 600; }
+ .sub { font-size: 12px; fill: #52606d; }
+ .est { font-size: 11px; fill: #627d98; }
+ .paquete { fill: #f7f9fc; stroke: #829ab1; stroke-width: 1.4; }
+ .nodo { fill: #f0f4f8; stroke: #334e68; stroke-width: 1.5; }
+ .entorno { fill: #ffffff; stroke: #486581; stroke-width: 1.3; }
+ .comp { fill: #ffffff; stroke: #334e68; stroke-width: 1.5; }
+ .artefacto { fill: #e6eef8; stroke: #486581; stroke-width: 1.2; }
+ .linea { fill: none; stroke: #334e68; stroke-width: 1.6; }
+ .dep { fill: none; stroke: #486581; stroke-width: 1.3; stroke-dasharray: 6 4; }
+ .datos { stroke: #0f766e; }
+ .ia { stroke: #b45309; }
+ .etq { font-size: 11px; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+</style>
+<defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="titulo" x="750.0" y="40">Diagrama de despliegue: Estratega Empresarial</text>
+<g>
+<path class="linea" d="M215 270V380" marker-end="url(#flecha)"/>
+<text class="etq" x="215" y="325">HTTPS (descarga de la SPA)</text>
+<path class="linea" d="M394 540H590" marker-end="url(#flecha)"/>
+<text class="etq" x="492" y="530">HTTPS / JSON</text>
+<text class="etq" x="492" y="558">POST /estratega</text>
+<path class="linea" d="M964 660H1060V305H1150" marker-end="url(#flecha)"/>
+<path class="linea" d="M964 675H1090V495H1150" marker-end="url(#flecha)"/>
+<path class="linea" d="M964 690H1150" marker-end="url(#flecha)"/>
+<text class="etq" x="1020" y="650">HTTPS</text>
+</g>
+<g>
+<g id="hosting"><path class="nodo" d="M50 100l14 -14h330v170l-14 14"/><path class="nodo" d="M380 100l14 -14"/><rect class="nodo" x="50" y="100" width="330" height="170" rx="0"/><text class="est" x="215.0" y="120">«device»</text><text class="nombre" x="215.0" y="140">Hosting de archivos estáticos</text></g>
+<rect class="artefacto" x="80" y="180" width="270" height="58" rx="4"/><text class="est" x="215.0" y="196">«artefacto»</text><text class="nombre" x="215.0" y="213">dist/</text><text class="sub" x="215.0" y="230">HTML, CSS y JavaScript compilados</text>
+<g id="pc"><path class="nodo" d="M50 380l14 -14h330v360l-14 14"/><path class="nodo" d="M380 380l14 -14"/><rect class="nodo" x="50" y="380" width="330" height="360" rx="0"/><text class="est" x="215.0" y="400">«device»</text><text class="nombre" x="215.0" y="420">Equipo del usuario</text></g>
+<rect class="entorno" x="70" y="445" width="290" height="275" rx="4"/><text class="est" x="215.0" y="463">«execution environment»</text><text class="nombre" x="215.0" y="482">Navegador web</text>
+<rect class="artefacto" x="95" y="505" width="240" height="58" rx="4"/><text class="est" x="215.0" y="521">«artefacto»</text><text class="nombre" x="215.0" y="538">SPA Estratega</text><text class="sub" x="215.0" y="555">React + TypeScript</text>
+<rect class="artefacto" x="95" y="625" width="240" height="58" rx="4"/><text class="est" x="215.0" y="641">«artefacto»</text><text class="nombre" x="215.0" y="658">Datos locales</text><text class="sub" x="215.0" y="675">IndexedDB y localStorage</text>
+<g id="n8n"><path class="nodo" d="M590 250l14 -14h360v490l-14 14"/><path class="nodo" d="M950 250l14 -14"/><rect class="nodo" x="590" y="250" width="360" height="490" rx="0"/><text class="est" x="770.0" y="270">«cloud»</text><text class="nombre" x="770.0" y="290">n8n Cloud</text></g>
+<rect class="entorno" x="610" y="315" width="320" height="405" rx="4"/><text class="est" x="770.0" y="333">«execution environment»</text><text class="nombre" x="770.0" y="352">Instancia de n8n</text>
+<rect class="artefacto" x="635" y="380" width="270" height="58" rx="4"/><text class="est" x="770.0" y="396">«artefacto»</text><text class="nombre" x="770.0" y="413">Workflow Estratega</text><text class="sub" x="770.0" y="430">Webhook POST /estratega</text>
+<rect class="artefacto" x="635" y="520" width="270" height="58" rx="4"/><text class="est" x="770.0" y="536">«artefacto»</text><text class="nombre" x="770.0" y="553">estratega_jobs</text><text class="sub" x="770.0" y="570">Data Table temporal</text>
+<rect class="artefacto" x="635" y="630" width="270" height="58" rx="4"/><text class="est" x="770.0" y="646">«artefacto»</text><text class="nombre" x="770.0" y="663">Pasarela de IA</text><text class="sub" x="770.0" y="680">Credenciales gestionadas</text>
+<g id="anthropic"><path class="nodo" d="M1150 250l14 -14h300v110l-14 14"/><path class="nodo" d="M1450 250l14 -14"/><rect class="nodo" x="1150" y="250" width="300" height="110" rx="0"/><text class="est" x="1300.0" y="270">«cloud»</text><text class="nombre" x="1300.0" y="290">Anthropic</text></g>
+<rect class="artefacto" x="1175" y="297" width="250" height="58" rx="4"/><text class="est" x="1300.0" y="313">«artefacto»</text><text class="nombre" x="1300.0" y="330">API de modelos Claude</text><text class="sub" x="1300.0" y="347">Sonnet y Haiku</text>
+<g id="openai"><path class="nodo" d="M1150 440l14 -14h300v110l-14 14"/><path class="nodo" d="M1450 440l14 -14"/><rect class="nodo" x="1150" y="440" width="300" height="110" rx="0"/><text class="est" x="1300.0" y="460">«cloud»</text><text class="nombre" x="1300.0" y="480">OpenAI</text></g>
+<rect class="artefacto" x="1175" y="487" width="250" height="58" rx="4"/><text class="est" x="1300.0" y="503">«artefacto»</text><text class="nombre" x="1300.0" y="520">API de modelos GPT</text><text class="sub" x="1300.0" y="537">gpt-6-luna y gpt-6.1-terra</text>
+<g id="firecrawl"><path class="nodo" d="M1150 630l14 -14h300v110l-14 14"/><path class="nodo" d="M1450 630l14 -14"/><rect class="nodo" x="1150" y="630" width="300" height="110" rx="0"/><text class="est" x="1300.0" y="650">«cloud»</text><text class="nombre" x="1300.0" y="670">Firecrawl</text></g>
+<rect class="artefacto" x="1175" y="677" width="250" height="58" rx="4"/><text class="est" x="1300.0" y="693">«artefacto»</text><text class="nombre" x="1300.0" y="710">API web</text><text class="sub" x="1300.0" y="727">Búsqueda y lectura de páginas</text>
+</g>
+<g>
+<path class="dep" d="M215 563V625" marker-end="url(#flecha)"/>
+<path class="dep" d="M770 438V520" marker-end="url(#flecha)"/>
+<path class="dep" d="M905 410H920V660H905" marker-end="url(#flecha)"/>
+</g>
+</svg>

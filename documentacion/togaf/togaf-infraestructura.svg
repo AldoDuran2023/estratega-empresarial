@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="774" viewBox="0 0 1300 774">
+<title>Arquitectura de infraestructura tecnológica</title>
+<style>
+ text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #1f2933; text-anchor: middle; font-size: 13px; }
+ .titulo { font-size: 22px; font-weight: 700; }
+ .carril { fill: #f7f9fc; stroke: #cbd2d9; }
+ .nombre { font-weight: 700; fill: #334e68; }
+ .actual { fill: #ffffff; stroke: #334e68; stroke-width: 1.6; }
+ .nuevo { fill: #fff7ed; stroke: #b45309; stroke-width: 1.6; stroke-dasharray: 6 4; }
+ .flecha { fill: none; stroke: #486581; stroke-width: 1.5; }
+</style>
+<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#486581" stroke-width="1.5"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="titulo" x="650.0" y="40">Arquitectura de infraestructura tecnológica</text>
+<rect class="carril" x="20" y="70" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="139">Usuario</text>
+<rect class="actual" x="185" y="98" width="524" height="74" rx="8"/><text class="" x="446.75" y="139">Computadora o móvil</text>
+<rect class="actual" x="736" y="98" width="524" height="74" rx="8"/><text class="" x="998.25" y="139">Navegador web</text>
+<path class="flecha" d="M720 203v30" marker-start="url(#p)" marker-end="url(#p)"/>
+<rect class="carril" x="20" y="236" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="305">Publicación</text>
+<rect class="actual" x="185" y="264" width="1075" height="74" rx="8"/><text class="" x="722.5" y="305">Hosting de archivos estáticos</text>
+<path class="flecha" d="M720 369v30" marker-start="url(#p)" marker-end="url(#p)"/>
+<rect class="carril" x="20" y="402" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="471">Plataforma</text>
+<rect class="actual" x="185" y="430" width="524" height="74" rx="8"/><text class="" x="446.75" y="471">n8n Cloud</text>
+<rect class="actual" x="736" y="430" width="524" height="74" rx="8"/><text class="" x="998.25" y="471">Tabla temporal de trabajos</text>
+<path class="flecha" d="M720 535v30" marker-start="url(#p)" marker-end="url(#p)"/>
+<rect class="carril" x="20" y="568" width="1260" height="130" rx="12"/><text class="nombre" x="100" y="637">Proveedores</text>
+<rect class="actual" x="185" y="596" width="340" height="74" rx="8"/><text class="" x="354.833" y="637">Anthropic</text>
+<rect class="actual" x="553" y="596" width="340" height="74" rx="8"/><text class="" x="722.5" y="637">OpenAI</text>
+<rect class="actual" x="920" y="596" width="340" height="74" rx="8"/><text class="" x="1090.17" y="637">Firecrawl</text>
+</svg>

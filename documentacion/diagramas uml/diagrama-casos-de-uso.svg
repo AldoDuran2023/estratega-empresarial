@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1240" viewBox="0 0 1400 1240">
+<title>Diagrama de casos de uso: Estratega Empresarial</title>
+<!-- Colores y tipografía: se cambian solo aquí -->
+<style>
+ text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #1f2933; text-anchor: middle; }
+ .titulo { font-size: 24px; font-weight: 700; }
+ .limite { fill: #f7f9fc; stroke: #52606d; stroke-width: 1.5; }
+ .limite-nombre { font-size: 16px; font-weight: 600; }
+ .caso ellipse { fill: #ffffff; stroke: #334e68; stroke-width: 1.6; }
+ .caso text { font-size: 14px; }
+ .actor circle, .actor path { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+ .actor text { font-size: 14px; font-weight: 600; }
+ .rel { stroke-width: 1.4; fill: none; }
+ .u { stroke: #1d4ed8; }
+ .s { stroke: #94a3b8; }
+ .g { stroke: #0f766e; }
+</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="titulo" x="700.0" y="40">Diagrama de casos de uso: Estratega Empresarial</text>
+<rect class="limite" x="400" y="66" width="600" height="1150" rx="14"/>
+<text class="limite-nombre" x="700" y="94">Estratega Empresarial</text>
+<g id="relaciones">
+  <line id="rel-usuario-1" class="rel u" x1="164" y1="330" x2="520" y2="170"/>
+  <line id="rel-usuario-2" class="rel u" x1="164" y1="330" x2="520" y2="288"/>
+  <line id="rel-usuario-3" class="rel u" x1="164" y1="330" x2="520" y2="406"/>
+  <line id="rel-usuario-4" class="rel u" x1="164" y1="330" x2="520" y2="524"/>
+  <line id="rel-usuario-9" class="rel u" x1="164" y1="330" x2="520" y2="1114"/>
+  <line id="rel-sistema-1" class="rel s" x1="164" y1="830" x2="520" y2="170"/>
+  <line id="rel-sistema-2" class="rel s" x1="164" y1="830" x2="520" y2="288"/>
+  <line id="rel-sistema-3" class="rel s" x1="164" y1="830" x2="520" y2="406"/>
+  <line id="rel-sistema-4" class="rel s" x1="164" y1="830" x2="520" y2="524"/>
+  <line id="rel-sistema-5" class="rel s" x1="164" y1="830" x2="520" y2="642"/>
+  <line id="rel-sistema-6" class="rel s" x1="164" y1="830" x2="520" y2="760"/>
+  <line id="rel-sistema-7" class="rel s" x1="164" y1="830" x2="520" y2="878"/>
+  <line id="rel-sistema-8" class="rel s" x1="164" y1="830" x2="520" y2="996"/>
+  <line id="rel-sistema-9" class="rel s" x1="164" y1="830" x2="520" y2="1114"/>
+  <line id="rel-lector-2" class="rel g" x1="1196" y1="288" x2="880" y2="288"/>
+  <line id="rel-buscador-3" class="rel g" x1="1196" y1="426" x2="880" y2="406"/>
+  <line id="rel-recolector-5" class="rel g" x1="1196" y1="642" x2="880" y2="642"/>
+  <line id="rel-orquestador-7" class="rel g" x1="1196" y1="788" x2="880" y2="878"/>
+  <line id="rel-analistas-7" class="rel g" x1="1196" y1="898" x2="880" y2="878"/>
+  <line id="rel-redactores-8" class="rel g" x1="1196" y1="1026" x2="880" y2="996"/>
+  <line id="rel-aplicacion-9" class="rel g" x1="1196" y1="1154" x2="880" y2="1114"/>
+</g>
+<g id="caso-1" class="caso" transform="translate(700,170)"><ellipse rx="180" ry="42"/><text><tspan x="0" y="-4">1. Ingresar y enrutar</tspan><tspan x="0" y="14">la solicitud</tspan></text></g>
+<g id="caso-2" class="caso" transform="translate(700,288)"><ellipse rx="180" ry="42"/><text><tspan x="0" y="-4">2. Identificar la empresa mediante</tspan><tspan x="0" y="14">documentos y URL</tspan></text></g>
+<g id="caso-3" class="caso" transform="translate(700,406)"><ellipse rx="180" ry="42"/><text><tspan x="0" y="-4">3. Identificar la empresa mediante</tspan><tspan x="0" y="14">búsqueda en internet</tspan></text></g>
+<g id="caso-4" class="caso" transform="translate(700,524)"><ellipse rx="180" ry="42"/><text><tspan x="0" y="5">4. Confirmar la empresa</tspan></text></g>
+<g id="caso-5" class="caso" transform="translate(700,642)"><ellipse rx="180" ry="42"/><text><tspan x="0" y="-4">5. Recopilar el dossier</tspan><tspan x="0" y="14">de la empresa</tspan></text></g>
+<g id="caso-6" class="caso" transform="translate(700,760)"><ellipse rx="180" ry="42"/><text><tspan x="0" y="5">6. Iniciar el análisis</tspan></text></g>
+<g id="caso-7" class="caso" transform="translate(700,878)"><ellipse rx="180" ry="42"/><text><tspan x="0" y="-4">7. Ejecutar el análisis con el</tspan><tspan x="0" y="14">orquestador y los analistas</tspan></text></g>
+<g id="caso-8" class="caso" transform="translate(700,996)"><ellipse rx="180" ry="42"/><text><tspan x="0" y="-4">8. Redactar y ensamblar</tspan><tspan x="0" y="14">el informe</tspan></text></g>
+<g id="caso-9" class="caso" transform="translate(700,1114)"><ellipse rx="180" ry="42"/><text><tspan x="0" y="-4">9. Consultar el estado</tspan><tspan x="0" y="14">y los errores</tspan></text></g>
+<g id="actor-usuario" class="actor" transform="translate(130,330)"><circle class="u" cy="-24" r="10"/><path class="u" d="M0-14V14 M-18-4H18 M0 14L-15 36 M0 14L15 36"/><text><tspan x="0" y="54">Usuario</tspan></text></g>
+<g id="actor-sistema" class="actor" transform="translate(130,830)"><circle class="s" cy="-24" r="10"/><path class="s" d="M0-14V14 M-18-4H18 M0 14L-15 36 M0 14L15 36"/><text><tspan x="0" y="54">Sistema</tspan></text></g>
+<g id="actor-lector" class="actor" transform="translate(1230,288)"><circle class="g" cy="-24" r="10"/><path class="g" d="M0-14V14 M-18-4H18 M0 14L-15 36 M0 14L15 36"/><text><tspan x="0" y="54">Agente lector</tspan></text></g>
+<g id="actor-buscador" class="actor" transform="translate(1230,426)"><circle class="g" cy="-24" r="10"/><path class="g" d="M0-14V14 M-18-4H18 M0 14L-15 36 M0 14L15 36"/><text><tspan x="0" y="54">Agente buscador</tspan></text></g>
+<g id="actor-recolector" class="actor" transform="translate(1230,642)"><circle class="g" cy="-24" r="10"/><path class="g" d="M0-14V14 M-18-4H18 M0 14L-15 36 M0 14L15 36"/><text><tspan x="0" y="54">Agente recolector</tspan></text></g>
+<g id="actor-orquestador" class="actor" transform="translate(1230,788)"><circle class="g" cy="-24" r="10"/><path class="g" d="M0-14V14 M-18-4H18 M0 14L-15 36 M0 14L15 36"/><text><tspan x="0" y="54">Agente orquestador</tspan></text></g>
+<g id="actor-analistas" class="actor" transform="translate(1230,898)"><circle class="g" cy="-24" r="10"/><path class="g" d="M0-14V14 M-18-4H18 M0 14L-15 36 M0 14L15 36"/><text><tspan x="0" y="54">Analistas</tspan><tspan x="0" y="71">especializados</tspan></text></g>
+<g id="actor-redactores" class="actor" transform="translate(1230,1026)"><circle class="g" cy="-24" r="10"/><path class="g" d="M0-14V14 M-18-4H18 M0 14L-15 36 M0 14L15 36"/><text><tspan x="0" y="54">Agentes redactores</tspan><tspan x="0" y="71">(plan, informes e</tspan><tspan x="0" y="88">interpretación)</tspan></text></g>
+<g id="actor-aplicacion" class="actor" transform="translate(1230,1154)"><circle class="g" cy="-24" r="10"/><path class="g" d="M0-14V14 M-18-4H18 M0 14L-15 36 M0 14L15 36"/><text><tspan x="0" y="54">Aplicación del usuario</tspan></text></g>
+</svg>

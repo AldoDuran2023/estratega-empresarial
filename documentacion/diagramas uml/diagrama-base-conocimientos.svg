@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="640" viewBox="0 0 1300 640">
+<title>Modelo de base de conocimientos: Estratega Empresarial</title>
+<style>
+ text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #1f2933; text-anchor: middle; }
+ .titulo { font-size: 24px; font-weight: 700; }
+ .nombre { font-size: 15px; font-weight: 700; }
+ .sub { font-size: 13px; fill: #52606d; }
+ .caja { fill: #ffffff; stroke: #334e68; stroke-width: 1.5; }
+ .base { fill: #f7f9fc; stroke: #829ab1; stroke-width: 1.4; }
+ .motor { fill: #e6eef8; stroke: #243b53; stroke-width: 2; }
+ .flecha { fill: none; stroke: #486581; stroke-width: 1.6; }
+</style>
+<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#486581" stroke-width="1.5"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text class="titulo" x="650.0" y="40">Modelo de base de conocimientos</text>
+<rect class="base" x="380" y="70" width="540" height="200" rx="14"/><text class="nombre" x="650" y="96">Base de conocimientos</text>
+<g><rect class="caja" x="400" y="112" width="240" height="138" rx="10"/><text class="nombre" x="520.0" y="140">Conocimiento de dominio</text><text class="sub" x="520.0" y="166">PESTEL, Porter, CPM, BCG</text><text class="sub" x="520.0" y="185">FODA, Pareto, KPI</text><text class="sub" x="520.0" y="204">Tecnologías digitales</text><text class="sub" x="520.0" y="223">Lineamientos PNTD 2030</text></g>
+<g><rect class="caja" x="660" y="112" width="240" height="138" rx="10"/><text class="nombre" x="780.0" y="140">Base de reglas</text><text class="sub" x="780.0" y="166">Reglas SI … ENTONCES</text><text class="sub" x="780.0" y="185">Validaciones</text><text class="sub" x="780.0" y="204">Cálculos en código</text><text class="sub" x="780.0" y="223">Citas APA 7</text></g>
+<g><rect class="caja" x="40" y="90" width="260" height="120" rx="10"/><text class="nombre" x="170.0" y="118">Fuentes de información</text><text class="sub" x="170.0" y="144">Internet (Firecrawl)</text><text class="sub" x="170.0" y="163">Documentos y URL del usuario</text></g>
+<g><rect class="caja" x="40" y="340" width="260" height="140" rx="10"/><text class="nombre" x="170.0" y="368">Base de hechos</text><text class="sub" x="170.0" y="394">Dossier de la empresa</text><text class="sub" x="170.0" y="413">Secciones A a H</text><text class="sub" x="170.0" y="432">Referencias APA 7</text></g>
+<g><rect class="motor" x="500" y="340" width="300" height="140" rx="10"/><text class="nombre" x="650.0" y="368">Mecanismo de inferencia</text><text class="sub" x="650.0" y="394">Agente orquestador</text><text class="sub" x="650.0" y="413">Analistas especializados</text><text class="sub" x="650.0" y="432">Agentes redactores</text></g>
+<g><rect class="caja" x="1000" y="340" width="260" height="140" rx="10"/><text class="nombre" x="1130.0" y="368">Memoria de trabajo</text><text class="sub" x="1130.0" y="394">Resultados intermedios</text><text class="sub" x="1130.0" y="413">Estado del trabajo</text><text class="sub" x="1130.0" y="432">estratega_jobs</text></g>
+<g><rect class="caja" x="500" y="540" width="300" height="76" rx="10"/><text class="nombre" x="650.0" y="568">Conocimiento generado</text><text class="sub" x="650.0" y="594">Plan, informe y anexos</text></g>
+<path class="flecha" d="M170 210V340" marker-end="url(#p)"/>
+<path class="flecha" d="M300 410H500" marker-end="url(#p)"/>
+<path class="flecha" d="M650 270V340" marker-end="url(#p)"/>
+<path class="flecha" d="M800 390H1000" marker-end="url(#p)"/>
+<path class="flecha" d="M1000 435H800" marker-end="url(#p)"/>
+<path class="flecha" d="M650 480V540" marker-end="url(#p)"/>
+<text class="sub" x="215" y="280">recolección</text>
+<text class="sub" x="400" y="400">hechos</text>
+<text class="sub" x="725" y="310">conocimiento y reglas</text>
+<text class="sub" x="900" y="380">registra</text>
+<text class="sub" x="900" y="455">reutiliza</text>
+</svg>
