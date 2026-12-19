@@ -1,0 +1,177 @@
+{
+  "nota": "Tablas que necesita el workflow 'Estratega - Router v2'. Las columnas id, createdAt y updatedAt las agrega n8n automaticamente. Al crearlas en otra instancia, actualiza los IDs en los nodos Data Table del workflow. Los nombres de columna deben coincidir exactamente.",
+  "tablas": [
+    {
+      "nombre": "estratega_empresas",
+      "id_original": "PAMWyAoqd6w84yF3",
+      "descripcion": "Empresas identificadas y confirmadas (datos de OpenRUC/SUNAT). Clave de busqueda: ruc.",
+      "columnas": [
+        {
+          "name": "ruc",
+          "type": "string"
+        },
+        {
+          "name": "razon_social",
+          "type": "string"
+        },
+        {
+          "name": "nombre_comercial",
+          "type": "string"
+        },
+        {
+          "name": "alias",
+          "type": "string"
+        },
+        {
+          "name": "estado",
+          "type": "string"
+        },
+        {
+          "name": "condicion",
+          "type": "string"
+        },
+        {
+          "name": "direccion",
+          "type": "string"
+        },
+        {
+          "name": "ubigeo",
+          "type": "string"
+        },
+        {
+          "name": "fecha_sunat",
+          "type": "string"
+        },
+        {
+          "name": "fuente_identidad",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "nombre": "estratega_dossiers",
+      "id_original": "qghjYAWGl7f2UW8t",
+      "descripcion": "Dossier de investigacion por empresa (publico). Vigencia 90 dias segun fecha_actualizacion. Clave: ruc.",
+      "columnas": [
+        {
+          "name": "ruc",
+          "type": "string"
+        },
+        {
+          "name": "fecha_actualizacion",
+          "type": "date"
+        },
+        {
+          "name": "giro",
+          "type": "string"
+        },
+        {
+          "name": "url_oficial",
+          "type": "string"
+        },
+        {
+          "name": "ficha",
+          "type": "string"
+        },
+        {
+          "name": "mision",
+          "type": "string"
+        },
+        {
+          "name": "vision",
+          "type": "string"
+        },
+        {
+          "name": "valores",
+          "type": "string"
+        },
+        {
+          "name": "mvv_estado",
+          "type": "string"
+        },
+        {
+          "name": "hechos",
+          "type": "string"
+        },
+        {
+          "name": "competidores",
+          "type": "string"
+        },
+        {
+          "name": "entorno_pest",
+          "type": "string"
+        },
+        {
+          "name": "fuerzas_porter",
+          "type": "string"
+        },
+        {
+          "name": "fortalezas_debilidades",
+          "type": "string"
+        },
+        {
+          "name": "lagunas",
+          "type": "string"
+        },
+        {
+          "name": "fuentes",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "nombre": "estratega_analisis",
+      "id_original": "PeR2ylXC0RzERqJN",
+      "descripcion": "Historial de analisis generados con datos publicos (no guarda analisis hechos con documentos del usuario).",
+      "columnas": [
+        {
+          "name": "ruc",
+          "type": "string"
+        },
+        {
+          "name": "herramienta",
+          "type": "string"
+        },
+        {
+          "name": "resultado",
+          "type": "string"
+        },
+        {
+          "name": "fecha",
+          "type": "date"
+        },
+        {
+          "name": "dossier_fecha",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "nombre": "estratega_jobs",
+      "id_original": "KSVunavECIX9Ci9J",
+      "descripcion": "Trabajos asincronos (recopilar y analizar). job_id = id de ejecucion de n8n; estado: en_curso | listo | error; resultado: JSON con la respuesta.",
+      "columnas": [
+        {
+          "name": "job_id",
+          "type": "string"
+        },
+        {
+          "name": "fase",
+          "type": "string"
+        },
+        {
+          "name": "estado",
+          "type": "string"
+        },
+        {
+          "name": "resultado",
+          "type": "string"
+        },
+        {
+          "name": "creado",
+          "type": "string"
+        }
+      ]
+    }
+  ]
+}
