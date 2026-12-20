@@ -39,7 +39,9 @@ export interface AppState {
   focusTick: number;
 }
 
+const HISTORY_APP = 'estratega-empresarial';
 const K_CHATS = 'estratega.chats.v2';
+const K_SEEDED = 'estratega.seeded.v1';
 const K_SETTINGS = 'estratega.settings.v2';
 const K_THEME = 'estratega.theme';
 const K_ACTIVE = 'estratega.active';
@@ -107,6 +109,26 @@ channel?.addEventListener('message', async (e: MessageEvent<{ id: string; delete
   setState((s) => ({ chats: s.chats.some((x) => x.id === id) ? s.chats.map((x) => (x.id === id ? c : x)) : [c, ...s.chats] }), { persist: false });
 });
 
+/** Historial incluido en la app: se carga una sola vez, cuando el dispositivo aún no tiene conversaciones. */
+async function seedDefaultHistory(): Promise<Chat[]> {
+  if (storage.get<boolean>(K_SEEDED, false)) return [];
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL}historial-estratega.json`);
+    if (!res.ok) return [];
+    const data = await res.json() as { app?: string; chats?: Chat[] };
+    if (data.app !== HISTORY_APP || !Array.isArray(data.chats)) return [];
+    const chats = data.chats.filter((c) => c?.id && Array.isArray(c.messages) && c.messages.length).map((c) => ({ ...c, flow: c.flow ?? {} }));
+    if (!chats.length) return [];
+    for (const c of chats) {
+      if (dbFailed) break;
+      await dbPut(c).catch(() => { dbFailed = true; });
+    }
+    if (dbFailed) storage.set(K_CHATS, chats);
+    storage.set(K_SEEDED, true);
+    return chats;
+  } catch { return []; }
+}
+
 async function hydrate() {
   let chats: Chat[] = [];
   try {
@@ -120,12 +142,19 @@ async function hydrate() {
     dbFailed = true;
     chats = storage.get<Chat[]>(K_CHATS, []);
   }
+  /* Dispositivo nuevo (sin historial): se carga el historial por defecto incluido en la app. */
+  let seeded = false;
+  if (!chats.length) {
+    const s = await seedDefaultHistory();
+    if (s.length) { chats = s; seeded = true; }
+  }
   chats = chats.filter((c) => c.messages?.length).map((c) => ({ ...c, flow: c.flow ?? {} })).sort((a, b) => b.updated - a.updated);
   /* Primera apertura (sesión del navegador nueva): chat limpio. Al recargar se recupera la conversación activa. */
   let reload = false;
   try { reload = sessionStorage.getItem('estratega.session') === '1'; sessionStorage.setItem('estratega.session', '1'); } catch { /* sin almacenamiento */ }
   const last = reload ? storage.get<string | null>(K_ACTIVE, null) : null;
-  setState({ chats, activeId: chats.some((c) => c.id === last) ? last : null, ready: true }, { persist: false });
+  const activeId = chats.some((c) => c.id === last) ? last : seeded ? chats[0]?.id ?? null : null;
+  setState({ chats, activeId, ready: true }, { persist: false });
   requestPersistence();
 }
 hydrate();
@@ -206,7 +235,6 @@ export function saveSettings(settings: Settings) { setState({ settings }); }
 export function setTheme(theme: ThemePref) { setState({ theme }); }
 
 /* ---------------------------------------------------------------- historial en archivo JSON */
-const HISTORY_APP = 'estratega-empresarial';
 
 /** Archivo .json con todas las conversaciones, para respaldarlas o llevarlas a otro equipo. */
 export function historyJson(): string {
